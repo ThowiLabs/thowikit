@@ -69,9 +69,11 @@ necesita:
    paginación + modales/toasts). Remapea los tokens del panel base
    para que nazca ya con el estándar.
 2. **Componentes** — piezas reutilizables, cada una en su carpeta:
-   `charts`, `tables`, `modals`, `forms`, `terminal`, `serveradmin`.
-3. **`templates`** — catálogo en código y plantillas completas
-   (`templates/servidor-admin`) con las capas anteriores conectadas.
+   `charts`, `tables`, `modals`, `forms`, `palette`, `editor`,
+   `terminal`, `serveradmin`.
+3. **`templates`** — catálogo en código y plantillas completas con las
+   capas anteriores conectadas: `servidor-admin`, `panel-saas`,
+   `servidor-mcp` y `landing` (un solo HTML).
 
 Reglas de componentes:
 
@@ -83,7 +85,8 @@ Reglas de componentes:
   va autoalojado con su LICENSE.
 - JS sin librerías cuando sea viable (gráficas SVG propias, tablas y
   modales propios). Global único por componente: `ThowiCharts`,
-  `ThowiTable`, `ThowiModal`, `ThowiTerminal`, `ThowiServerAdmin`, `ThowiForms`,
+  `ThowiTable`, `ThowiModal`, `ThowiTerminal`, `ThowiServerAdmin`, `ThowiForms`, `ThowiPalette`,
+  `ThowiEditor`,
   `ThowiSim`.
 - Lo genérico va al kit; la ventaja comercial de un producto se queda
   en el producto. El open source no regala el producto.
@@ -104,7 +107,9 @@ pantallas de demo.
 - La simulación vive en `serveradmin/assets/simulator.js` (`ThowiSim`):
   métricas que evolucionan, salida en vivo, procesos, reglas de
   firewall, honeypot/SSH falso con intentos de bots, logs y tareas
-  programadas (cron).
+  programadas (cron), archivos, copias de seguridad, uptime y
+  dominios/SSL. En panel-saas también uso/cuota, planes, facturas y
+  equipo.
 - Las pantallas se etiquetan como simuladas («simulado en JS»).
 - Las acciones (crear/editar/eliminar regla, terminar proceso,
   exponer puerto señuelo) actúan sobre el estado JS y se comportan

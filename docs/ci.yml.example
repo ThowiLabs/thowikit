@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+      - name: Vet y tests del kit
+        run: |
+          go vet ./design/... ./charts/... ./tables/... ./modals/... ./forms/... ./palette/... ./editor/... ./terminal/... ./serveradmin/... ./templates/
+          go test ./terminal/... ./serveradmin/...
+      - name: Sintaxis JS de componentes
+        run: |
+          for f in charts/assets/*.js tables/assets/*.js modals/assets/*.js forms/assets/*.js palette/assets/*.js editor/assets/*.js serveradmin/assets/*.js terminal/assets/terminal.js; do
+            node --check "$f"
+          done
+      - name: Compilar plantillas
+        run: |
+          (cd templates/servidor-admin/app && go build -o /tmp/servidor-admin .)
+          (cd templates/panel-saas/app && go build -o /tmp/panel-saas .)
+          (cd templates/servidor-mcp/app && go build -o /tmp/servidor-mcp .)
+      - name: Sin diálogos del navegador
+        run: |
+          if grep -rnE '(^|[^.a-zA-Z])(confirm|prompt|alert)\(' templates/*/app/panel/templates/; then
+            echo 'Diálogos del navegador prohibidos: usa ThowiModal'
+            exit 1
+          fi
+# Nota: la app de GitHub usada para pushear no tiene permiso `workflows`,
+# así que este archivo vive como ejemplo. Para activarlo, muévelo a
+# .github/workflows/ci.yml desde una cuenta con ese permiso.
