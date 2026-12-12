@@ -1,0 +1,62 @@
+{{define "content"}}
+{{template "page_header" .}}
+<div class="tk-grid tk-grid-2">
+  <section class="tk-card" aria-label="Datos de pago">
+    <div class="tk-card-head"><h2 class="tk-card-title">Pago</h2><span class="tk-chip info">simulado en JS</span></div>
+    <form id="payForm" data-tk-form class="row g-3">
+      <div class="col-12"><label class="form-label" for="cardName">Nombre en la tarjeta</label>
+        <input class="form-control" id="cardName" autocomplete="cc-name" required></div>
+      <div class="col-12"><label class="form-label" for="cardNumber">Número de tarjeta</label>
+        <input class="form-control tk-mono" id="cardNumber" inputmode="numeric" autocomplete="cc-number"
+          placeholder="4242 4242 4242 4242" required pattern="[0-9 ]{15,23}" data-tk-pattern-message="Escribe los 16 dígitos"></div>
+      <div class="col-6"><label class="form-label" for="cardExp">Vencimiento</label>
+        <input class="form-control tk-mono" id="cardExp" placeholder="MM/AA" required pattern="(0[1-9]|1[0-2])/[0-9]{2}" data-tk-pattern-message="Formato MM/AA"></div>
+      <div class="col-6"><label class="form-label" for="cardCvc">CVC</label>
+        <input class="form-control tk-mono" id="cardCvc" inputmode="numeric" placeholder="123" required pattern="[0-9]{3,4}" data-tk-pattern-message="3 o 4 dígitos"></div>
+      <div class="col-12"><label class="form-label" for="coupon">Cupón (opcional)</label>
+        <div class="d-flex gap-2"><input class="form-control tk-mono" id="coupon" placeholder="BIENVENIDA10">
+        <button class="btn btn-ghost" type="button" id="couponBtn">Aplicar</button></div></div>
+      <div class="col-12"><button class="btn btn-solid w-100" type="submit" id="payBtn">Pagar $199 MXN</button></div>
+    </form>
+  </section>
+  <section class="tk-card" aria-label="Resumen">
+    <div class="tk-card-head"><h2 class="tk-card-title">Resumen</h2></div>
+    <div class="tk-kv"><span>Plan Pro mensual</span><strong>$199</strong></div>
+    <div class="tk-kv"><span>Descuento</span><strong id="discount">$0</strong></div>
+    <div class="tk-kv"><span>Total hoy</span><strong id="total" style="color:var(--tk-blue)">$199 MXN</strong></div>
+    <p class="tk-card-sub mt-3">Puedes cancelar cuando quieras; el plan sigue activo hasta fin de mes.</p>
+  </section>
+</div>
+<script>
+(function () {
+  var total = 199;
+  function money(n) { return '$' + n.toLocaleString('es') + ' MXN'; }
+  document.getElementById('cardNumber').addEventListener('input', function (ev) {
+    ev.target.value = ev.target.value.replace(/[^0-9]/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim();
+  });
+  document.getElementById('couponBtn').addEventListener('click', function () {
+    var code = document.getElementById('coupon').value.trim().toUpperCase();
+    if (code === 'BIENVENIDA10') {
+      total = 179;
+      document.getElementById('discount').textContent = '-$20';
+      ThowiModal.toast('Cupón aplicado: 10% de descuento.');
+    } else {
+      total = 199;
+      document.getElementById('discount').textContent = '$0';
+      ThowiModal.message({ kind: 'error', message: 'Ese cupón no existe. Prueba BIENVENIDA10.' });
+    }
+    document.getElementById('total').textContent = money(total);
+    document.getElementById('payBtn').textContent = 'Pagar ' + money(total);
+  });
+  document.getElementById('payForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var btn = document.getElementById('payBtn');
+    btn.disabled = true; btn.textContent = 'Procesando…';
+    setTimeout(function () {
+      btn.disabled = false; btn.textContent = 'Pagar ' + money(total);
+      ThowiModal.message({ title: 'Pago aprobado', message: 'Tu plan Pro quedó activo (simulado).' });
+    }, 1100);
+  });
+})();
+</script>
+{{end}}

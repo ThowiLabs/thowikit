@@ -28,6 +28,10 @@
 <a class="nav-link {{if eq .Active "planes"}}active{{end}}" href="/planes"><i class="bi bi-gem"></i><span>Planes</span></a>
 <a class="nav-link {{if eq .Active "facturas"}}active{{end}}" href="/facturas"><i class="bi bi-receipt"></i><span>Facturas</span></a>
 <a class="nav-link {{if eq .Active "equipo"}}active{{end}}" href="/equipo"><i class="bi bi-people"></i><span>Equipo</span></a>
+  <a class="nav-link {{if eq .Active "checkout"}}active{{end}}" href="/checkout"><i class="bi bi-credit-card"></i><span>Pagar</span></a>
+  <a class="nav-link {{if eq .Active "tickets"}}active{{end}}" href="/tickets"><i class="bi bi-life-preserver"></i><span>Soporte</span></a>
+  <a class="nav-link {{if eq .Active "auditoria"}}active{{end}}" href="/auditoria"><i class="bi bi-clock-history"></i><span>Actividad</span></a>
+  <a class="nav-link {{if eq .Active "apikeys"}}active{{end}}" href="/apikeys"><i class="bi bi-key"></i><span>API keys</span></a>
 {{if .IsAdmin}}
   <p class="nav-section">Servidor</p>
   <a class="nav-link {{if eq .Active "servidor"}}active{{end}}" href="/servidor"><i class="bi bi-hdd-network"></i><span>Servidor</span></a>

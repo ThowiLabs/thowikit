@@ -1,0 +1,60 @@
+{{define "content"}}
+{{template "page_header" .}}
+<section class="tk-card mb-3" aria-label="Nuevo ticket">
+  <div class="tk-card-head"><h2 class="tk-card-title">Nuevo ticket</h2><span class="tk-chip info">simulado en JS</span></div>
+  <form id="ticketForm" data-tk-form class="row g-3">
+    <div class="col-md-8"><label class="form-label" for="ticketSubject">Asunto</label>
+      <input class="form-control" id="ticketSubject" required minlength="4"></div>
+    <div class="col-md-4"><label class="form-label" for="ticketPriority">Prioridad</label>
+      <select class="form-select" id="ticketPriority"><option>baja</option><option selected>media</option><option>alta</option></select></div>
+    <div class="col-12"><label class="form-label" for="ticketBody">Mensaje</label>
+      <textarea class="form-control" id="ticketBody" rows="3" required></textarea></div>
+    <div class="col-12"><button class="btn btn-solid" type="submit">Abrir ticket</button></div>
+  </form>
+</section>
+<section class="tk-card" aria-label="Mis tickets">
+  <div class="tk-card-head"><h2 class="tk-card-title">Mis tickets</h2></div>
+  <div id="ticketsTable"></div>
+</section>
+<script src="/kit/assets/tables.js?v=0.3.4"></script>
+<script>
+(function () {
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>\"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var tickets = [
+    { id: 1042, subject: 'No puedo conectar mi agente', priority: 'alta', state: 'abierto', updated: 'hace 12 min' },
+    { id: 1038, subject: 'Cambiar el correo de facturación', priority: 'baja', state: 'respondido', updated: 'ayer' },
+    { id: 1029, subject: 'Duda sobre la cuota de almacenamiento', priority: 'media', state: 'cerrado', updated: 'hace 4 días' }
+  ];
+  var seq = 1043;
+  var stateKind = { abierto: 'warn', respondido: 'info', cerrado: 'ok' };
+  var tabla = ThowiTable.mount(document.getElementById('ticketsTable'), {
+    pageSize: 5, pageSizes: [5, 10, 25], search: true, searchKeys: ['subject', 'state'],
+    searchPlaceholder: 'Buscar ticket…', emptyText: 'Sin tickets.',
+    columns: [
+      { key: 'subject', label: 'Asunto', sortable: true, render: function (t) { return '<strong>' + esc(t.subject) + '</strong><br><span class="tk-muted tk-mono">#' + t.id + ' · prioridad ' + esc(t.priority) + '</span>'; } },
+      { key: 'state', label: 'Estado', sortable: true, render: function (t) { return '<span class="tk-chip ' + stateKind[t.state] + '">' + esc(t.state) + '</span>'; } },
+      { key: 'updated', label: 'Actualizado' },
+      { key: 'acciones', label: '', className: 'text-end', render: function (t) {
+          return t.state === 'cerrado' ? '' : '<button class="btn btn-ghost btn-sm" data-close="' + t.id + '">Cerrar</button>'; } }
+    ], rows: tickets
+  });
+  document.getElementById('ticketForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    tickets.unshift({ id: seq++, subject: document.getElementById('ticketSubject').value.trim(),
+      priority: document.getElementById('ticketPriority').value, state: 'abierto', updated: 'ahora' });
+    tabla.setRows(tickets);
+    ThowiModal.toast('Ticket abierto. Te respondemos por correo.');
+    document.getElementById('ticketSubject').value = '';
+    document.getElementById('ticketBody').value = '';
+  });
+  document.getElementById('ticketsTable').addEventListener('click', async function (ev) {
+    var b = ev.target.closest('[data-close]');
+    if (!b) return;
+    if (!await ThowiModal.confirm({ title: 'Cerrar ticket', message: 'Puedes abrir uno nuevo cuando quieras.', confirmText: 'Cerrar' })) return;
+    tickets.forEach(function (t) { if (t.id === parseInt(b.dataset.close, 10)) { t.state = 'cerrado'; t.updated = 'ahora'; } });
+    tabla.setRows(tickets);
+    ThowiModal.toast('Ticket cerrado.');
+  });
+})();
+</script>
+{{end}}
