@@ -4,12 +4,14 @@ Componentes y recursos reutilizables de ThowiLabs para sacar proyectos —produc
 cerrados y aportaciones open source— sin rehacer diseño, panel ni piezas de
 servidor en cada uno. Se importa solo lo que cada proyecto necesita.
 
+> **Agentes y personas que importen este kit: lean primero [`design.md`](design.md).** Ahí están las reglas de diseño, arquitectura, simulación, seguridad y forma de trabajar que se siguen en todos los proyectos.
+
 ## Las tres capas
 
 | Capa | Qué es | Cómo se consume |
 |---|---|---|
 | **Sistema de diseño** (`design/`) | Estilo estándar Apple dark: tokens, Roboto, azul `#2997ff`/`#0071e3`, paneles `#131316`/`#1d1d20`, bordes `#2e2e33`, radios grandes. Sin neón, sin diseños genéricos. | Un CSS (`thowikit.css`) que se carga después del CSS base del panel y remapea sus tokens. |
-| **Componentes** (`charts/`, `terminal/`, `serveradmin/`, …) | Piezas Go + JS con assets embebidos (`go:embed`), sin dependencias externas salvo vendor con licencia (xterm.js, MIT). Cada componente es un paquete independiente: ignorar uno no rompe los demás. | `import "github.com/ThowiLabs/thowikit/terminal"` y registrar sus rutas/assets en tu app. |
+| **Componentes** (`charts/`, `tables/`, `modals/`, `terminal/`, `serveradmin/`, …) | Piezas Go + JS con assets embebidos (`go:embed`), sin dependencias externas salvo vendor con licencia (xterm.js, MIT). Cada componente es un paquete independiente: ignorar uno no rompe los demás. | `import "github.com/ThowiLabs/thowikit/terminal"` y registrar sus rutas/assets en tu app. |
 | **Plantillas de proyecto** (`templates/`) | Proyectos completos listos para copiar: ya traen diseño + componentes conectados sobre la base pelona (auth, 2FA, OAuth 2.1, MCP, panel). | Copiar la carpeta, ajustar `.env` (PIN del primer admin), compilar y arrancar. |
 
 ## Componentes (v0.1)
