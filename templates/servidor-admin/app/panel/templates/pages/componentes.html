@@ -64,11 +64,54 @@
   </div>
 </section>
 
-<script src="/kit/assets/simulator.js?v=0.2.2"></script>
-<script src="/kit/assets/serveradmin.js?v=0.2.2"></script>
+
+<section class="tk-card mt-3" aria-label="Más componentes del kit">
+  <div class="tk-card-head"><h2 class="tk-card-title">Fecha, selector, avatar y wizard</h2><span class="tk-chip info">datepicker · select · avatar · wizard</span></div>
+  <div class="tk-grid tk-grid-2">
+    <div>
+      <label class="form-label" for="demoRange">Rango de fechas</label>
+      <input class="form-control mb-3" id="demoRange">
+      <label class="form-label">País</label>
+      <div id="demoSelect"></div>
+      <div class="mt-4" id="demoWizard"></div>
+    </div>
+    <div id="demoAvatar"></div>
+  </div>
+</section>
+
+<script src="/kit/assets/simulator.js?v=0.3.0"></script>
+<script src="/kit/assets/serveradmin.js?v=0.3.0"></script>
 <script>
   (function () {
     ThowiForms.dropzone(document.getElementById('demoDrop'), { maxMB: 50 });
+    ThowiDate.mount(document.getElementById('demoRange'), { range: true });
+    ThowiSelect.mount(document.getElementById('demoSelect'), {
+      placeholder: 'Elige un país',
+      options: [
+        { value: 'mx', label: 'México', hint: 'MX', icon: 'bi-geo-alt' },
+        { value: 'es', label: 'España', hint: 'ES', icon: 'bi-geo-alt' },
+        { value: 'co', label: 'Colombia', hint: 'CO', icon: 'bi-geo-alt' },
+        { value: 'ar', label: 'Argentina', hint: 'AR', icon: 'bi-geo-alt' },
+        { value: 'cl', label: 'Chile', hint: 'CL', icon: 'bi-geo-alt' }
+      ],
+      onChange: function (v) { ThowiModal.toast('País elegido: ' + v.toUpperCase()); }
+    });
+    ThowiAvatar.mount(document.getElementById('demoAvatar'), {
+      onSave: function () { ThowiModal.toast('Avatar listo para guardar.'); }
+    });
+    ThowiWizard.mount(document.getElementById('demoWizard'), {
+      finishText: 'Crear cuenta',
+      steps: [
+        { title: 'Datos', html: '<label class="form-label">Nombre del proyecto</label><input class="form-control" id="wizName" placeholder="Mi proyecto">',
+          validate: function (el) {
+            if (!el.querySelector('#wizName').value.trim()) { ThowiModal.message({ kind: 'error', message: 'Escribe un nombre para seguir.' }); return false; }
+            return true;
+          } },
+        { title: 'Plan', html: '<p class="tk-card-sub">Elige el plan Pro para empezar; puedes cambiarlo cuando quieras.</p>' },
+        { title: 'Listo', html: '<p class="tk-card-sub">Tu proyecto quedará creado con tu agente conectado.</p>' }
+      ],
+      onFinish: function () { ThowiModal.toast('Cuenta creada (demo).'); }
+    });
     document.getElementById('demoForm').addEventListener('submit', function (ev) {
       ev.preventDefault();
       ThowiModal.toast('Formulario válido. Así se vería guardado.');

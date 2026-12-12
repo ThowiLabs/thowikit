@@ -490,6 +490,39 @@ body.tk-modal-open { overflow: hidden; }
 
 .tk-list { list-style: none; padding: 0; margin: 14px 0 18px; display: grid; gap: 9px; color: var(--tk-muted); }
 
+/* Calendario (datepicker) */
+.tk-cal { position: absolute; z-index: 1070; width: 300px; background: var(--tk-panel); border: 1px solid var(--tk-border); border-radius: 16px; padding: 16px; box-shadow: 0 20px 55px rgba(0,0,0,.55); }
+.tk-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; text-transform: capitalize; }
+.tk-cal-head button { background: none; border: 0; color: var(--tk-blue); font-size: 22px; cursor: pointer; padding: 0 8px; }
+.tk-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+.tk-cal-days { color: var(--tk-muted); font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+.tk-cal-day { background: none; border: 0; color: var(--tk-text); border-radius: 10px; padding: 8px 0; cursor: pointer; font-size: 14px; }
+.tk-cal-day:hover { background: rgba(41,151,255,.14); }
+.tk-cal-day.today { color: var(--tk-blue); font-weight: 700; }
+.tk-cal-day.selected { background: var(--tk-solid); color: #fff; }
+.tk-cal-day.in-range { background: rgba(41,151,255,.18); border-radius: 0; }
+/* Avatar */
+.tk-avatar-box { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+.tk-avatar-canvas { border-radius: 50%; border: 1px solid var(--tk-border); cursor: grab; touch-action: none; max-width: 100%; }
+.tk-avatar-controls { display: grid; gap: 12px; justify-items: start; }
+/* Selector con búsqueda */
+.tk-select { position: relative; }
+.tk-select-btn { display: flex; align-items: center; justify-content: space-between; text-align: left; }
+.tk-select-pop { position: absolute; z-index: 1070; left: 0; right: 0; top: calc(100% + 6px); background: var(--tk-panel); border: 1px solid var(--tk-border); border-radius: 14px; padding: 10px; box-shadow: 0 20px 55px rgba(0,0,0,.55); }
+.tk-select-list { max-height: 260px; overflow: auto; margin-top: 8px; display: grid; }
+.tk-select-item { display: flex; align-items: center; gap: 10px; background: none; border: 0; color: var(--tk-text); text-align: left; padding: 10px 12px; border-radius: 10px; cursor: pointer; }
+.tk-select-item i { color: var(--tk-blue); }
+.tk-select-item:hover, .tk-select-item.selected { background: rgba(41,151,255,.13); }
+/* Wizard */
+.tk-wizard-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+.tk-wizard-step { display: inline-flex; align-items: center; gap: 8px; color: var(--tk-muted); font-size: 14px; }
+.tk-wizard-step.active { color: var(--tk-text); font-weight: 600; }
+.tk-wizard-dot { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--tk-panel-2); border: 1px solid var(--tk-border); font-size: 13px; }
+.tk-wizard-step.active .tk-wizard-dot { background: var(--tk-solid); color: #fff; border-color: transparent; }
+.tk-wizard-step.done .tk-wizard-dot { background: var(--tk-green); color: #fff; border-color: transparent; }
+.tk-wizard-line { flex: 1; min-width: 24px; height: 1px; background: var(--tk-border); }
+.tk-wizard-foot { display: flex; justify-content: space-between; margin-top: 22px; }
+
 /* Tablas y listas */
 .tk-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .tk-table th {

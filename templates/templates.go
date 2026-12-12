@@ -122,6 +122,26 @@ func Components() []Component {
 			Import:      "github.com/ThowiLabs/thowikit/editor", Status: "lista", StatusLabel: "Listo",
 		},
 		{
+			Key: "datepicker", Name: "Datepicker",
+			Description: "Selector de fecha y rango con calendario propio en español.",
+			Import:      "github.com/ThowiLabs/thowikit/datepicker", Status: "lista", StatusLabel: "Listo",
+		},
+		{
+			Key: "avatar", Name: "Avatar con recorte",
+			Description: "Subir foto, encuadrar arrastrando, zoom y recorte circular.",
+			Import:      "github.com/ThowiLabs/thowikit/avatar", Status: "lista", StatusLabel: "Listo",
+		},
+		{
+			Key: "selector", Name: "Selector con búsqueda",
+			Description: "Dropdown buscable con iconos y pistas, mejor que el select nativo.",
+			Import:      "github.com/ThowiLabs/thowikit/selector", Status: "lista", StatusLabel: "Listo",
+		},
+		{
+			Key: "wizard", Name: "Wizard por pasos",
+			Description: "Flujo guiado con progreso y validación por paso, para onboarding.",
+			Import:      "github.com/ThowiLabs/thowikit/wizard", Status: "lista", StatusLabel: "Listo",
+		},
+		{
 			Key: "templates", Name: "Catálogo de plantillas",
 			Description: "Plantillas y componentes en código como única fuente de verdad para el apartado Plantillas del panel.",
 			Import:      "github.com/ThowiLabs/thowikit/templates", Status: "lista", StatusLabel: "Listo",
