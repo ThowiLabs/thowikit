@@ -16,10 +16,10 @@ import (
 )
 
 type setupForm struct {
-	PIN       string `json:"pin"`
-	Name      string `json:"name"`
-	Email     string `json:"email" transform:"lowercase"`
-	Password  string `json:"password"`
+	PIN      string `json:"pin"`
+	Name     string `json:"name"`
+	Email    string `json:"email" transform:"lowercase"`
+	Password string `json:"password"`
 }
 
 // adminExists dice si ya se creó el administrador inicial.

@@ -44,6 +44,8 @@ var adminSections = []searchItem{
 	{Group: "Servidor", Title: "Firewall", Hint: "Reglas de puertos: crear, editar, eliminar", Href: "/firewall", Icon: "bi-shield-lock"},
 	{Group: "Servidor", Title: "Procesos", Hint: "Terminar, forzar y prioridad de procesos", Href: "/procesos", Icon: "bi-list-task"},
 	{Group: "Servidor", Title: "Honeypot", Hint: "SSH falso: puertos señuelo e intentos de bots", Href: "/honeypot", Icon: "bi-bug"},
+	{Group: "Servidor", Title: "Logs", Hint: "Visor de logs con niveles y búsqueda", Href: "/logs", Icon: "bi-journal-text"},
+	{Group: "Servidor", Title: "Tareas programadas", Hint: "Cron en lenguaje humano", Href: "/cron", Icon: "bi-clock-history"},
 	{Group: "Servidor", Title: "Terminal", Hint: "Shell real en el servidor", Href: "/terminal", Icon: "bi-terminal"},
 	{Group: "ThowiKit", Title: "Plantillas", Hint: "Plantillas de proyecto del kit", Href: "/plantillas", Icon: "bi-layout-text-window-reverse"},
 	{Group: "ThowiKit", Title: "Componentes", Hint: "Componentes reutilizables del kit", Href: "/componentes", Icon: "bi-boxes"},

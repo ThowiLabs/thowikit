@@ -99,7 +99,7 @@ func adminAccountJSON(r *web.Request, a *models.Account) map[string]any {
 	return map[string]any{
 		"id": a.ID, "status": a.Status,
 		"owner_name": user.Name, "owner_email": user.Email, "role": user.Role,
-		"two_factor": user.TotpEnabled,
+		"two_factor":    user.TotpEnabled,
 		"tokens_active": activeTokens(tokens), "tokens_total": len(tokens),
 		"member_since": user.CreatedAt.UTC().Format("2006-01-02"),
 	}
@@ -136,10 +136,10 @@ func toolAdminSystemInfo(r *web.Request, token *models.AdminToken, args json.Raw
 	}
 	return map[string]any{
 		"name": models.AppName(r), "version": deploy.Version,
-		"mcp_url": models.AppURL(r, "/mcp"),
+		"mcp_url":  models.AppURL(r, "/mcp"),
 		"accounts": len(accounts), "tokens_active": totalTokens,
 		"rate_limit_per_hour": maxAttempts(r),
-		"setup_done": adminExists(r),
+		"setup_done":          adminExists(r),
 	}, nil
 }
 

@@ -122,6 +122,7 @@ body { font-family: var(--tk-font); background: var(--tk-bg); color: var(--tk-te
 .tk-chip.ok { color: var(--tk-green); } .tk-chip.ok .tk-dot { background: var(--tk-green); }
 .tk-chip.warn { color: var(--tk-orange); } .tk-chip.warn .tk-dot { background: var(--tk-orange); }
 .tk-chip.info { color: var(--tk-blue); } .tk-chip.info .tk-dot { background: var(--tk-blue); }
+.tk-chip.danger { color: #ff6482; } .tk-chip.danger .tk-dot { background: var(--tk-red); }
 
 .tk-code {
   background: #0a0a0c; border: 1px solid var(--tk-border); border-radius: var(--tk-radius-sm);
@@ -372,6 +373,64 @@ body.tk-modal-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .tk-modal-overlay, .tk-modal, .tk-toast { transition: none; }
 }
+
+/* Formularios (componente forms) */
+.tk-field-error { color: #ff6482; font-size: 13px; margin: 6px 0 0; min-height: 0; }
+.tk-field-error:empty { display: none; }
+.form-control.is-invalid, .form-select.is-invalid {
+  border-color: rgba(255, 55, 95, .65) !important;
+  box-shadow: 0 0 0 3px rgba(255, 55, 95, .14) !important;
+}
+.tk-switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
+.tk-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.tk-switch > span {
+  width: 46px; height: 28px; flex: none; border-radius: 999px;
+  background: var(--tk-panel-2); border: 1px solid var(--tk-border);
+  position: relative; transition: background .18s ease;
+}
+.tk-switch > span::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; transition: transform .18s ease;
+}
+.tk-switch input:checked + span { background: var(--tk-green); border-color: transparent; }
+.tk-switch input:checked + span::after { transform: translateX(18px); }
+.tk-switch input:focus-visible + span { box-shadow: 0 0 0 3px rgba(41, 151, 255, .35); }
+.tk-dropzone {
+  border: 1.5px dashed var(--tk-border); border-radius: var(--tk-radius);
+  padding: 28px 18px; text-align: center; cursor: pointer;
+  color: var(--tk-muted); transition: all .15s ease; outline: none;
+}
+.tk-dropzone i { font-size: 34px; color: var(--tk-blue); }
+.tk-dropzone p { margin: 8px 0 2px; color: var(--tk-text); }
+.tk-dropzone span { font-size: 13px; }
+.tk-dropzone:hover, .tk-dropzone:focus-visible { border-color: rgba(41, 151, 255, .55); }
+.tk-dropzone.over { border-color: var(--tk-blue); background: rgba(41, 151, 255, .07); }
+.tk-upload-list { display: grid; gap: 8px; margin-top: 10px; }
+.tk-upload {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--tk-panel-2); border: 1px solid var(--tk-border);
+  border-radius: 12px; padding: 10px 14px;
+}
+.tk-upload > i { color: var(--tk-blue); font-size: 18px; }
+.tk-upload.done > i { color: var(--tk-green); }
+.tk-upload-main { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.tk-upload-name { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-upload-size { font-size: 12px; color: var(--tk-muted); }
+.tk-upload-bar { height: 5px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+.tk-upload-bar span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--tk-blue); transition: width .15s ease; }
+.tk-upload.done .tk-upload-bar span { background: var(--tk-green); }
+
+/* Visor de logs */
+.tk-log-line { display: flex; gap: 10px; padding: 3px 0; align-items: baseline; }
+.tk-log-level {
+  flex: none; width: 52px; text-align: center; font-size: 11px; font-weight: 700;
+  letter-spacing: .06em; border-radius: 6px; padding: 1px 0; text-transform: uppercase;
+}
+.tk-log-level.info { background: rgba(41,151,255,.14); color: var(--tk-blue); }
+.tk-log-level.warn { background: rgba(255,159,10,.15); color: var(--tk-orange); }
+.tk-log-level.error { background: rgba(255,55,95,.15); color: #ff6482; }
+.tk-log-service { color: var(--tk-muted); flex: none; width: 74px; }
 
 /* Tablas y listas */
 .tk-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }

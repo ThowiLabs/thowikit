@@ -1,0 +1,167 @@
+{{define "content"}}
+{{template "page_header" .}}
+
+<section class="tk-card mb-3" aria-label="Nueva tarea programada">
+  <div class="tk-card-head"><h2 class="tk-card-title">Nueva tarea</h2><span class="tk-chip info">simulado en JS</span></div>
+  <p class="tk-card-sub">Elige cuándo se ejecuta en lenguaje humano; la expresión cron se genera sola.</p>
+  <form id="cronForm" data-tk-form class="row g-3">
+    <div class="col-md-3">
+      <label class="form-label" for="cronName">Nombre</label>
+      <input class="form-control" id="cronName" placeholder="Copia de seguridad" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="cronFreq">Frecuencia</label>
+      <select class="form-select" id="cronFreq">
+        <option value="daily">Cada día</option>
+        <option value="weekly">Cada semana</option>
+        <option value="monthly">Cada mes</option>
+        <option value="hourly">Cada hora</option>
+        <option value="minutes">Cada X minutos</option>
+      </select>
+    </div>
+    <div class="col-md-2" id="cronTimeWrap">
+      <label class="form-label" for="cronTime">Hora</label>
+      <input class="form-control" id="cronTime" type="time" value="03:00">
+    </div>
+    <div class="col-md-2" id="cronDayWrap" hidden>
+      <label class="form-label" for="cronDay">Día</label>
+      <select class="form-select" id="cronDay">
+        <option value="1">Lunes</option><option value="2">Martes</option>
+        <option value="3">Miércoles</option><option value="4">Jueves</option>
+        <option value="5">Viernes</option><option value="6">Sábado</option>
+        <option value="0">Domingo</option>
+      </select>
+    </div>
+    <div class="col-md-2" id="cronMinutesWrap" hidden>
+      <label class="form-label" for="cronMinutes">Minutos</label>
+      <input class="form-control" id="cronMinutes" type="number" min="1" max="59" value="15">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="cronCommand">Comando</label>
+      <input class="form-control tk-mono" id="cronCommand" placeholder="/usr/local/bin/backup.sh" required>
+    </div>
+    <div class="col-12 d-flex flex-wrap align-items-center gap-3">
+      <span class="tk-chip info" id="cronPreview"></span>
+      <code class="tk-mono" id="cronExpr"></code>
+      <span class="tk-muted" id="cronNext"></span>
+      <button class="btn btn-solid ms-auto" type="submit"><i class="bi bi-plus-lg"></i> Programar</button>
+    </div>
+  </form>
+</section>
+
+<section class="tk-card" aria-label="Tareas programadas">
+  <div class="tk-card-head"><h2 class="tk-card-title">Tareas programadas</h2></div>
+  <div id="cronTable"><div class="tk-skel-lines"><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:74%"></span><span class="tk-skel" style="width:80%"></span></div></div>
+</section>
+
+<script src="/kit/assets/simulator.js?v=0.2.0"></script>
+<script src="/kit/assets/tables.js?v=0.2.0"></script>
+<script>
+(function () {
+  function el(id) { return document.getElementById(id); }
+  function esc(t) {
+    return String(t == null ? '' : t).replace(/[&<>\"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  var dayNames = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  function build() {
+    var freq = el('cronFreq').value;
+    var parts = (el('cronTime').value || '03:00').split(':');
+    var hh = parseInt(parts[0], 10) || 0, mm = parseInt(parts[1], 10) || 0;
+    var time = el('cronTime').value || '03:00';
+    el('cronTimeWrap').hidden = freq === 'hourly' || freq === 'minutes';
+    el('cronDayWrap').hidden = freq !== 'weekly';
+    el('cronMinutesWrap').hidden = freq !== 'minutes';
+    if (freq === 'daily') return { expr: mm + ' ' + hh + ' * * *', human: 'Cada día a las ' + time };
+    if (freq === 'weekly') {
+      var d = parseInt(el('cronDay').value, 10);
+      return { expr: mm + ' ' + hh + ' * * ' + d, human: 'Cada ' + dayNames[d] + ' a las ' + time };
+    }
+    if (freq === 'monthly') return { expr: mm + ' ' + hh + ' 1 * *', human: 'El día 1 de cada mes a las ' + time };
+    if (freq === 'hourly') return { expr: '0 * * * *', human: 'Cada hora en punto' };
+    var x = Math.max(1, Math.min(59, parseInt(el('cronMinutes').value, 10) || 15));
+    return { expr: '*/' + x + ' * * * *', human: 'Cada ' + x + ' minutos' };
+  }
+  function nextRuns(expr, count) {
+    var f = expr.split(' ');
+    function match(field, value) {
+      if (field === '*') return true;
+      if (field.indexOf('*/') === 0) return value % parseInt(field.slice(2), 10) === 0;
+      return parseInt(field, 10) === value;
+    }
+    var runs = [], d = new Date();
+    d.setSeconds(0, 0); d.setMinutes(d.getMinutes() + 1);
+    for (var i = 0; i < 60000 && runs.length < count; i++) {
+      if (match(f[0], d.getMinutes()) && match(f[1], d.getHours()) &&
+          match(f[2], d.getDate()) && match(f[4], d.getDay())) {
+        runs.push(d.toLocaleString('es', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
+      }
+      d.setMinutes(d.getMinutes() + 1);
+    }
+    return runs;
+  }
+  function preview() {
+    var b = build();
+    el('cronPreview').textContent = b.human;
+    el('cronExpr').textContent = b.expr;
+    el('cronNext').textContent = 'Próximas: ' + nextRuns(b.expr, 3).join(' · ');
+    return b;
+  }
+  ['cronFreq', 'cronTime', 'cronDay', 'cronMinutes'].forEach(function (id) {
+    el(id).addEventListener('input', preview);
+    el(id).addEventListener('change', preview);
+  });
+  var tabla = ThowiTable.mount(el('cronTable'), {
+    pageSize: 5, pageSizes: [5, 10, 25], search: true,
+    searchKeys: ['name', 'command', 'human'],
+    searchPlaceholder: 'Buscar tarea…', emptyText: 'Sin tareas programadas.',
+    columns: [
+      { key: 'name', label: 'Tarea', sortable: true, render: function (j) {
+          return '<strong>' + esc(j.name) + '</strong><br><span class="tk-mono tk-muted">' + esc(j.command) + '</span>';
+        } },
+      { key: 'human', label: 'Cuándo', sortable: true, render: function (j) {
+          return esc(j.human) + '<br><span class="tk-mono tk-muted">' + esc(j.expr) + '</span>';
+        } },
+      { key: 'last', label: 'Última ejecución' },
+      { key: 'enabled', label: 'Activa', render: function (j) {
+          return '<label class="tk-switch"><input type="checkbox" data-toggle="' + j.id + '"' + (j.enabled ? ' checked' : '') + '><span></span></label>';
+        } },
+      { key: 'acciones', label: '', className: 'text-end', render: function (j) {
+          return '<button class="tk-icon-btn" data-remove="' + j.id + '" title="Eliminar tarea" aria-label="Eliminar ' + esc(j.name) + '"><i class="bi bi-trash"></i></button>';
+        } }
+    ],
+    rows: ThowiSim.cron.list()
+  });
+  el('cronForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var b = preview();
+    try {
+      tabla.setRows(ThowiSim.cron.add({
+        name: el('cronName').value.trim(), command: el('cronCommand').value.trim(),
+        expr: b.expr, human: b.human
+      }));
+      ThowiModal.toast('Tarea programada: ' + b.human.toLowerCase() + '.');
+      el('cronName').value = ''; el('cronCommand').value = '';
+    } catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
+  });
+  el('cronTable').addEventListener('change', function (ev) {
+    var t = ev.target.closest('[data-toggle]');
+    if (!t) return;
+    tabla.setRows(ThowiSim.cron.toggle(parseInt(t.dataset.toggle, 10)));
+    ThowiModal.toast(t.checked ? 'Tarea activada.' : 'Tarea pausada.');
+  });
+  el('cronTable').addEventListener('click', async function (ev) {
+    var b = ev.target.closest('[data-remove]');
+    if (!b) return;
+    if (!await ThowiModal.confirm({
+      title: 'Eliminar tarea', message: 'La tarea dejará de ejecutarse y saldrá de la lista.',
+      confirmText: 'Eliminar', danger: true
+    })) return;
+    tabla.setRows(ThowiSim.cron.remove(parseInt(b.dataset.remove, 10)));
+    ThowiModal.toast('Tarea eliminada.');
+  });
+  preview();
+})();
+</script>
+{{end}}

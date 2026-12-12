@@ -421,7 +421,7 @@ func enrichSystem(r *web.Request, d *panel.PageData) {
 		Init: deploy.DetectInit(), Service: deploy.ServiceName(),
 		SetupStatus: setup, RateLimitN: maxAttempts(r),
 		RateLimit: fmt.Sprintf("%d intentos/hora por IP", maxAttempts(r)),
-		Backup: backupLabel, Backups: views,
+		Backup:    backupLabel, Backups: views,
 		Accounts: len(accounts), Tokens: totalTokens,
 	}
 }

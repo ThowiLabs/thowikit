@@ -107,6 +107,11 @@ func Components() []Component {
 			Import:      "github.com/ThowiLabs/thowikit/modals", Status: "lista", StatusLabel: "Listo",
 		},
 		{
+			Key: "forms", Name: "Formularios",
+			Description: "Validación en vivo con mensajes bajo cada campo, switches y subida de archivos con arrastrar y soltar y progreso.",
+			Import:      "github.com/ThowiLabs/thowikit/forms", Status: "lista", StatusLabel: "Listo",
+		},
+		{
 			Key: "templates", Name: "Catálogo de plantillas",
 			Description: "Plantillas y componentes en código como única fuente de verdad para el apartado Plantillas del panel.",
 			Import:      "github.com/ThowiLabs/thowikit/templates", Status: "lista", StatusLabel: "Listo",

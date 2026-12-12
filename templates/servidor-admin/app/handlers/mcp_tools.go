@@ -189,6 +189,6 @@ func toolAccountUpdate(c *mcpCtx, args json.RawMessage) (any, error) {
 	}
 	return map[string]any{
 		"account": map[string]any{"owner_name": name, "owner_email": c.user.Email},
-		"note": "Nombre actualizado. El correo y la contraseña se cambian solo en la web (Perfil).",
+		"note":    "Nombre actualizado. El correo y la contraseña se cambian solo en la web (Perfil).",
 	}, nil
 }

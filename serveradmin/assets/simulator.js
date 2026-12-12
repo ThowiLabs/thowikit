@@ -261,8 +261,67 @@
     }
   };
 
+
+  /* Logs y cron simulados. */
+  var logTemplates = [
+    ['info', 'app', 'GET / 200 en {ms} ms'],
+    ['info', 'app', 'GET /dashboard 200 en {ms} ms'],
+    ['info', 'caddy', 'TLS handshake ok para ejemplo.com'],
+    ['info', 'systemd', 'Started Daily apt download activities.'],
+    ['warn', 'app', 'Respuesta lenta: /api/datos tardó {ms} ms'],
+    ['warn', 'sshd', 'Failed password for root from {ip} port 51234'],
+    ['error', 'app', 'Error 502 al contactar el upstream, reintentando'],
+    ['info', 'cron', 'CMD (copia de seguridad nocturna)'],
+    ['info', 'app', 'Sesión creada para un usuario'],
+    ['warn', 'caddy', 'Certificado de ejemplo.com renueva en 12 días']
+  ];
+  function logEntry() {
+    var t = logTemplates[Math.floor(Math.random() * logTemplates.length)];
+    return {
+      at: now(), level: t[0], service: t[1],
+      message: t[2].replace('{ms}', Math.floor(rnd(4, 900))).replace('{ip}', hpIP())
+    };
+  }
+  var logState = [];
+  for (var li = 0; li < 40; li++) logState.push(logEntry());
+  var logs = {
+    list: function () { return logState.slice(); },
+    tick: function () {
+      var fresh = [];
+      var n = 1 + Math.floor(Math.random() * 3);
+      for (var i = 0; i < n; i++) { var e = logEntry(); logState.push(e); fresh.push(e); }
+      logState = logState.slice(-300);
+      return fresh;
+    }
+  };
+  var cronState = [
+    { id: 1, name: 'Copia de seguridad', expr: '0 3 * * *', human: 'Cada día a las 03:00', command: '/usr/local/bin/backup.sh', enabled: true, last: 'hoy 03:00 · ok' },
+    { id: 2, name: 'Renovar certificados', expr: '15 4 * * 1', human: 'Cada lunes a las 04:15', command: 'certbot renew --quiet', enabled: true, last: 'lunes 04:15 · ok' },
+    { id: 3, name: 'Limpiar temporales', expr: '0 */6 * * *', human: 'Cada 6 horas', command: 'find /tmp -mtime +2 -delete', enabled: true, last: 'hace 2 h · ok' },
+    { id: 4, name: 'Informe semanal', expr: '0 9 * * 1', human: 'Cada lunes a las 09:00', command: '/usr/local/bin/informe.sh', enabled: false, last: '—' }
+  ];
+  var cronSeq = 5;
+  var cron = {
+    list: function () { return cronState.map(function (j) { return Object.assign({}, j); }); },
+    add: function (job) {
+      if (!job.name || !job.command) throw new Error('Nombre y comando son obligatorios');
+      var j = Object.assign({ id: cronSeq++, enabled: true, last: '—' }, job);
+      cronState.push(j);
+      return cron.list();
+    },
+    toggle: function (id) {
+      var j = cronState.find(function (x) { return x.id === id; });
+      if (j) j.enabled = !j.enabled;
+      return cron.list();
+    },
+    remove: function (id) {
+      cronState = cronState.filter(function (x) { return x.id !== id; });
+      return cron.list();
+    }
+  };
+
   window.ThowiSim = {
     snapshot: snapshot, liveTick: liveTick,
-    firewall: firewall, processes: processes, honeypot: honeypot
+    firewall: firewall, processes: processes, honeypot: honeypot, logs: logs, cron: cron
   };
 })();

@@ -1,8 +1,8 @@
 package handlers
 
 import (
-	"go.laravel.com/hash"
 	"go.laravel.com/db"
+	"go.laravel.com/hash"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 

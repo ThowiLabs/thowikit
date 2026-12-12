@@ -29,6 +29,8 @@
   <a class="nav-link {{if eq .Active "firewall"}}active{{end}}" href="/firewall"><i class="bi bi-shield-lock"></i><span>Firewall</span></a>
   <a class="nav-link {{if eq .Active "procesos"}}active{{end}}" href="/procesos"><i class="bi bi-list-task"></i><span>Procesos</span></a>
   <a class="nav-link {{if eq .Active "honeypot"}}active{{end}}" href="/honeypot"><i class="bi bi-bug"></i><span>Honeypot</span></a>
+  <a class="nav-link {{if eq .Active "logs"}}active{{end}}" href="/logs"><i class="bi bi-journal-text"></i><span>Logs</span></a>
+  <a class="nav-link {{if eq .Active "cron"}}active{{end}}" href="/cron"><i class="bi bi-clock-history"></i><span>Tareas programadas</span></a>
   <a class="nav-link {{if eq .Active "terminal"}}active{{end}}" href="/terminal"><i class="bi bi-terminal"></i><span>Terminal</span></a>
   <p class="nav-section">ThowiKit</p>
   <a class="nav-link {{if eq .Active "plantillas"}}active{{end}}" href="/plantillas"><i class="bi bi-layout-text-window-reverse"></i><span>Plantillas</span></a>
