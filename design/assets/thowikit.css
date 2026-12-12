@@ -171,11 +171,18 @@ body { font-family: var(--tk-font); background: var(--tk-bg); color: var(--tk-te
 .tk-meter { height: 8px; border-radius: 980px; background: var(--tk-panel-3); overflow: hidden; margin-top: 10px; }
 .tk-meter > div { height: 100%; border-radius: 980px; background: var(--tk-blue); transition: width .6s cubic-bezier(.2,.8,.2,1); }
 
-/* Terminal */
+/* Terminal: ocupa todo el ancho y alto del contenido, sin textos alrededor */
+.main-wrap main:has(> .tk-term-shell) {
+  max-width: none; padding: 1rem !important;
+  display: flex; flex-direction: column;
+}
 .tk-term-shell {
   background: #0a0a0c; border: 1px solid var(--tk-border);
   border-radius: var(--tk-radius); overflow: hidden;
+  flex: 1; min-height: 0; width: 100%;
+  display: flex; flex-direction: column;
 }
+.tk-term-shell:fullscreen { border-radius: 0; border: 0; }
 .tk-term-bar {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   padding: 10px 14px; background: var(--tk-panel); border-bottom: 1px solid var(--tk-border);
@@ -185,7 +192,22 @@ body { font-family: var(--tk-font); background: var(--tk-bg); color: var(--tk-te
 .tk-term-dots .r { background: #ff5f57; } .tk-term-dots .y { background: #febc2e; } .tk-term-dots .g { background: #28c840; }
 .tk-term-title { font-family: var(--tk-mono); font-size: 13px; color: var(--tk-muted); }
 .tk-term-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
-.tk-term-body { height: min(62vh, 640px); min-height: 320px; padding: 10px 6px 6px 12px; }
+.tk-term-body { flex: 1; min-height: 320px; padding: 10px 6px 6px 12px; }
+.tk-term-menu { position: relative; }
+.tk-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 30;
+  min-width: 210px; padding: 6px; border-radius: 14px;
+  background: var(--tk-panel-2); border: 1px solid var(--tk-border);
+  box-shadow: 0 18px 44px rgba(0,0,0,.55);
+}
+.tk-menu[hidden] { display: none; }
+.tk-menu button {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 9px 12px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--tk-text); font-size: 14px; text-align: left; cursor: pointer;
+}
+.tk-menu button:hover { background: var(--tk-panel-3); }
+.tk-menu button.danger { color: var(--tk-red); }
 .tk-term-body .xterm { height: 100%; }
 .tk-icon-btn {
   display: inline-flex; align-items: center; justify-content: center;

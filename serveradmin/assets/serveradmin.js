@@ -31,19 +31,21 @@
     function q(name) { return root.querySelector('[data-tk="' + name + '"]'); }
     function set(name, text) { var n = q(name); if (n) n.textContent = text; }
 
-    var cpuGauge = q('cpu-gauge') ? ThowiCharts.gauge(q('cpu-gauge'), 0, {
+    var chartsOk = typeof window.ThowiCharts !== 'undefined';
+    if (!chartsOk) set('error', 'Falta cargar charts.js: las gráficas no se pintan, pero los valores sí.');
+    var cpuGauge = chartsOk && q('cpu-gauge') ? ThowiCharts.gauge(q('cpu-gauge'), 0, {
       max: 100, label: 'CPU', format: function (v) { return v.toFixed(0) + '%'; }
     }) : null;
-    var memDonut = q('mem-donut') ? ThowiCharts.donut(q('mem-donut'), [], {
+    var memDonut = chartsOk && q('mem-donut') ? ThowiCharts.donut(q('mem-donut'), [], {
       centerLabel: 'RAM usada', format: bytes
     }) : null;
-    var diskDonut = q('disk-donut') ? ThowiCharts.donut(q('disk-donut'), [], {
+    var diskDonut = chartsOk && q('disk-donut') ? ThowiCharts.donut(q('disk-donut'), [], {
       centerLabel: 'disco usado', format: bytes
     }) : null;
-    var history = q('history-line') ? ThowiCharts.line(q('history-line'), [], {
+    var history = chartsOk && q('history-line') ? ThowiCharts.line(q('history-line'), [], {
       yMax: 100, height: 200, format: function (v) { return v.toFixed(0) + '%'; }
     }) : null;
-    var procBars = q('proc-bars') ? ThowiCharts.bars(q('proc-bars'), [], {
+    var procBars = chartsOk && q('proc-bars') ? ThowiCharts.bars(q('proc-bars'), [], {
       format: function (v) { return v.toFixed(1) + '%'; }
     }) : null;
 
