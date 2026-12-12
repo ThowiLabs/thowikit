@@ -1,0 +1,46 @@
+{{define "content"}}
+{{template "page_header" .}}
+<div class="tk-grid tk-grid-3 mb-3" id="dbTables"></div>
+<section class="tk-card" aria-label="Consulta">
+  <div class="tk-card-head"><h2 class="tk-card-title">Consulta</h2><span class="tk-chip info">simulado en JS</span></div>
+  <form id="dbForm" class="d-flex gap-2 mb-3">
+    <input class="form-control tk-mono" id="dbSql" value="SELECT * FROM usuarios" aria-label="Consulta SQL">
+    <button class="btn btn-solid" type="submit">Ejecutar</button>
+  </form>
+  <div id="dbResult"><div class="tk-skel-lines"><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:74%"></span></div></div>
+</section>
+<script src="/kit/assets/simulator.js?v=0.3.5"></script>
+<script src="/kit/assets/tables.js?v=0.3.5"></script>
+<script>
+(function () {
+  function el(id) { return document.getElementById(id); }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>\"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  el('dbTables').innerHTML = ThowiSim.database.tables().map(function (t) {
+    return '<button type="button" class="tk-card text-start" data-table="' + esc(t.name) + '" style="cursor:pointer">' +
+      '<p class="tk-kicker mb-1">Tabla</p><h3 class="tk-mono">' + esc(t.name) + '</h3>' +
+      '<span class="tk-chip">' + t.rows + ' filas</span> <span class="tk-chip">' + t.columns + ' columnas</span></button>';
+  }).join('');
+  function run(sql) {
+    try {
+      var result = ThowiSim.database.query(sql);
+      var rows = result.rows.map(function (row) {
+        var obj = {}; result.columns.forEach(function (col, i) { obj[col] = row[i]; }); return obj;
+      });
+      ThowiTable.mount(el('dbResult'), {
+        pageSize: 5, pageSizes: [5, 10, 25], search: true,
+        columns: result.columns.map(function (col) { return { key: col, label: col, sortable: true }; }),
+        rows: rows
+      });
+    } catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
+  }
+  el('dbForm').addEventListener('submit', function (ev) { ev.preventDefault(); run(el('dbSql').value); });
+  el('dbTables').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-table]');
+    if (!b) return;
+    el('dbSql').value = 'SELECT * FROM ' + b.dataset.table;
+    run(el('dbSql').value);
+  });
+  run(el('dbSql').value);
+})();
+</script>
+{{end}}

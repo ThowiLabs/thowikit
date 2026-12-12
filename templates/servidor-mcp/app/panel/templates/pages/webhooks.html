@@ -1,0 +1,59 @@
+{{define "content"}}
+{{template "page_header" .}}
+<section class="tk-card mb-3" aria-label="Añadir webhook">
+  <div class="tk-card-head"><h2 class="tk-card-title">Añadir webhook</h2><span class="tk-chip info">simulado en JS</span></div>
+  <form id="hookForm" data-tk-form class="row g-3">
+    <div class="col-md-6"><label class="form-label" for="hookUrl">URL de destino</label>
+      <input class="form-control tk-mono" id="hookUrl" type="url" placeholder="https://api.ejemplo.com/hooks" required></div>
+    <div class="col-md-4"><label class="form-label" for="hookEvents">Eventos</label>
+      <input class="form-control tk-mono" id="hookEvents" placeholder="pago.completado" value="*"></div>
+    <div class="col-md-2 d-flex align-items-end"><button class="btn btn-solid w-100" type="submit">Añadir</button></div>
+  </form>
+</section>
+<section class="tk-card" aria-label="Webhooks">
+  <div class="tk-card-head"><h2 class="tk-card-title">Webhooks</h2></div>
+  <div id="hooksTable"><div class="tk-skel-lines"><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:74%"></span></div></div>
+</section>
+<script src="/kit/assets/simulator.js?v=0.3.5"></script>
+<script src="/kit/assets/tables.js?v=0.3.5"></script>
+<script>
+(function () {
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>\"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var tabla = ThowiTable.mount(document.getElementById('hooksTable'), {
+    pageSize: 5, pageSizes: [5, 10, 25], search: true, searchKeys: ['url', 'events'],
+    searchPlaceholder: 'Buscar webhook…', emptyText: 'Sin webhooks.',
+    columns: [
+      { key: 'url', label: 'Destino', sortable: true, render: function (w) { return '<span class="tk-mono">' + esc(w.url) + '</span><br><span class="tk-muted tk-mono">' + esc(w.events) + '</span>'; } },
+      { key: 'deliveries', label: 'Entregas', sortable: true, className: 'tk-mono' },
+      { key: 'failures', label: 'Fallos', sortable: true, render: function (w) { return w.failures ? '<span class="tk-chip danger">' + w.failures + '</span>' : '<span class="tk-muted">0</span>'; } },
+      { key: 'enabled', label: 'Activo', render: function (w) { return '<label class="tk-switch"><input type="checkbox" data-toggle="' + w.id + '"' + (w.enabled ? ' checked' : '') + '><span></span></label>'; } },
+      { key: 'acciones', label: '', className: 'text-end', render: function (w) {
+          return '<button class="tk-icon-btn" data-test="' + w.id + '" title="Enviar prueba" aria-label="Probar ' + esc(w.url) + '"><i class="bi bi-send"></i></button>' +
+            '<button class="tk-icon-btn" data-remove="' + w.id + '" title="Eliminar" aria-label="Eliminar ' + esc(w.url) + '"><i class="bi bi-trash"></i></button>'; } }
+    ], rows: ThowiSim.webhooks.list()
+  });
+  document.getElementById('hookForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    try {
+      tabla.setRows(ThowiSim.webhooks.add(document.getElementById('hookUrl').value.trim(), document.getElementById('hookEvents').value.trim()));
+      ThowiModal.toast('Webhook añadido.');
+      document.getElementById('hookUrl').value = '';
+    } catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
+  });
+  document.getElementById('hooksTable').addEventListener('change', function (ev) {
+    var t = ev.target.closest('[data-toggle]');
+    if (t) { tabla.setRows(ThowiSim.webhooks.toggle(parseInt(t.dataset.toggle, 10))); ThowiModal.toast(t.checked ? 'Webhook activado.' : 'Webhook pausado.'); }
+  });
+  document.getElementById('hooksTable').addEventListener('click', async function (ev) {
+    var test = ev.target.closest('[data-test]');
+    var rm = ev.target.closest('[data-remove]');
+    if (test) { tabla.setRows(ThowiSim.webhooks.test(parseInt(test.dataset.test, 10))); ThowiModal.toast('Evento de prueba entregado (simulado).'); }
+    else if (rm) {
+      if (!await ThowiModal.confirm({ title: 'Eliminar webhook', message: 'Dejará de recibir eventos de inmediato.', confirmText: 'Eliminar', danger: true })) return;
+      tabla.setRows(ThowiSim.webhooks.remove(parseInt(rm.dataset.remove, 10)));
+      ThowiModal.toast('Webhook eliminado.');
+    }
+  });
+})();
+</script>
+{{end}}
