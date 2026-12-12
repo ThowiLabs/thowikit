@@ -152,6 +152,7 @@ type PageData struct {
 	// ThowiKit: catálogo de plantillas y componentes (apartados del kit).
 	KitTemplates  []kittemplates.Template
 	KitComponents []kittemplates.Component
+	NeedsSetup    bool
 }
 
 // ---------- Páginas: cada una genera su propio HTML ----------
@@ -179,6 +180,7 @@ var pageList = []PageDef{
 	{Key: "admin-cuentas", File: "admin-cuentas.html", Title: "Cuentas", Active: "admin-cuentas", Breadcrumb: "Admin · Cuentas", Eyebrow: "Admin", Heading: "Cuentas", Subheading: "Crea cuentas directamente y controla su acceso."},
 	{Key: "admin-tokens", File: "admin-tokens.html", Title: "Tokens de administración", Active: "admin-tokens", Breadcrumb: "Admin · Tokens", Eyebrow: "Admin", Heading: "Tokens de administración", Subheading: "Conecta tu agente como administrador: cuentas y sistema por MCP."},
 	{Key: "admin-sistema", File: "admin-sistema.html", Title: "Sistema", Active: "admin-sistema", Breadcrumb: "Admin · Sistema", Eyebrow: "Admin", Heading: "Sistema", Subheading: "Nombre de la instalación, servicio, límite de intentos y respaldos."},
+	{Key: "inicio", File: "inicio.html", Title: "Inicio", Active: "inicio", Auth: true},
 	{Key: "login", File: "login.html", Title: "Iniciar sesión", Active: "login", Auth: true},
 	{Key: "login-2fa", File: "login-2fa.html", Title: "Verificación en dos pasos", Active: "login", Auth: true},
 	{Key: "recuperar", File: "recuperar.html", Title: "Recuperar acceso", Active: "login", Auth: true},

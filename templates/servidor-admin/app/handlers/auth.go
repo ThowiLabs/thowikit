@@ -32,16 +32,17 @@ type loginForm struct {
 	Remember bool   `json:"remember"`
 }
 
-// Home manda a setup, login o panel según el estado de la instalación:
-// la base no tiene landing comercial.
+// Home es la portada de la instalación: responde 200 (sin redirección,
+// para que túneles y proxies la verifiquen bien) y manda a setup o a
+// login según el estado; con sesión va directo al panel.
 func Home(r *web.Request) *web.Response {
-	if !adminExists(r) {
-		return web.Redirect("/setup")
+	if models.CurrentUser(r) != nil {
+		return web.Redirect("/dashboard")
 	}
-	if models.CurrentUser(r) == nil {
-		return web.Redirect("/login")
-	}
-	return web.Redirect("/dashboard")
+	needsSetup := !adminExists(r)
+	return renderPage(r, "inicio", func(d *panel.PageData) {
+		d.NeedsSetup = needsSetup
+	})
 }
 
 func LoginShow(r *web.Request) *web.Response {
