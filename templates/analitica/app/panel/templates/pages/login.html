@@ -1,0 +1,50 @@
+{{define "content"}}
+<div class="row g-4 align-items-center justify-content-center auth-grid">
+  <div class="col-lg-5 order-lg-2">
+    <section class="surface-card auth-card" aria-label="Iniciar sesión">
+      <p class="eyebrow mb-1">Bienvenido de vuelta</p>
+      <h1 class="h3">Inicia sesión en {{.AppName}}</h1>
+      <p class="text-secondary">Entra a tu panel para ver tu cuenta, tus tokens MCP y la actividad de tu agente.</p>
+      <form id="loginForm" method="post" action="/login">
+        <input type="hidden" name="_token" value="{{.CSRFToken}}">
+        {{with .Notice}}<div class="alert alert-success" role="alert">{{.}}</div>{{end}}
+        {{with .Error}}<div class="alert alert-danger" role="alert">{{.}}</div>{{end}}
+        <div class="mb-3">
+          <label class="form-label" for="loginEmail">Correo</label>
+          <input class="form-control" id="loginEmail" name="email" type="email" value="{{.OldEmail}}" autocomplete="email" required placeholder="tu@correo.example">
+          <div class="invalid-feedback">Escribe un correo válido.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="loginPass">Contraseña</label>
+          <div class="input-group">
+            <input class="form-control" id="loginPass" name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="Tu contraseña">
+            <button class="btn btn-ghost" type="button" data-toggle-pass="loginPass" aria-label="Mostrar u ocultar contraseña"><i class="bi bi-eye"></i></button>
+          </div>
+          <div class="invalid-feedback">La contraseña necesita al menos 8 caracteres.</div>
+        </div>
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="remember" name="remember" value="1" checked>
+            <label class="form-check-label" for="remember">Recordarme</label>
+          </div>
+          <span class="text-secondary small text-end">¿Olvidaste tu contraseña?<br>Tu administrador puede restablecerla.</span>
+        </div>
+        <button class="btn btn-solid w-100" type="submit">Entrar al panel</button>
+      </form>
+      <hr class="soft-hr">
+      <p class="text-secondary mb-0">¿Primera vez aquí? Lee la <a class="link-accent" href="/guia">guía de conexión</a>.</p>
+    </section>
+  </div>
+  <div class="col-lg-6 order-lg-1">
+    <p class="eyebrow">{{.AppName}}</p>
+    <h2 class="display-6 auth-headline">Tu agente, conectado a tu cuenta por MCP.</h2>
+    <p class="lead text-secondary">Conecta tu agente con OAuth o con un token, controla qué puede hacer y revisa su actividad desde tu panel.</p>
+    <div class="auth-points">
+      <div><i class="bi bi-plug"></i><span>Conexión OAuth 2.1 sin pegar tokens</span></div>
+      <div><i class="bi bi-key"></i><span>Tokens MCP con permisos por alcance</span></div>
+      <div><i class="bi bi-shield-lock"></i><span>Verificación en dos pasos y auditoría</span></div>
+      <div><i class="bi bi-activity"></i><span>Actividad MCP registrada en tu panel</span></div>
+    </div>
+  </div>
+</div>
+{{end}}

@@ -1,0 +1,45 @@
+{{define "content"}}
+{{template "page_header" .}}
+
+<section class="row g-3 mb-4" aria-label="Indicadores de administración">
+  {{range .AdminKPIs}}<div class="col-6 col-xl-3">{{template "kpi_card" .}}</div>{{end}}
+</section>
+
+<div class="row g-3 mb-4 align-items-start">
+  <div class="col-lg-7">
+    <section class="surface-card mb-3" aria-label="Actividad MCP reciente">
+      <h2 class="h5 mb-3">Actividad MCP reciente</h2>
+      {{if not .Activity}}<p class="text-secondary small mb-0">Todavía no hay actividad MCP registrada.</p>{{end}}
+      <ul class="activity-list">
+        {{range .Activity}}
+        <li>
+          <span class="activity-icon accent-{{.Accent}}" aria-hidden="true"><i class="bi {{.Icon}}"></i></span>
+          <div>
+            <p class="mb-0">{{.Text}}</p>
+            <small class="text-secondary">{{.Time}}</small>
+          </div>
+        </li>
+        {{end}}
+      </ul>
+    </section>
+    <section class="surface-card" aria-label="Actividad de administración">
+      <h2 class="h5 mb-3">Actividad de administración</h2>
+      {{if not .AdminActivity}}<p class="text-secondary small mb-0">Sin acciones de administración todavía.</p>{{end}}
+      <ul class="activity-list">
+        {{range .AdminActivity}}<li><span class="activity-icon accent-{{.Accent}}" aria-hidden="true"><i class="bi {{.Icon}}"></i></span><div><p class="mb-0">{{.Text}}</p><small class="text-secondary">{{.Time}}</small></div></li>{{end}}
+      </ul>
+    </section>
+  </div>
+  <div class="col-lg-5">
+    <section class="surface-card" aria-label="Acciones rápidas">
+      <h2 class="h5 mb-3">Acciones rápidas</h2>
+      <div class="quick-grid">
+        <a class="quick-action" href="/admin/cuentas"><i class="bi bi-person-plus"></i><span>Crear cuenta</span><small>Alta directa con contraseña temporal</small></a>
+        <a class="quick-action" href="/admin/tokens"><i class="bi bi-key"></i><span>Tokens de administración</span><small>Conecta tu agente como admin</small></a>
+        <a class="quick-action" href="/admin/sistema"><i class="bi bi-hdd-network"></i><span>Sistema</span><small>Nombre, límite de intentos y respaldos</small></a>
+        <a class="quick-action" href="/conectar"><i class="bi bi-plug"></i><span>Conecta tu agente</span><small>Tu propia conexión MCP</small></a>
+      </div>
+    </section>
+  </div>
+</div>
+{{end}}

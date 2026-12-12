@@ -70,6 +70,24 @@ func All() []Template {
 			Components: []string{"design"},
 			Use:        "cp -r templates/landing mi-landing  # un solo index.html",
 		},
+		{
+			Key: "blog", Name: "Blog / CMS",
+			Tagline: "Entradas con editor, categorías y publicación programada.",
+			Description: "Base pelona + kit con la pantalla Entradas: editor Markdown, " +
+				"estados publicada/programada/borrador y tabla paginada. Datos simulados en JS.",
+			Status: "lista", StatusLabel: "Lista",
+			Components: []string{"design", "editor", "tables", "modals"},
+			Use:        "cp -r templates/blog mi-blog\ncd mi-blog/app && cp .env.example .env\ngo build -o blog . && ./blog",
+		},
+		{
+			Key: "analitica", Name: "Dashboard de analítica",
+			Tagline: "KPIs, tráfico, fuentes y embudo de conversión.",
+			Description: "Base pelona + kit con la pantalla Analítica: KPIs, línea de " +
+				"30 días, donut de fuentes y embudo con meters. Datos simulados en JS.",
+			Status: "lista", StatusLabel: "Lista",
+			Components: []string{"design", "charts"},
+			Use:        "cp -r templates/analitica mi-analitica\ncd mi-analitica/app && cp .env.example .env\ngo build -o analitica . && ./analitica",
+		},
 	}
 }
 

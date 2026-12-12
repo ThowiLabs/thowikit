@@ -1,0 +1,30 @@
+{{define "content"}}
+<div class="row g-4 align-items-center justify-content-center auth-grid">
+  <div class="col-lg-5">
+    <section class="surface-card auth-card" aria-label="Recuperar acceso">
+      <p class="eyebrow mb-1">Recuperar acceso</p>
+      <h1 class="h3">Define tu contraseña nueva</h1>
+      {{if .RecoveryLink}}
+      <p class="text-secondary">Este enlace es único y vence en 24 horas. Al guardar, tu verificación en dos pasos quedará desactivada hasta que la reactives desde tu perfil.</p>
+      <form id="recoverForm" method="post" action="/recuperar/{{.RecoveryLink}}">
+        <input type="hidden" name="_token" value="{{.CSRFToken}}">
+        {{with .Error}}<div class="alert alert-danger" role="alert">{{.}}</div>{{end}}
+        <div class="mb-3">
+          <label class="form-label" for="recPass">Contraseña nueva</label>
+          <input class="form-control" id="recPass" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="72" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="recPass2">Confirma tu contraseña</label>
+          <input class="form-control" id="recPass2" name="password_confirm" type="password" autocomplete="new-password" minlength="10" maxlength="72" required>
+        </div>
+        <button class="btn btn-solid w-100" type="submit">Guardar contraseña</button>
+      </form>
+      {{else}}
+      {{with .Error}}<div class="alert alert-danger" role="alert">{{.}}</div>{{end}}
+      <p class="text-secondary">Pide a tu administrador que genere un enlace nuevo.</p>
+      <a class="btn btn-solid w-100" href="/login">Ir a iniciar sesión</a>
+      {{end}}
+    </section>
+  </div>
+</div>
+{{end}}

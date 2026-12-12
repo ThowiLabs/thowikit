@@ -1,0 +1,49 @@
+{{define "content"}}
+{{template "page_header" .}}
+<section class="tk-card" aria-label="Copias de seguridad">
+  <div class="tk-card-head"><h2 class="tk-card-title">Copias de seguridad</h2><span class="tk-chip info">simulado en JS</span>
+    <button class="btn btn-solid btn-sm ms-auto" type="button" id="backupNew"><i class="bi bi-plus-lg"></i> Crear copia ahora</button></div>
+  <p class="tk-card-sub">Automática cada día a las 03:00 (ver Tareas programadas). Restaurar pide confirmación y sustituye los datos actuales.</p>
+  <div id="backupsTable"><div class="tk-skel-lines"><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:74%"></span></div></div>
+</section>
+<script src="/kit/assets/simulator.js?v=0.3.5"></script>
+<script src="/kit/assets/tables.js?v=0.3.5"></script>
+<script>
+(function () {
+  function el(id) { return document.getElementById(id); }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>\"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var tabla = ThowiTable.mount(el('backupsTable'), {
+    pageSize: 5, pageSizes: [5, 10, 25], search: true, searchKeys: ['name', 'type'],
+    searchPlaceholder: 'Buscar copia…', emptyText: 'Sin copias todavía.',
+    columns: [
+      { key: 'name', label: 'Copia', sortable: true, render: function (b) { return '<i class="bi bi-archive" style="color:var(--tk-blue)"></i> <span class="tk-mono">' + esc(b.name) + '</span>'; } },
+      { key: 'size', label: 'Tamaño', sortable: true, className: 'tk-mono', render: function (b) { return (b.size/1048576).toFixed(0) + ' MB'; } },
+      { key: 'created', label: 'Creada', sortable: true },
+      { key: 'type', label: 'Tipo', render: function (b) { return '<span class="tk-chip ' + (b.type === 'manual' ? 'warn' : 'ok') + '">' + esc(b.type) + '</span>'; } },
+      { key: 'acciones', label: '', className: 'text-end', render: function (b) {
+          return '<button class="tk-icon-btn" data-download="' + esc(b.name) + '" title="Descargar" aria-label="Descargar ' + esc(b.name) + '"><i class="bi bi-download"></i></button>' +
+            '<button class="tk-icon-btn" data-restore="' + esc(b.name) + '" title="Restaurar" aria-label="Restaurar ' + esc(b.name) + '"><i class="bi bi-arrow-counterclockwise"></i></button>' +
+            '<button class="tk-icon-btn" data-remove="' + b.id + '" title="Eliminar" aria-label="Eliminar ' + esc(b.name) + '"><i class="bi bi-trash"></i></button>'; } }
+    ], rows: ThowiSim.backups.list()
+  });
+  el('backupNew').addEventListener('click', function () {
+    tabla.setRows(ThowiSim.backups.create());
+    ThowiModal.toast('Copia de seguridad creada.');
+  });
+  el('backupsTable').addEventListener('click', async function (ev) {
+    var dl = ev.target.closest('[data-download]');
+    var rs = ev.target.closest('[data-restore]');
+    var rm = ev.target.closest('[data-remove]');
+    if (dl) ThowiModal.toast('Descargando ' + dl.dataset.download + ' (simulado).');
+    else if (rs) {
+      if (!await ThowiModal.confirm({ title: 'Restaurar copia', message: 'Se restaurará ' + rs.dataset.restore + ' y se sustituirán los datos actuales.', confirmText: 'Restaurar', danger: true })) return;
+      ThowiModal.toast('Copia restaurada (simulado).');
+    } else if (rm) {
+      if (!await ThowiModal.confirm({ title: 'Eliminar copia', message: 'Esta copia dejará de estar disponible para restaurar.', confirmText: 'Eliminar', danger: true })) return;
+      tabla.setRows(ThowiSim.backups.remove(parseInt(rm.dataset.remove, 10)));
+      ThowiModal.toast('Copia eliminada.');
+    }
+  });
+})();
+</script>
+{{end}}

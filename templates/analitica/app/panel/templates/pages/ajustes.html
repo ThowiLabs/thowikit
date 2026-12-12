@@ -1,0 +1,50 @@
+{{define "content"}}
+{{with .Error}}<div class="alert alert-danger" role="alert">{{.}}</div>{{end}}{{with .Notice}}<div class="alert alert-info" role="alert">{{.}}</div>{{end}}
+{{template "page_header" .}}
+
+<div class="row g-3 align-items-start"><div class="col-lg-7">
+<section class="surface-card mb-3" aria-label="Conexión MCP">
+  <h2 class="h5">Conexión MCP</h2>
+  <p class="text-secondary">Estos son los datos públicos de conexión de tu cuenta. Compártelos solo con tu agente.</p>
+  <label class="form-label" for="ajMcpUrl">URL del MCP</label>
+  <div class="input-group mb-3">
+    <input class="form-control mono" id="ajMcpUrl" type="text" value="{{.MCPURL}}" readonly>
+    <button class="btn btn-ghost" type="button" data-copy-from="ajMcpUrl" aria-label="Copiar URL del MCP"><i class="bi bi-clipboard"></i></button>
+  </div>
+  <label class="form-label" for="ajDiscovery">Descubrimiento OAuth</label>
+  <div class="input-group mb-3">
+    <input class="form-control mono" id="ajDiscovery" type="text" value="{{.DiscoveryURL}}" readonly>
+    <button class="btn btn-ghost" type="button" data-copy-from="ajDiscovery" aria-label="Copiar URL de descubrimiento"><i class="bi bi-clipboard"></i></button>
+  </div>
+  <div class="setting-row">
+    <div><p class="fw-semibold mb-0">Tokens activos</p><p class="text-secondary small mb-0">Accesos MCP que pueden conectarse ahora mismo</p></div>
+    <span class="badge text-bg-primary">{{len .Tokens}}</span>
+  </div>
+  <a class="btn btn-ghost btn-sm mt-2" href="/tokens"><i class="bi bi-key me-1"></i> Gestionar tokens</a>
+</section>
+
+<section class="surface-card mb-3" aria-label="Herramientas disponibles">
+  <h2 class="h5">Herramientas disponibles para tu agente</h2>
+  {{if .Tools}}<ul class="check-list mb-0">
+    {{range .Tools}}<li><span class="mono">{{.Name}}</span> — {{.Description}}</li>{{end}}
+  </ul>{{else}}<p class="text-secondary mb-0">Sin herramientas registradas.</p>{{end}}
+</section>
+
+<section class="surface-card danger-card" aria-label="Zona de peligro">
+  <h2 class="h5">Zona de peligro</h2>
+  <p class="text-secondary">Revocar todos tus tokens desconecta a todos tus agentes al instante, incluidos los accesos OAuth. Tu cuenta y tus datos no se borran; podrás crear tokens nuevos cuando quieras.</p>
+  <button class="btn btn-outline-danger" type="button" id="btnRevokeAll" data-bs-toggle="modal" data-bs-target="#revokeAllModal">Revocar todos mis tokens</button>
+  <div class="modal fade" id="revokeAllModal" tabindex="-1" aria-labelledby="revokeAllLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content surface-modal">
+        <form method="post" action="/ajustes/tokens/revocar-todos" id="revokeAllForm"><input type="hidden" name="_token" value="{{.CSRFToken}}">
+          <div class="modal-header"><h2 class="modal-title h5" id="revokeAllLabel">Revocar todos los tokens</h2><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+          <div class="modal-body"><p class="mb-0">Ningún agente podrá conectarse hasta que crees un token nuevo o autorices un acceso OAuth. ¿Seguro?</p></div>
+          <div class="modal-footer"><button class="btn btn-ghost" type="button" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-danger" type="submit">Revocar todos</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+</div></div>
+{{end}}

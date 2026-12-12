@@ -1,0 +1,96 @@
+{{define "content"}}
+{{template "page_header" .}}
+
+<section class="tk-card" aria-label="Visor de logs">
+  <div class="tk-card-head">
+    <h2 class="tk-card-title">Logs del servidor</h2>
+    <span class="tk-chip info">simulado en JS</span>
+    <span class="tk-chip ok ms-auto" id="logState"><span class="tk-live-dot"></span> en vivo</span>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <select class="form-select" id="logLevel" style="width:auto" aria-label="Nivel">
+      <option value="">Todos los niveles</option>
+      <option value="info">Info</option>
+      <option value="warn">Avisos</option>
+      <option value="error">Errores</option>
+    </select>
+    <select class="form-select" id="logService" style="width:auto" aria-label="Servicio">
+      <option value="">Todos los servicios</option>
+      <option>app</option><option>caddy</option><option>systemd</option>
+      <option>sshd</option><option>cron</option>
+    </select>
+    <input class="form-control" id="logSearch" type="search" placeholder="Buscar en los logs…" style="max-width:260px" aria-label="Buscar en los logs">
+    <span class="ms-auto d-flex gap-2">
+      <button class="btn btn-ghost btn-sm" type="button" id="logPause">Pausar</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="logDownload"><i class="bi bi-download"></i> Descargar</button>
+    </span>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mb-3" id="logCounts"></div>
+  <div class="tk-live-output" id="logBox" style="height:480px; white-space:normal">
+    <div class="tk-skel-lines"><span class="tk-skel" style="width:92%"></span><span class="tk-skel" style="width:84%"></span><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:76%"></span><span class="tk-skel" style="width:90%"></span></div>
+  </div>
+</section>
+
+<script src="/kit/assets/simulator.js?v=0.3.5"></script>
+<script>
+(function () {
+  function el(id) { return document.getElementById(id); }
+  function esc(t) {
+    return String(t == null ? '' : t).replace(/[&<>\"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  var paused = false;
+  function filtered() {
+    var level = el('logLevel').value, service = el('logService').value;
+    var q = el('logSearch').value.trim().toLowerCase();
+    return ThowiSim.logs.list().filter(function (e) {
+      return (!level || e.level === level) && (!service || e.service === service) &&
+        (!q || (e.message + ' ' + e.service).toLowerCase().indexOf(q) >= 0);
+    });
+  }
+  function paint() {
+    var all = ThowiSim.logs.list();
+    var counts = { info: 0, warn: 0, error: 0 };
+    all.forEach(function (e) { counts[e.level]++; });
+    el('logCounts').innerHTML =
+      '<span class="tk-chip info">' + counts.info + ' info</span>' +
+      '<span class="tk-chip warn">' + counts.warn + ' avisos</span>' +
+      '<span class="tk-chip danger">' + counts.error + ' errores</span>';
+    var rows = filtered();
+    el('logBox').innerHTML = rows.map(function (e) {
+      return '<div class="tk-log-line"><span class="at">' + esc(e.at) + '</span>' +
+        '<span class="tk-log-level ' + e.level + '">' + e.level + '</span>' +
+        '<span class="tk-log-service">' + esc(e.service) + '</span>' +
+        '<span>' + esc(e.message) + '</span></div>';
+    }).join('') || '<div class="tk-muted">Ningún log coincide con el filtro.</div>';
+    el('logBox').scrollTop = el('logBox').scrollHeight;
+  }
+  ['logLevel', 'logService'].forEach(function (id) { el(id).addEventListener('change', paint); });
+  el('logSearch').addEventListener('input', paint);
+  el('logPause').addEventListener('click', function () {
+    paused = !paused;
+    el('logPause').textContent = paused ? 'Seguir' : 'Pausar';
+    el('logState').className = 'tk-chip ms-auto ' + (paused ? 'warn' : 'ok');
+    el('logState').innerHTML = '<span class="tk-live-dot"></span> ' + (paused ? 'pausado' : 'en vivo');
+  });
+  el('logDownload').addEventListener('click', function () {
+    var text = filtered().map(function (e) {
+      return e.at + ' [' + e.level.toUpperCase() + '] ' + e.service + ': ' + e.message;
+    }).join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    a.download = 'logs.txt';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    ThowiModal.toast('Logs descargados.');
+  });
+  paint();
+  setInterval(function () {
+    if (document.hidden || paused) return;
+    ThowiSim.logs.tick();
+    paint();
+  }, 2200);
+})();
+</script>
+{{end}}

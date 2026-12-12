@@ -1,0 +1,25 @@
+{{define "content"}}
+{{if .Error}}<div class="alert alert-danger" role="alert">{{.Error}}</div>{{end}}{{if .Notice}}<div class="alert alert-success" role="alert">{{.Notice}}</div>{{end}}
+{{template "page_header" .}}
+
+{{if .NewAdminToken}}{{template "token_alert" (dict "Token" .NewAdminToken "InputID" "adminTokenValue" "MCPURL" .MCPURL "Note" "Este token administra la plataforma (cuentas y sistema); nunca actúa como una cuenta.")}}{{end}}
+
+{{template "token_table" (dict "Title" "Tokens de administración" "Subtitle" "Permiten a tu agente administrar la plataforma por MCP. Guárdalos como contraseñas y revócalos si se filtran." "TableID" "adminTokensTable" "Tokens" .AdminTokens "CSRFToken" .CSRFToken "Base" "/admin/tokens" "Rotate" false "EmptyText" "Sin tokens de administración todavía. Crea el primero abajo y conecta tu agente como administrador.")}}
+
+<section class="surface-card mb-4" aria-label="Nuevo token de administración">
+  <h2 class="h5">Crear token</h2>
+  <button class="btn btn-solid" type="button" id="showAdminTokenForm" data-bs-toggle="modal" data-bs-target="#adminTokenModal"><i class="bi bi-key"></i> Generar token</button>
+  {{template "token_modal" (dict "ModalID" "adminTokenModal" "FormID" "newAdminTokenForm" "Action" "/admin/tokens" "CSRFToken" .CSRFToken "Title" "Generar token de administración" "NameID" "adminTokenName" "Scopes" .TokenScopes)}}
+</section>
+
+<section class="surface-card" aria-label="Actividad de administración">
+  <h2 class="h5 mb-3">Actividad reciente</h2>
+  {{if .AdminActivity}}
+  <ul class="activity-list">
+    {{range .AdminActivity}}<li><i class="bi {{.Icon}}"></i><div><span>{{.Text}}</span><br><span class="text-secondary small">{{.Time}}</span></div></li>{{end}}
+  </ul>
+  {{else}}
+  <p class="text-secondary mb-0">Sin actividad todavía. Las acciones del MCP de administración aparecerán aquí.</p>
+  {{end}}
+</section>
+{{end}}

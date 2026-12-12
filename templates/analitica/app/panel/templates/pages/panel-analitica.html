@@ -1,0 +1,66 @@
+{{define "content"}}
+{{template "page_header" .}}
+<div class="tk-grid tk-grid-4 mb-3" id="kpis"></div>
+<div class="tk-grid tk-grid-2 mb-3">
+  <section class="tk-card" aria-label="Visitas">
+    <div class="tk-card-head"><h2 class="tk-card-title">Visitas y registros</h2><span class="tk-chip info">simulado en JS</span></div>
+    <div id="trafficChart"></div>
+  </section>
+  <section class="tk-card" aria-label="Fuentes">
+    <div class="tk-card-head"><h2 class="tk-card-title">Fuentes de tráfico</h2></div>
+    <div class="tk-chart-wrap"><div id="sourcesChart"></div></div>
+  </section>
+</div>
+<section class="tk-card" aria-label="Embudo">
+  <div class="tk-card-head"><h2 class="tk-card-title">Embudo de conversión</h2></div>
+  <div id="funnel"></div>
+</section>
+<script src="/kit/assets/charts.js?v=0.3.5"></script>
+<script>
+(function () {
+  var days = [];
+  for (var i = 29; i >= 0; i--) {
+    var d = new Date(Date.now() - i * 86400000);
+    days.push(d.toLocaleDateString('es', { day: 'numeric', month: 'short' }));
+  }
+  var visits = days.map(function (_, i) { return Math.round(820 + i * 26 + Math.sin(i / 3.1) * 140); });
+  var signups = visits.map(function (v) { return Math.round(v * 0.083); });
+  var totalVisits = visits.reduce(function (a, b) { return a + b; }, 0);
+  var totalSignups = signups.reduce(function (a, b) { return a + b; }, 0);
+  var kpis = [
+    ['Visitas (30 días)', totalVisits.toLocaleString('es'), '+18%'],
+    ['Registros', totalSignups.toLocaleString('es'), '+11%'],
+    ['Conversión', (totalSignups / totalVisits * 100).toFixed(1) + '%', '+0.4 pts'],
+    ['Ingresos', '$' + (totalSignups * 199).toLocaleString('es'), '+14%']
+  ];
+  document.getElementById('kpis').innerHTML = kpis.map(function (k) {
+    return '<div class="tk-card"><p class="tk-kicker mb-1">' + k[0] + '</p>' +
+      '<h3>' + k[1] + '</h3><span class="tk-chip ok">' + k[2] + '</span></div>';
+  }).join('');
+  ThowiCharts.line(document.getElementById('trafficChart'), [
+      { label: 'Visitas', color: '#2997ff', points: visits.map(function (v, i) { return { label: days[i], value: v }; }) },
+      { label: 'Registros', color: '#30d158', points: signups.map(function (v, i) { return { label: days[i], value: v }; }) }
+  ]);
+  ThowiCharts.donut(document.getElementById('sourcesChart'), [
+      { label: 'Buscadores', value: 46, color: '#2997ff' },
+      { label: 'Directo', value: 27, color: '#30d158' },
+      { label: 'Redes', value: 17, color: '#bf5af2' },
+      { label: 'Referidos', value: 10, color: '#ff9f0a' }
+  ], { centerLabel: 'visitas' });
+  var steps = [
+    ['Visita la landing', totalVisits],
+    ['Crea cuenta', totalSignups],
+    ['Conecta su agente', Math.round(totalSignups * 0.71)],
+    ['Publica su sitio', Math.round(totalSignups * 0.52)],
+    ['Paga un plan', Math.round(totalSignups * 0.23)]
+  ];
+  document.getElementById('funnel').innerHTML = steps.map(function (s, i) {
+    var pct = Math.round(s[1] / steps[0][1] * 100);
+    return '<div class="mb-3"><div class="d-flex justify-content-between"><span>' + s[0] + '</span>' +
+      '<strong class="tk-mono">' + s[1].toLocaleString('es') + ' · ' + pct + '%</strong></div>' +
+      '<div class="tk-meter mt-1"><div style="width:' + Math.max(3, pct) + '%;background:' +
+      ['#2997ff', '#30d158', '#64d2ff', '#bf5af2', '#ff9f0a'][i] + '"></span></div></div>';
+  }).join('');
+})();
+</script>
+{{end}}

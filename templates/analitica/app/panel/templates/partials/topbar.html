@@ -1,0 +1,51 @@
+{{define "topbar"}}
+<header class="topbar d-flex align-items-center gap-2 gap-lg-3 px-3 px-lg-4 py-2">
+  <button class="btn btn-ghost" type="button" id="sidebarToggle" aria-controls="appSidebar" aria-expanded="true" aria-label="Ocultar barra lateral" title="Ocultar barra lateral (Ctrl+B)"><i class="bi bi-layout-sidebar-inset"></i></button>
+
+  <nav aria-label="Ruta" class="d-none d-md-block">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="/dashboard">Inicio</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{.Breadcrumb}}</li>
+    </ol>
+  </nav>
+
+  <div class="search-box d-none d-xl-flex align-items-center ms-2 position-relative">
+    <i class="bi bi-search"></i>
+    <input class="form-control" id="globalSearch" type="search" placeholder="Buscar secciones, tokens…" aria-label="Buscar" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="searchResults">
+    <kbd>/</kbd>
+    <div id="searchResults" class="search-results surface-menu" role="listbox" hidden></div>
+  </div>
+
+  <div class="ms-auto d-flex align-items-center gap-2">
+    <button class="btn btn-ghost d-none d-md-inline-flex align-items-center gap-2" type="button" id="paletteBtn" title="Paleta de comandos (Ctrl+K)"><i class="bi bi-command"></i><kbd>Ctrl K</kbd></button>
+    <div class="dropdown">
+      <button class="btn btn-ghost position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notificaciones">
+        <i class="bi bi-bell fs-5"></i>
+        {{if .Notifications}}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger">{{len .Notifications}}</span>{{end}}
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end surface-menu">
+        <li class="d-flex align-items-center justify-content-between pe-2"><h6 class="dropdown-header">Notificaciones</h6>{{if .Notifications}}<button class="btn btn-link btn-sm p-0" type="button" id="notifReadAll">Marcar leídas</button>{{end}}</li>
+        {{range .Notifications}}<li><a class="dropdown-item" href="{{.Href}}"><i class="bi {{.Icon}} me-2 text-warning"></i> {{.Text}}</a></li>{{end}}
+        {{if not .Notifications}}<li><span class="dropdown-item-text text-secondary small">Sin notificaciones nuevas.</span></li>{{end}}
+      </ul>
+    </div>
+    <div class="dropdown">
+      <button class="btn btn-ghost d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <span class="avatar">{{.User.Initials}}</span>
+        <span class="d-none d-xxl-block text-start lh-sm">
+          <span class="d-block fw-semibold">{{.User.Name}}</span>
+          <small class="text-secondary">{{if .User.IsAdmin}}Administrador{{else}}Cuenta{{end}}</small>
+        </span>
+        <i class="bi bi-chevron-down small"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end surface-menu">
+        <li><a class="dropdown-item" href="/perfil"><i class="bi bi-person me-2"></i> Mi perfil</a></li>
+        {{if .IsAdmin}}{{if .IsAdminArea}}<li><a class="dropdown-item" href="/dashboard"><i class="bi bi-arrow-left me-2"></i> Volver a mi panel</a></li>{{else}}<li><a class="dropdown-item" href="/admin"><i class="bi bi-shield-lock me-2"></i> Administración</a></li>{{end}}{{end}}
+        <li><a class="dropdown-item" href="/tokens"><i class="bi bi-key me-2"></i> Tokens MCP</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><form method="post" action="/logout" class="m-0"><input type="hidden" name="_token" value="{{.CSRFToken}}"><button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right me-2"></i> Cerrar sesión</button></form></li>
+      </ul>
+    </div>
+  </div>
+</header>
+{{end}}

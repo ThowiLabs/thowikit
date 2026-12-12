@@ -1,0 +1,101 @@
+{{define "content"}}
+{{template "page_header" .}}
+
+<div class="d-flex flex-wrap gap-2 mb-3" aria-label="Controles de procesos">
+  <span class="tk-chip info" id="prCount"><span class="tk-skel tk-skel-text" style="width:80px"></span></span>
+  <button class="btn btn-ghost btn-sm" type="button" id="prPause" title="Pausar actualización"><i class="bi bi-pause-fill"></i></button>
+</div>
+
+
+<section class="tk-card" aria-label="Procesos del servidor">
+  <div id="prTable"><div class="tk-skel-lines"><span class="tk-skel" style="width:92%"></span><span class="tk-skel" style="width:78%"></span><span class="tk-skel" style="width:84%"></span><span class="tk-skel" style="width:66%"></span><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:72%"></span></div></div>
+  <p class="tk-card-sub mt-2">Datos simulados en el navegador: terminar, forzar y cambiar prioridad solo cambia esta demo.</p>
+</section>
+
+<script src="/kit/assets/simulator.js?v=0.3.5"></script>
+<script src="/kit/assets/tables.js?v=0.3.5"></script>
+<script>
+(function () {
+  var paused = false;
+  function el(id) { return document.getElementById(id); }
+  function show(id, text) { var n = el(id); n.textContent = text; n.hidden = !text; }
+  function bytes(n) {
+    if (n >= 1073741824) return (n / 1073741824).toFixed(2) + ' GB';
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+    if (n >= 1024) return (n / 1024).toFixed(0) + ' KB';
+    return n + ' B';
+  }
+  function esc(t) {
+    return String(t).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  var tabla = ThowiTable.mount(el('prTable'), {
+    pageSize: 8, pageSizes: [5, 8, 15, 30],
+    searchPlaceholder: 'Filtrar por nombre, usuario o PID',
+    searchKeys: ['name', 'user', 'pid', 'command'],
+    emptyText: 'Ningún proceso coincide.',
+    columns: [
+      { key: 'pid', label: 'PID', sortable: true, className: 'tk-mono' },
+      { key: 'name', label: 'Proceso', sortable: true, render: function (p) {
+          var html = '<strong>' + esc(p.name) + '</strong>';
+          if (p.self) html += ' <span class="tk-chip info">panel</span>';
+          if (p.command && p.command !== p.name) {
+            html += '<div class="tk-muted tk-mono" style="font-size:12px" title="' + esc(p.command) + '">' +
+              esc(p.command.length > 90 ? p.command.slice(0, 90) + '…' : p.command) + '</div>';
+          }
+          return html;
+        } },
+      { key: 'user', label: 'Usuario', sortable: true },
+      { key: 'state', label: 'Estado', sortable: true },
+      { key: 'cpu', label: 'CPU', sortable: true, className: 'tk-mono',
+        render: function (p) { return p.cpu.toFixed(1) + '%'; } },
+      { key: 'memBytes', label: 'Memoria', sortable: true, className: 'tk-mono',
+        render: function (p) { return bytes(p.memBytes); } },
+      { key: 'nice', label: 'Prioridad', sortable: true, className: 'tk-mono' },
+      { key: 'acciones', label: 'Acciones', className: 'text-end', render: function (p) {
+          var dis = (p.self || p.pid <= 1) ? ' disabled' : '';
+          return '<button class="tk-icon-btn" data-act="renice" data-pid="' + p.pid + '" data-name="' + esc(p.name) + '" data-nice="' + p.nice + '" title="Cambiar prioridad" aria-label="Cambiar prioridad de ' + esc(p.name) + '"' + (p.self ? ' disabled' : '') + '><i class="bi bi-speedometer2"></i></button>' +
+            '<button class="tk-icon-btn" data-act="term" data-pid="' + p.pid + '" data-name="' + esc(p.name) + '" title="Terminar (SIGTERM)" aria-label="Terminar ' + esc(p.name) + '"' + dis + '><i class="bi bi-stop-circle"></i></button>' +
+            '<button class="tk-icon-btn" data-act="kill" data-pid="' + p.pid + '" data-name="' + esc(p.name) + '" title="Forzar cierre (SIGKILL)" aria-label="Forzar cierre de ' + esc(p.name) + '"' + dis + '><i class="bi bi-x-octagon"></i></button>';
+        } }
+    ],
+    rows: []
+  });
+  el('prTable').addEventListener('click', async function (ev) {
+    var b = ev.target.closest('[data-act]');
+    if (!b || b.disabled) return;
+    var pid = parseInt(b.dataset.pid, 10), name = b.dataset.name;
+    try {
+      if (b.dataset.act === 'renice') {
+        var v = await ThowiModal.prompt({ title: 'Cambiar prioridad', message: name + ' (PID ' + pid + ')', label: 'Prioridad (nice)', type: 'number', min: -20, max: 19, value: b.dataset.nice, hint: '-20 máxima, 19 mínima', confirmText: 'Guardar' });
+        if (v === null) return;
+        ThowiSim.processes.renice(pid, parseInt(v, 10));
+        ThowiModal.toast( 'Prioridad de ' + name + ' cambiada a ' + v + '.');
+      } else if (b.dataset.act === 'term') {
+        if (!await ThowiModal.confirm({ title: 'Terminar proceso', message: '¿Terminar ' + name + ' (PID ' + pid + ')? Se le enviará SIGTERM.', confirmText: 'Terminar', danger: true })) return;
+        ThowiSim.processes.terminate(pid);
+        ThowiModal.toast( 'Señal de terminación enviada a ' + name + '.');
+      } else {
+        if (!await ThowiModal.confirm({ title: 'Forzar cierre', message: '¿Forzar el cierre de ' + name + ' (PID ' + pid + ')? SIGKILL: puede perder datos sin guardar.', confirmText: 'Forzar cierre', danger: true })) return;
+        ThowiSim.processes.terminate(pid);
+        ThowiModal.toast( name + ' forzado a cerrar.');
+      }
+      refresh();
+    } catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
+  });
+  function refresh() {
+    var list = ThowiSim.processes.list();
+    el('prCount').textContent = list.length + ' procesos';
+    tabla.setRows(list);
+  }
+  el('prPause').addEventListener('click', function () {
+    paused = !paused;
+    this.innerHTML = '<i class="bi ' + (paused ? 'bi-play-fill' : 'bi-pause-fill') + '"></i>';
+    this.title = paused ? 'Reanudar actualización' : 'Pausar actualización';
+  });
+  refresh();
+  setInterval(function () { if (!paused && !document.hidden) refresh(); }, 3000);
+})();
+</script>
+{{end}}

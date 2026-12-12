@@ -1,0 +1,67 @@
+{{define "content"}}
+{{template "page_header" .}}
+<section class="tk-card mb-3" aria-label="Nueva entrada">
+  <div class="tk-card-head"><h2 class="tk-card-title">Nueva entrada</h2><span class="tk-chip info">simulado en JS</span></div>
+  <form id="postForm" data-tk-form class="row g-3">
+    <div class="col-md-7"><label class="form-label" for="postTitle">Título</label>
+      <input class="form-control" id="postTitle" required minlength="4"></div>
+    <div class="col-md-3"><label class="form-label" for="postCat">Categoría</label>
+      <select class="form-select" id="postCat"><option>Producto</option><option>Guías</option><option>Noticias</option></select></div>
+    <div class="col-md-2"><label class="form-label" for="postWhen">Publicar</label>
+      <select class="form-select" id="postWhen"><option value="publicada">Ahora</option><option value="programada">Programada</option><option value="borrador">Borrador</option></select></div>
+    <div class="col-12"><label class="form-label" for="postBody">Contenido</label>
+      <div id="postEditor"></div></div>
+    <div class="col-12"><button class="btn btn-solid" type="submit">Guardar entrada</button></div>
+  </form>
+</section>
+<section class="tk-card" aria-label="Entradas">
+  <div class="tk-card-head"><h2 class="tk-card-title">Entradas</h2></div>
+  <div id="postsTable"></div>
+</section>
+<script src="/kit/assets/tables.js?v=0.3.5"></script>
+<script src="/kit/assets/editor.js?v=0.3.5"></script>
+<script>
+(function () {
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>\"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  ThowiEditor.mount(document.getElementById('postEditor'), { value: '# Hola\n\nEscribe tu entrada en Markdown…', rows: 8 });
+  var posts = [
+    { id: 12, title: 'Cómo conectar tu agente en 5 minutos', cat: 'Guías', state: 'publicada', views: 1842, date: '10 dic 2026' },
+    { id: 11, title: 'Nuevo panel: todo en un lugar', cat: 'Producto', state: 'publicada', views: 964, date: '5 dic 2026' },
+    { id: 13, title: 'Lo que viene en enero', cat: 'Noticias', state: 'programada', views: 0, date: '2 ene 2027' },
+    { id: 10, title: 'Borrador: precios explicados', cat: 'Producto', state: 'borrador', views: 0, date: '—' }
+  ];
+  var seq = 14;
+  var kind = { publicada: 'ok', programada: 'info', borrador: 'warn' };
+  var tabla = ThowiTable.mount(document.getElementById('postsTable'), {
+    pageSize: 5, pageSizes: [5, 10, 25], search: true, searchKeys: ['title', 'cat', 'state'],
+    searchPlaceholder: 'Buscar entrada…', emptyText: 'Sin entradas.',
+    columns: [
+      { key: 'title', label: 'Título', sortable: true, render: function (p) { return '<strong>' + esc(p.title) + '</strong><br><span class="tk-muted">' + esc(p.cat) + '</span>'; } },
+      { key: 'state', label: 'Estado', sortable: true, render: function (p) { return '<span class="tk-chip ' + kind[p.state] + '">' + esc(p.state) + '</span>'; } },
+      { key: 'views', label: 'Visitas', sortable: true, className: 'tk-mono' },
+      { key: 'date', label: 'Fecha' },
+      { key: 'acciones', label: '', className: 'text-end', render: function (p) {
+          return '<button class="tk-icon-btn" data-remove="' + p.id + '" title="Eliminar" aria-label="Eliminar ' + esc(p.title) + '"><i class="bi bi-trash"></i></button>'; } }
+    ], rows: posts
+  });
+  document.getElementById('postForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var state = document.getElementById('postWhen').value;
+    posts.unshift({ id: seq++, title: document.getElementById('postTitle').value.trim(),
+      cat: document.getElementById('postCat').value, state: state, views: 0,
+      date: state === 'borrador' ? '—' : 'ahora' });
+    tabla.setRows(posts);
+    ThowiModal.toast(state === 'publicada' ? 'Entrada publicada.' : 'Entrada guardada como ' + state + '.');
+    document.getElementById('postTitle').value = '';
+  });
+  document.getElementById('postsTable').addEventListener('click', async function (ev) {
+    var rm = ev.target.closest('[data-remove]');
+    if (!rm) return;
+    if (!await ThowiModal.confirm({ title: 'Eliminar entrada', message: 'Se quitará del sitio y del panel.', confirmText: 'Eliminar', danger: true })) return;
+    posts = posts.filter(function (p) { return p.id !== parseInt(rm.dataset.remove, 10); });
+    tabla.setRows(posts);
+    ThowiModal.toast('Entrada eliminada.');
+  });
+})();
+</script>
+{{end}}

@@ -1,0 +1,24 @@
+{{define "base"}}<!doctype html>
+<html lang="es" data-bs-theme="dark">
+{{template "head" .}}
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <div class="app-shell d-flex">
+    {{template "sidebar" .}}
+    <div class="main-wrap flex-grow-1 d-flex flex-column min-vh-100">
+      {{template "topbar" .}}
+      <main class="container-fluid px-3 px-lg-4 py-4 flex-grow-1" id="contenido" tabindex="-1">
+        {{template "content" .}}
+      </main>
+      <footer class="app-footer px-3 px-lg-4 py-3">
+        <span>{{.AppName}}</span>
+        <span>© {{.Year}}</span>
+      </footer>
+    </div>
+  </div>
+
+  {{template "offcanvas" .}}
+  {{template "toast" .}}
+  {{template "scripts" .}}
+</body>
+</html>{{end}}
