@@ -64,10 +64,29 @@
         .then(function (r) { if (r.status === 404 || r.status === 410) ended(); })
         .catch(function () {});
     }
-    term.onData(function (data) {
+    var mods = { ctrl: false, alt: false };
+    var modButtons = {};
+    function setMod(name, on) {
+      mods[name] = on;
+      if (modButtons[name]) modButtons[name].classList.toggle('active', on);
+    }
+    function applyMods(data) {
+      if (!mods.ctrl && !mods.alt) return data;
+      var out = data;
+      if (mods.ctrl && data.length === 1) {
+        var code = data.toUpperCase().charCodeAt(0);
+        if (code >= 64 && code <= 95) out = String.fromCharCode(code & 31);
+        else if (data === ' ') out = '\x00';
+      }
+      if (mods.alt) out = '\x1b' + out;
+      setMod('ctrl', false); setMod('alt', false);
+      return out;
+    }
+    function queueInput(data) {
       inputQueue += data;
       if (!inputTimer) inputTimer = setTimeout(function () { inputTimer = null; flushInput(); }, 8);
-    });
+    }
+    term.onData(function (data) { queueInput(applyMods(data)); });
     function sendResize() {
       if (!sessionId) return;
       post('/sesiones/' + sessionId + '/tamano', { cols: term.cols, rows: term.rows }).catch(function () {});
@@ -122,6 +141,102 @@
           onStatus('error', String(err.message || err));
         });
     }
+    /* Teclas extra estilo Termux: barra sobre el teclado en móvil,
+       con páginas que se deslizan (scroll-snap) y CTRL/ALT pegajosos. */
+    function buildExtraKeys() {
+      var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      if (opts.extraKeys === false || !touch || !el.parentElement) return null;
+      var ESC = '\x1b';
+      var pages = [
+        [['ESC', ESC], ['TAB', '\t'], ['CTRL', null, 'ctrl'], ['ALT', null, 'alt'],
+         ['-', '-'], ['↓', ESC + '[B', null, true], ['↑', ESC + '[A', null, true]],
+        [['/', '/'], ['HOME', ESC + '[H'], ['←', ESC + '[D', null, true],
+         ['→', ESC + '[C', null, true], ['END', ESC + '[F'], ['PGUP', ESC + '[5~'], ['PGDN', ESC + '[6~']],
+        [['|', '|'], ['~', '~'], ['`', '`'], ['$', '$'], ['&', '&'], [';', ';'], [':', ':'],
+         ['*', '*'], ['?', '?'], ['(', '('], [')', ')'], ['[', '['], [']', ']'], ['{', '{']],
+        [['}', '}'], ['<', '<'], ['>', '>'], ['\\', '\\'], ['"', '"'], ["'", "'"],
+         ['F1', ESC + 'OP'], ['F2', ESC + 'OQ'], ['F3', ESC + 'OR'], ['F4', ESC + 'OS'],
+         ['F5', ESC + '[15~'], ['F6', ESC + '[17~'], ['F7', ESC + '[18~'], ['F8', ESC + '[19~']],
+        [['F9', ESC + '[20~'], ['F10', ESC + '[21~'], ['F11', ESC + '[23~'], ['F12', ESC + '[24~'],
+         ['INS', ESC + '[2~'], ['DEL', ESC + '[3~']]
+      ];
+      var bar = document.createElement('div');
+      bar.className = 'tk-keys';
+      bar.setAttribute('aria-label', 'Teclas extra de terminal');
+      var track = document.createElement('div');
+      track.className = 'tk-keys-track';
+      pages.forEach(function (keys) {
+        var page = document.createElement('div');
+        page.className = 'tk-keys-page';
+        keys.forEach(function (k) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tk-key' + (k[2] ? ' mod' : '');
+          btn.textContent = k[0];
+          btn.setAttribute('aria-label', 'Tecla ' + k[0]);
+          if (k[2]) modButtons[k[2]] = btn;
+          var repeat = null, delay = null;
+          function press() {
+            if (k[2]) { setMod(k[2], !mods[k[2]]); return; }
+            queueInput(applyMods(k[1]));
+          }
+          btn.addEventListener('pointerdown', function (e) {
+            e.preventDefault();
+            press();
+            if (k[3]) {
+              delay = setTimeout(function () { repeat = setInterval(press, 60); }, 420);
+            }
+          });
+          ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+            btn.addEventListener(ev, function () { clearTimeout(delay); clearInterval(repeat); });
+          });
+          page.appendChild(btn);
+        });
+        track.appendChild(page);
+      });
+      var dots = document.createElement('div');
+      dots.className = 'tk-keys-dots';
+      pages.forEach(function (_, i) {
+        var d = document.createElement('span');
+        if (i === 0) d.className = 'on';
+        dots.appendChild(d);
+      });
+      /* Altura inteligente: la barra mide lo que mide la página visible,
+         sin caja vacía cuando una página tiene menos filas que otra. */
+      function syncHeight() {
+        var i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+        var page = track.children[i];
+        if (page) track.style.height = page.offsetHeight + 'px';
+        Array.prototype.forEach.call(dots.children, function (d, j) {
+          d.classList.toggle('on', j === i);
+        });
+        return i;
+      }
+      track.addEventListener('scroll', syncHeight, { passive: true });
+      window.addEventListener('resize', syncHeight);
+      bar.appendChild(track);
+      bar.appendChild(dots);
+      el.parentElement.appendChild(bar);
+
+      /* Sobre el teclado: visualViewport dice cuánto tapa el teclado;
+         la barra se pega encima y el shell se encoge para no tapar el cursor. */
+      var vv = window.visualViewport;
+      function place() {
+        var kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+        var open = kb > 80;
+        bar.classList.toggle('show', open);
+        bar.style.bottom = kb + 'px';
+        if (open) syncHeight();
+        document.documentElement.style.setProperty('--tk-kb',
+          open ? (kb + bar.offsetHeight) + 'px' : '0px');
+      }
+      if (vv) { vv.addEventListener('resize', place); vv.addEventListener('scroll', place); }
+      window.addEventListener('resize', place);
+      place();
+      return bar;
+    }
+    buildExtraKeys();
+
     start(false);
 
     return {
@@ -140,7 +255,8 @@
         else ended();
       },
       limpiar: function () { term.clear(); term.focus(); },
-      enfocar: function () { term.focus(); }
+      enfocar: function () { term.focus(); },
+      enviar: function (data) { queueInput(applyMods(String(data))); }
     };
   }
 

@@ -216,6 +216,49 @@ body { font-family: var(--tk-font); background: var(--tk-bg); color: var(--tk-te
 }
 .tk-icon-btn:hover { color: var(--tk-text); border-color: #42424a; }
 
+/* Teclas extra estilo Termux: barra fija sobre el teclado en móvil,
+   páginas deslizables con scroll-snap. Solo aparece con teclado abierto. */
+.tk-keys {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+  background: rgba(19,19,22,.97); border-top: 1px solid var(--tk-border);
+  padding: 6px 8px calc(4px + env(safe-area-inset-bottom));
+  transform: translateY(110%); transition: transform .18s ease;
+  pointer-events: none;
+}
+.tk-keys.show { transform: none; pointer-events: auto; }
+.tk-keys-track {
+  display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; transition: height .18s ease;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.tk-keys-track::-webkit-scrollbar { display: none; }
+.tk-keys-page {
+  flex: 0 0 100%; scroll-snap-align: start;
+  display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+}
+.tk-key {
+  flex: 1 1 auto; min-width: 42px; height: 40px; padding: 0 10px;
+  border-radius: 10px; border: 1px solid var(--tk-border);
+  background: var(--tk-panel-2); color: var(--tk-text);
+  font-family: var(--tk-mono); font-size: 13px; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none;
+}
+.tk-key:active { background: var(--tk-panel-3); }
+.tk-key.mod.active {
+  background: var(--tk-blue-solid); border-color: var(--tk-blue-solid); color: #fff;
+}
+.tk-keys-dots { display: flex; gap: 5px; justify-content: center; padding-top: 5px; }
+.tk-keys-dots span {
+  width: 6px; height: 6px; border-radius: 50%; background: #3a3a3f;
+}
+.tk-keys-dots span.on { background: var(--tk-blue); }
+@media (pointer: coarse) {
+  .tk-term-shell { margin-bottom: var(--tk-kb, 0px); }
+  .tk-term-body { min-height: 220px; }
+  .tk-term-title { display: none; }
+}
+
 /* Tablas y listas */
 .tk-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .tk-table th {
