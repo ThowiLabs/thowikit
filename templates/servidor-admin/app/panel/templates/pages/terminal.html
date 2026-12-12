@@ -1,5 +1,5 @@
 {{define "content"}}
-<link href="/kit/assets/xterm.css?v=0.1.4" rel="stylesheet">
+<link href="/kit/assets/xterm.css?v=0.1.5" rel="stylesheet">
 
 <section class="tk-term-shell" id="tkTermShell" aria-label="Terminal del servidor">
   <div class="tk-term-bar">
@@ -18,12 +18,13 @@
       </div>
     </div>
   </div>
+  <div class="tk-term-skel" id="tkTermSkel" aria-hidden="true"><span class="tk-skel" style="width:46%"></span><span class="tk-skel" style="width:68%"></span><span class="tk-skel" style="width:34%"></span><span class="tk-skel" style="width:58%"></span><span class="tk-skel" style="width:26%"></span></div>
   <div class="tk-term-body" id="tkTerm"></div>
 </section>
 
-<script src="/kit/assets/xterm.js?v=0.1.4"></script>
-<script src="/kit/assets/addon-fit.js?v=0.1.4"></script>
-<script src="/kit/assets/terminal.js?v=0.1.4"></script>
+<script src="/kit/assets/xterm.js?v=0.1.5"></script>
+<script src="/kit/assets/addon-fit.js?v=0.1.5"></script>
+<script src="/kit/assets/terminal.js?v=0.1.5"></script>
 <script>
   (function () {
     var shell = document.getElementById('tkTermShell');
@@ -42,6 +43,7 @@
         var l = labels[estado] || [estado, ''];
         chip.className = 'tk-chip ' + l[1];
         chip.innerHTML = '<span class="tk-dot"></span> ' + l[0];
+        if (estado !== 'conectando') { var sk = document.getElementById('tkTermSkel'); if (sk) sk.remove(); }
       }
     });
 

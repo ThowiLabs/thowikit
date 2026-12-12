@@ -105,6 +105,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const q = searchInput.value.trim();
       if (q.length < 2) { close(); return; }
       const mySeq = ++seq;
+      searchBox.innerHTML = '<div class="search-skel" aria-hidden="true">' +
+        '<span class="tk-skel" style="width:72%"></span>' +
+        '<span class="tk-skel" style="width:54%"></span>' +
+        '<span class="tk-skel" style="width:63%"></span></div>';
+      searchBox.hidden = false;
+      searchInput.setAttribute('aria-expanded', 'true');
       try {
         const res = await fetch('/buscar?q=' + encodeURIComponent(q), { headers: { Accept: 'application/json' } });
         if (!res.ok || mySeq !== seq) return;
@@ -275,6 +281,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 1000);
   }
   function generateToken() {
+    ['connectUrl', 'connectToken', 'connectUrlToken'].forEach(function (id) {
+      var el = document.getElementById(id); if (el) el.classList.add('tk-skel-input');
+    });
     var body = new URLSearchParams(); body.set('_token', csrf);
     return fetch('/conectar/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
       .then(function (r) { return r.json(); })
@@ -286,6 +295,11 @@ document.addEventListener("DOMContentLoaded", () => {
         secondsLeft = d.expires_in || 1800;
         startCountdown();
         showStep(2);
+      })
+      .finally(function () {
+        ['connectUrl', 'connectToken', 'connectUrlToken'].forEach(function (id) {
+          var el = document.getElementById(id); if (el) el.classList.remove('tk-skel-input');
+        });
       });
   }
   function poll() {

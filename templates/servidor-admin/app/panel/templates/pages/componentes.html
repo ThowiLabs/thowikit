@@ -27,32 +27,37 @@
   <div class="tk-card-head"><h2 class="tk-card-title">Las gráficas, en esta misma página</h2><span class="tk-chip info">charts</span></div>
   <p class="tk-card-sub">Donut, gauge, barras y línea del componente <span class="tk-mono">charts</span> con los datos reales de este servidor, igual que en <a href="/servidor">Servidor</a>. Clic en las leyendas, pasa el cursor.</p>
   <div class="tk-grid tk-grid-3">
-    <div data-demo="donut"></div>
-    <div data-demo="gauge"></div>
-    <div data-demo="bars"></div>
+    <div data-demo="donut"><div class="tk-skel tk-skel-donut" aria-hidden="true"></div><div class="tk-skel-lines"><span class="tk-skel" style="width:70%"></span><span class="tk-skel" style="width:55%"></span></div></div>
+    <div data-demo="gauge"><div class="tk-skel tk-skel-chart" aria-hidden="true"></div></div>
+    <div data-demo="bars"><div class="tk-skel-lines"><span class="tk-skel" style="width:92%"></span><span class="tk-skel" style="width:78%"></span><span class="tk-skel" style="width:64%"></span><span class="tk-skel" style="width:52%"></span><span class="tk-skel" style="width:40%"></span></div></div>
   </div>
-  <div class="mt-3" data-demo="line"></div>
+  <div class="mt-3" data-demo="line"><div class="tk-skel tk-skel-chart" aria-hidden="true"></div></div>
 </section>
 
-<script src="/kit/assets/serveradmin.js?v=0.1.4"></script>
+<script src="/kit/assets/serveradmin.js?v=0.1.5"></script>
 <script>
   (function () {
-    var donut = ThowiCharts.donut(document.querySelector('[data-demo="donut"]'), [], {
-      centerLabel: 'RAM usada', format: ThowiServerAdmin.bytes
-    });
-    var gauge = ThowiCharts.gauge(document.querySelector('[data-demo="gauge"]'), 0, {
-      max: 100, label: 'CPU', format: function (v) { return v.toFixed(0) + '%'; }
-    });
-    var bars = ThowiCharts.bars(document.querySelector('[data-demo="bars"]'), [], {
-      format: function (v) { return v.toFixed(1) + '% CPU'; }
-    });
-    var line = ThowiCharts.line(document.querySelector('[data-demo="line"]'), [], {
-      yMax: 100, height: 180, format: function (v) { return v.toFixed(0) + '%'; }
-    });
+    var donut = null, gauge = null, bars = null, line = null;
+    function initCharts() {
+      if (donut) return;
+      donut = ThowiCharts.donut(document.querySelector('[data-demo="donut"]'), [], {
+        centerLabel: 'RAM usada', format: ThowiServerAdmin.bytes
+      });
+      gauge = ThowiCharts.gauge(document.querySelector('[data-demo="gauge"]'), 0, {
+        max: 100, label: 'CPU', format: function (v) { return v.toFixed(0) + '%'; }
+      });
+      bars = ThowiCharts.bars(document.querySelector('[data-demo="bars"]'), [], {
+        format: function (v) { return v.toFixed(1) + '% CPU'; }
+      });
+      line = ThowiCharts.line(document.querySelector('[data-demo="line"]'), [], {
+        yMax: 100, height: 180, format: function (v) { return v.toFixed(0) + '%'; }
+      });
+    }
     function poll() {
       fetch('/servidor/datos', { credentials: 'same-origin' })
         .then(function (r) { return r.json(); })
         .then(function (s) {
+          initCharts();
           donut.update([
             { label: 'RAM usada', value: s.memUsed, color: '#2997ff' },
             { label: 'Disponible', value: s.memAvail, color: '#30d158' }

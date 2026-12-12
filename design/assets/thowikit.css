@@ -269,6 +269,38 @@ body { font-family: var(--tk-font); background: var(--tk-bg); color: var(--tk-te
 .tk-live-output .cmd { color: var(--tk-blue); }
 .tk-live-output .at { color: var(--tk-faint); }
 
+/* Skeletons: conservan el tamaño del contenido mientras llegan los datos */
+.tk-skel {
+  display: block; border-radius: 10px; min-height: 14px;
+  background: linear-gradient(100deg, var(--tk-panel-2) 40%, var(--tk-panel-3) 50%, var(--tk-panel-2) 60%);
+  background-size: 200% 100%; animation: tk-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes tk-shimmer { from { background-position: 120% 0; } to { background-position: -80% 0; } }
+@media (prefers-reduced-motion: reduce) { .tk-skel { animation: none; } }
+.tk-skel-text { display: inline-block; height: 12px; vertical-align: middle; }
+.tk-skel-chart { height: 190px; border-radius: var(--tk-radius-sm); }
+.tk-skel-chart.tall { height: 228px; }
+.tk-skel-donut {
+  width: 150px; height: 150px; border-radius: 50%; margin: 8px auto;
+  -webkit-mask: radial-gradient(circle, transparent 58%, #000 59%);
+  mask: radial-gradient(circle, transparent 58%, #000 59%);
+}
+.tk-skel-lines { display: grid; gap: 10px; padding: 6px 0; }
+.tk-skel-lines .tk-skel { height: 13px; }
+.tk-skel-row td { padding: 10px 8px; }
+.tk-skel-input {
+  background-image: linear-gradient(100deg, var(--tk-panel-2) 40%, var(--tk-panel-3) 50%, var(--tk-panel-2) 60%) !important;
+  background-size: 200% 100% !important; animation: tk-shimmer 1.4s ease-in-out infinite;
+  color: transparent !important;
+}
+.tk-term-skel {
+  position: absolute; inset: 49px 0 0; z-index: 5; padding: 18px;
+  display: grid; align-content: start; gap: 12px; background: #0a0a0c;
+}
+.tk-term-shell { position: relative; }
+.search-skel { display: grid; gap: 12px; padding: 12px 10px; }
+.search-skel .tk-skel { height: 14px; }
+
 /* Tablas y listas */
 .tk-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .tk-table th {

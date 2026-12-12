@@ -33,23 +33,30 @@
 
     var chartsOk = typeof window.ThowiCharts !== 'undefined';
     if (!chartsOk) set('error', 'Falta cargar charts.js: las gráficas no se pintan, pero los valores sí.');
-    var cpuGauge = chartsOk && q('cpu-gauge') ? ThowiCharts.gauge(q('cpu-gauge'), 0, {
-      max: 100, label: 'CPU', format: function (v) { return v.toFixed(0) + '%'; }
-    }) : null;
-    var memDonut = chartsOk && q('mem-donut') ? ThowiCharts.donut(q('mem-donut'), [], {
-      centerLabel: 'RAM usada', format: bytes
-    }) : null;
-    var diskDonut = chartsOk && q('disk-donut') ? ThowiCharts.donut(q('disk-donut'), [], {
-      centerLabel: 'disco usado', format: bytes
-    }) : null;
-    var history = chartsOk && q('history-line') ? ThowiCharts.line(q('history-line'), [], {
-      yMax: 100, height: 200, format: function (v) { return v.toFixed(0) + '%'; }
-    }) : null;
-    var procBars = chartsOk && q('proc-bars') ? ThowiCharts.bars(q('proc-bars'), [], {
-      format: function (v) { return v.toFixed(1) + '%'; }
-    }) : null;
+    /* Las gráficas nacen con el primer dato: hasta entonces el skeleton
+       del HTML conserva el tamaño exacto de cada tarjeta. */
+    var cpuGauge = null, memDonut = null, diskDonut = null, history = null, procBars = null;
+    function initCharts() {
+      if (!chartsOk || cpuGauge || memDonut) return;
+      cpuGauge = q('cpu-gauge') ? ThowiCharts.gauge(q('cpu-gauge'), 0, {
+        max: 100, label: 'CPU', format: function (v) { return v.toFixed(0) + '%'; }
+      }) : null;
+      memDonut = q('mem-donut') ? ThowiCharts.donut(q('mem-donut'), [], {
+        centerLabel: 'RAM usada', format: bytes
+      }) : null;
+      diskDonut = q('disk-donut') ? ThowiCharts.donut(q('disk-donut'), [], {
+        centerLabel: 'disco usado', format: bytes
+      }) : null;
+      history = q('history-line') ? ThowiCharts.line(q('history-line'), [], {
+        yMax: 100, height: 200, format: function (v) { return v.toFixed(0) + '%'; }
+      }) : null;
+      procBars = q('proc-bars') ? ThowiCharts.bars(q('proc-bars'), [], {
+        format: function (v) { return v.toFixed(1) + '%'; }
+      }) : null;
+    }
 
     function paint(s) {
+      initCharts();
       set('host', s.hostname || '—');
       set('os', s.os || '—');
       set('kernel', s.kernel || '—');
