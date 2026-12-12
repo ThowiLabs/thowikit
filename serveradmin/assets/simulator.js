@@ -411,8 +411,96 @@
     }
   };
 
+
+  /* Base de datos, cola, claves SSH y usuarios simulados. */
+  var dbTables = {
+    usuarios: { columns: ['id', 'nombre', 'correo', 'plan'], rows: [
+      [1, 'Siete', 'siete@ejemplo.com', 'pro'], [2, 'Ana López', 'ana@ejemplo.com', 'negocio'],
+      [3, 'Luis Pérez', 'luis@ejemplo.com', 'inicio'], [4, 'María Ruiz', 'maria@ejemplo.com', 'pro'],
+      [5, 'Jorge Díaz', 'jorge@ejemplo.com', 'inicio'], [6, 'Lucía Méndez', 'lucia@ejemplo.com', 'pro']] },
+    pedidos: { columns: ['id', 'cliente', 'total', 'estado'], rows: [
+      [101, 'Ana López', 1299, 'pagado'], [102, 'Luis Pérez', 499, 'pendiente'],
+      [103, 'María Ruiz', 2599, 'pagado'], [104, 'Jorge Díaz', 899, 'enviado']] },
+    sesiones: { columns: ['id', 'usuario', 'ip', 'creada'], rows: [
+      [1, 'siete', '189.203.10.4', 'hoy 09:12'], [2, 'ana', '201.141.8.22', 'hoy 10:03'],
+      [3, 'luis', '187.190.44.9', 'ayer 22:41']] }
+  };
+  var database = {
+    tables: function () {
+      return Object.keys(dbTables).map(function (name) {
+        return { name: name, rows: dbTables[name].rows.length, columns: dbTables[name].columns.length };
+      });
+    },
+    table: function (name) { return dbTables[name]; },
+    query: function (sql) {
+      var m = /from\s+(\w+)/i.exec(sql || '');
+      if (!m || !dbTables[m[1]]) throw new Error('Tabla no encontrada. Prueba: SELECT * FROM usuarios');
+      var t = dbTables[m[1]];
+      return { columns: t.columns, rows: t.rows };
+    }
+  };
+  var jobState = [
+    { id: 881, name: 'Enviar correo de bienvenida', queue: 'correos', state: 'completado', tries: 1, time: 'hace 2 min' },
+    { id: 882, name: 'Generar miniaturas', queue: 'media', state: 'en proceso', tries: 1, time: 'ahora' },
+    { id: 883, name: 'Sincronizar inventario', queue: 'default', state: 'en espera', tries: 0, time: '—' },
+    { id: 884, name: 'Cobrar suscripción', queue: 'pagos', state: 'fallido', tries: 3, time: 'hace 18 min' },
+    { id: 885, name: 'Informe diario', queue: 'default', state: 'en espera', tries: 0, time: '—' }
+  ];
+  var queue = {
+    list: function () { return jobState.map(function (j) { return Object.assign({}, j); }); },
+    retry: function (id) {
+      var j = jobState.find(function (x) { return x.id === id; });
+      if (j) { j.state = 'en espera'; j.tries++; j.time = 'ahora'; }
+      return queue.list();
+    },
+    remove: function (id) {
+      jobState = jobState.filter(function (j) { return j.id !== id; });
+      return queue.list();
+    }
+  };
+  var sshKeyState = [
+    { id: 1, name: 'laptop-siete', type: 'ed25519', fingerprint: 'SHA256:xK9f2mQ7pL4wR8tY1zA3bC5dE6fG7hJ8kL9mN0pQ1rS', added: '12 nov 2026' },
+    { id: 2, name: 'ci-deploy', type: 'ed25519', fingerprint: 'SHA256:aB3cD5eF7gH9jK1mN3pQ5rS7tU9vW1xY3zA5bC7dE9f', added: '28 nov 2026' }
+  ];
+  var sshSeq = 3;
+  var sshkeys = {
+    list: function () { return sshKeyState.map(function (k) { return Object.assign({}, k); }); },
+    add: function (name, key) {
+      if (!name || !/^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp256)\s+\S+/.test(key || '')) {
+        throw new Error('Clave no válida: debe empezar con ssh-ed25519, ssh-rsa o ecdsa-sha2-nistp256');
+      }
+      sshKeyState.push({ id: sshSeq++, name: name, type: key.split(' ')[0].replace('ssh-', ''),
+        fingerprint: 'SHA256:' + Math.random().toString(36).slice(2, 24), added: 'ahora' });
+      return sshkeys.list();
+    },
+    remove: function (id) {
+      sshKeyState = sshKeyState.filter(function (k) { return k.id !== id; });
+      return sshkeys.list();
+    }
+  };
+  var sysUserState = [
+    { name: 'root', uid: 0, shell: '/bin/bash', sudo: true, last: 'hoy 08:02' },
+    { name: 'siete', uid: 1000, shell: '/bin/bash', sudo: true, last: 'ahora' },
+    { name: 'deploy', uid: 1001, shell: '/bin/sh', sudo: false, last: 'ayer 19:44' },
+    { name: 'www-data', uid: 33, shell: '/usr/sbin/nologin', sudo: false, last: '—' }
+  ];
+  var sysusers = {
+    list: function () { return sysUserState.map(function (u) { return Object.assign({}, u); }); },
+    add: function (name, sudo) {
+      if (!/^[a-z][a-z0-9_-]*$/.test(name || '')) throw new Error('Usuario no válido: minúsculas, números, - y _');
+      if (sysUserState.some(function (u) { return u.name === name; })) throw new Error('Ese usuario ya existe');
+      var uid = Math.max.apply(null, sysUserState.map(function (u) { return u.uid; }).concat([999])) + 1;
+      sysUserState.push({ name: name, uid: uid, shell: '/bin/bash', sudo: !!sudo, last: '—' });
+      return sysusers.list();
+    },
+    remove: function (name) {
+      sysUserState = sysUserState.filter(function (u) { return u.name !== name; });
+      return sysusers.list();
+    }
+  };
+
   window.ThowiSim = {
     snapshot: snapshot, liveTick: liveTick,
-    firewall: firewall, processes: processes, honeypot: honeypot, logs: logs, cron: cron, files: files, backups: backups, uptime: uptime, domains: domains
+    firewall: firewall, processes: processes, honeypot: honeypot, logs: logs, cron: cron, files: files, backups: backups, uptime: uptime, domains: domains, database: database, queue: queue, sshkeys: sshkeys, sysusers: sysusers
   };
 })();
