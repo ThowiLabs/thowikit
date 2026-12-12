@@ -1,0 +1,62 @@
+{{define "content"}}
+{{template "page_header" .}}
+<section class="tk-card mb-3" aria-label="Añadir variable">
+  <div class="tk-card-head"><h2 class="tk-card-title">Variables de entorno</h2><span class="tk-chip info">simulado en JS</span></div>
+  <p class="tk-card-sub">Los valores sensibles nacen ocultos; revelar queda registrado en auditoría en el proyecto real.</p>
+  <form id="envForm" data-tk-form class="row g-3">
+    <div class="col-md-4"><label class="form-label" for="envKey">Clave</label>
+      <input class="form-control tk-mono" id="envKey" placeholder="NUEVA_CLAVE" required pattern="[A-Z][A-Z0-9_]*" data-tk-pattern-message="MAYÚSCULAS, números y _"></div>
+    <div class="col-md-6"><label class="form-label" for="envValue">Valor</label>
+      <input class="form-control tk-mono" id="envValue" required></div>
+    <div class="col-md-2 d-flex align-items-end"><button class="btn btn-solid w-100" type="submit">Guardar</button></div>
+  </form>
+</section>
+<section class="tk-card" aria-label="Variables">
+  <div class="tk-card-head"><h2 class="tk-card-title">.env</h2></div>
+  <div id="envTable"><div class="tk-skel-lines"><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:74%"></span></div></div>
+</section>
+<script src="/kit/assets/simulator.js?v=0.3.3"></script>
+<script src="/kit/assets/tables.js?v=0.3.3"></script>
+<script>
+(function () {
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>\"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var revealed = {};
+  var tabla = ThowiTable.mount(document.getElementById('envTable'), {
+    pageSize: 8, pageSizes: [8, 15, 30], search: true, searchKeys: ['key'],
+    searchPlaceholder: 'Buscar variable…', emptyText: 'Sin variables.',
+    columns: [
+      { key: 'key', label: 'Clave', sortable: true, render: function (e) { return '<strong class="tk-mono">' + esc(e.key) + '</strong>' + (e.secret ? ' <span class="tk-chip warn">secreta</span>' : ''); } },
+      { key: 'value', label: 'Valor', className: 'tk-mono', render: function (e) { return e.secret && !revealed[e.key] ? '••••••••••••' : esc(e.value); } },
+      { key: 'acciones', label: '', className: 'text-end', render: function (e) {
+          return (e.secret ? '<button class="tk-icon-btn" data-reveal="' + esc(e.key) + '" title="Revelar/ocultar" aria-label="Revelar ' + esc(e.key) + '"><i class="bi bi-eye"></i></button>' : '') +
+            '<button class="tk-icon-btn" data-edit="' + esc(e.key) + '" title="Editar" aria-label="Editar ' + esc(e.key) + '"><i class="bi bi-pencil"></i></button>' +
+            '<button class="tk-icon-btn" data-remove="' + esc(e.key) + '" title="Eliminar" aria-label="Eliminar ' + esc(e.key) + '"><i class="bi bi-trash"></i></button>'; } }
+    ], rows: ThowiSim.env.list()
+  });
+  function refresh() { tabla.setRows(ThowiSim.env.list()); }
+  document.getElementById('envForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    try {
+      ThowiSim.env.set(document.getElementById('envKey').value.trim(), document.getElementById('envValue').value);
+      refresh(); ThowiModal.toast('Variable guardada.');
+      document.getElementById('envKey').value = ''; document.getElementById('envValue').value = '';
+    } catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
+  });
+  document.getElementById('envTable').addEventListener('click', async function (ev) {
+    var reveal = ev.target.closest('[data-reveal]');
+    var edit = ev.target.closest('[data-edit]');
+    var rm = ev.target.closest('[data-remove]');
+    if (reveal) { revealed[reveal.dataset.reveal] = !revealed[reveal.dataset.reveal]; refresh(); }
+    else if (edit) {
+      var current = ThowiSim.env.list().find(function (e) { return e.key === edit.dataset.edit; });
+      var next = await ThowiModal.prompt({ title: 'Editar ' + current.key, label: 'Nuevo valor', value: current.secret ? '' : current.value, confirmText: 'Guardar' });
+      if (next == null) return;
+      ThowiSim.env.set(current.key, next); refresh(); ThowiModal.toast(current.key + ' actualizada.');
+    } else if (rm) {
+      if (!await ThowiModal.confirm({ title: 'Eliminar variable', message: rm.dataset.remove + ' dejará de estar disponible para la app.', confirmText: 'Eliminar', danger: true })) return;
+      ThowiSim.env.remove(rm.dataset.remove); refresh(); ThowiModal.toast('Variable eliminada.');
+    }
+  });
+})();
+</script>
+{{end}}

@@ -499,8 +499,89 @@
     }
   };
 
+
+  /* Red, actualizaciones, webhooks y entorno simulados. */
+  var networkState = [
+    { name: 'eth0', ip: '10.0.0.12', mac: '52:54:00:12:34:56', rx: 842.5, tx: 391.2, up: true },
+    { name: 'wg0', ip: '10.8.0.1', mac: '—', rx: 64.1, tx: 58.7, up: true },
+    { name: 'docker0', ip: '172.17.0.1', mac: '02:42:ac:11:00:01', rx: 12.4, tx: 9.8, up: false }
+  ];
+  var network = {
+    list: function () {
+      networkState.forEach(function (n) { if (n.up) { n.rx += rnd(0.1, 2); n.tx += rnd(0.1, 1.4); } });
+      return networkState.map(function (n) { return Object.assign({}, n); });
+    },
+    speedTest: function () {
+      return { down: Math.round(rnd(380, 940)), up: Math.round(rnd(180, 620)), ping: Math.round(rnd(4, 28)) };
+    }
+  };
+  var updateState = [
+    { name: 'openssl', from: '3.0.13', to: '3.0.15', security: true },
+    { name: 'curl', from: '8.5.0', to: '8.9.1', security: true },
+    { name: 'git', from: '2.43.0', to: '2.45.2', security: false },
+    { name: 'htop', from: '3.3.0', to: '3.3.0', security: false },
+    { name: 'sqlite3', from: '3.45.1', to: '3.46.0', security: false }
+  ];
+  var updates = {
+    list: function () { return updateState.map(function (u) { return Object.assign({}, u); }); },
+    apply: function (name) {
+      updateState = updateState.filter(function (u) { return u.name !== name; });
+      return updates.list();
+    },
+    applyAll: function () { updateState = []; return []; }
+  };
+  var webhookState = [
+    { id: 1, url: 'https://api.ejemplo.com/hooks/pagos', events: 'pago.completado', deliveries: 128, failures: 2, enabled: true },
+    { id: 2, url: 'https://hooks.ejemplo.com/registro', events: 'usuario.creado', deliveries: 64, failures: 0, enabled: true },
+    { id: 3, url: 'https://viejo.ejemplo.com/hook', events: '*', deliveries: 9, failures: 9, enabled: false }
+  ];
+  var webhookSeq = 4;
+  var webhooks = {
+    list: function () { return webhookState.map(function (w) { return Object.assign({}, w); }); },
+    add: function (url, events) {
+      try { new URL(url); } catch (e) { throw new Error('URL no válida'); }
+      webhookState.push({ id: webhookSeq++, url: url, events: events || '*', deliveries: 0, failures: 0, enabled: true });
+      return webhooks.list();
+    },
+    toggle: function (id) {
+      var w = webhookState.find(function (x) { return x.id === id; });
+      if (w) w.enabled = !w.enabled;
+      return webhooks.list();
+    },
+    test: function (id) {
+      var w = webhookState.find(function (x) { return x.id === id; });
+      if (w) w.deliveries++;
+      return webhooks.list();
+    },
+    remove: function (id) {
+      webhookState = webhookState.filter(function (w) { return w.id !== id; });
+      return webhooks.list();
+    }
+  };
+  var envState = [
+    { key: 'APP_NAME', value: 'Servidor admin', secret: false },
+    { key: 'APP_ENV', value: 'production', secret: false },
+    { key: 'APP_KEY', value: 'base64:ejemplo-no-real', secret: true },
+    { key: 'DB_PATH', value: '/opt/app/storage/database.sqlite', secret: false },
+    { key: 'SMTP_PASSWORD', value: 'ejemplo-no-real', secret: true }
+  ];
+  var env = {
+    list: function () { return envState.map(function (e) { return Object.assign({}, e); }); },
+    set: function (key, value) {
+      if (!/^[A-Z][A-Z0-9_]*$/.test(key || '')) throw new Error('Clave no válida: MAYÚSCULAS, números y _');
+      var found = envState.find(function (e) { return e.key === key; });
+      if (found) found.value = value;
+      else envState.push({ key: key, value: value, secret: /KEY|SECRET|PASSWORD|TOKEN/.test(key) });
+      return env.list();
+    },
+    remove: function (key) {
+      envState = envState.filter(function (e) { return e.key !== key; });
+      return env.list();
+    }
+  };
+
   window.ThowiSim = {
     snapshot: snapshot, liveTick: liveTick,
-    firewall: firewall, processes: processes, honeypot: honeypot, logs: logs, cron: cron, files: files, backups: backups, uptime: uptime, domains: domains, database: database, queue: queue, sshkeys: sshkeys, sysusers: sysusers
+    firewall: firewall, processes: processes, honeypot: honeypot, logs: logs, cron: cron, files: files, backups: backups, uptime: uptime, domains: domains, database: database, queue: queue, sshkeys: sshkeys, sysusers: sysusers, network: network, updates: updates, webhooks: webhooks, env: env
   };
 })();

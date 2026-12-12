@@ -1,0 +1,49 @@
+{{define "content"}}
+{{template "page_header" .}}
+<section class="tk-card" aria-label="Actualizaciones">
+  <div class="tk-card-head"><h2 class="tk-card-title">Paquetes pendientes</h2><span class="tk-chip info">simulado en JS</span>
+    <button class="btn btn-solid btn-sm ms-auto" type="button" id="updateAll">Actualizar todo</button></div>
+  <div id="updatesTable"><div class="tk-skel-lines"><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:74%"></span></div></div>
+  <div class="tk-live-output mt-3" id="updateLog" style="height:180px" hidden></div>
+</section>
+<script src="/kit/assets/simulator.js?v=0.3.3"></script>
+<script src="/kit/assets/tables.js?v=0.3.3"></script>
+<script>
+(function () {
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>\"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var tabla = ThowiTable.mount(document.getElementById('updatesTable'), {
+    pageSize: 5, pageSizes: [5, 10, 25], search: true, searchKeys: ['name'],
+    searchPlaceholder: 'Buscar paquete…', emptyText: 'Todo actualizado. Nada pendiente.',
+    columns: [
+      { key: 'name', label: 'Paquete', sortable: true, render: function (u) { return '<i class="bi bi-box" style="color:var(--tk-blue)"></i> <strong class="tk-mono">' + esc(u.name) + '</strong>'; } },
+      { key: 'from', label: 'Actual', className: 'tk-mono' },
+      { key: 'to', label: 'Nueva', className: 'tk-mono' },
+      { key: 'security', label: 'Tipo', render: function (u) { return u.security ? '<span class="tk-chip danger">seguridad</span>' : '<span class="tk-chip">normal</span>'; } },
+      { key: 'acciones', label: '', className: 'text-end', render: function (u) {
+          return '<button class="btn btn-ghost btn-sm" data-apply="' + esc(u.name) + '">Actualizar</button>'; } }
+    ], rows: ThowiSim.updates.list()
+  });
+  function log(lines) {
+    var box = document.getElementById('updateLog');
+    box.hidden = false;
+    box.textContent = lines.join('\n');
+    box.scrollTop = box.scrollHeight;
+  }
+  document.getElementById('updatesTable').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-apply]');
+    if (!b) return;
+    tabla.setRows(ThowiSim.updates.apply(b.dataset.apply));
+    log(['$ apt-get install -y ' + b.dataset.apply, 'Desempaquetando ' + b.dataset.apply + '…', 'Configurando ' + b.dataset.apply + '… listo (simulado).']);
+    ThowiModal.toast(b.dataset.apply + ' actualizado.');
+  });
+  document.getElementById('updateAll').addEventListener('click', async function () {
+    var pending = ThowiSim.updates.list().length;
+    if (!pending) { ThowiModal.toast('No hay actualizaciones pendientes.'); return; }
+    if (!await ThowiModal.confirm({ title: 'Actualizar todo', message: 'Se actualizarán ' + pending + ' paquetes. Algunos servicios pueden reiniciarse.', confirmText: 'Actualizar todo' })) return;
+    tabla.setRows(ThowiSim.updates.applyAll());
+    log(['$ apt-get upgrade -y', pending + ' paquetes actualizados (simulado).']);
+    ThowiModal.toast('Sistema actualizado.');
+  });
+})();
+</script>
+{{end}}

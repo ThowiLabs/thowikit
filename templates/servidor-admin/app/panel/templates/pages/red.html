@@ -1,0 +1,39 @@
+{{define "content"}}
+{{template "page_header" .}}
+<section class="tk-card mb-3" aria-label="Interfaces de red">
+  <div class="tk-card-head"><h2 class="tk-card-title">Interfaces</h2><span class="tk-chip info">simulado en JS</span>
+    <button class="btn btn-solid btn-sm ms-auto" type="button" id="speedBtn"><i class="bi bi-speedometer2"></i> Prueba de velocidad</button></div>
+  <div id="netTable"><div class="tk-skel-lines"><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:74%"></span></div></div>
+  <div class="d-flex flex-wrap gap-2 mt-3" id="speedResult"></div>
+</section>
+<script src="/kit/assets/simulator.js?v=0.3.3"></script>
+<script src="/kit/assets/tables.js?v=0.3.3"></script>
+<script>
+(function () {
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>\"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var tabla = ThowiTable.mount(document.getElementById('netTable'), {
+    pageSize: 5, search: false, emptyText: 'Sin interfaces.',
+    columns: [
+      { key: 'name', label: 'Interfaz', sortable: true, render: function (n) { return '<i class="bi bi-ethernet" style="color:var(--tk-blue)"></i> <strong class="tk-mono">' + esc(n.name) + '</strong>'; } },
+      { key: 'ip', label: 'IP', className: 'tk-mono' },
+      { key: 'mac', label: 'MAC', className: 'tk-mono' },
+      { key: 'rx', label: 'Recibido', sortable: true, className: 'tk-mono', render: function (n) { return n.rx.toFixed(1) + ' GB'; } },
+      { key: 'tx', label: 'Enviado', sortable: true, className: 'tk-mono', render: function (n) { return n.tx.toFixed(1) + ' GB'; } },
+      { key: 'up', label: 'Estado', render: function (n) { return '<span class="tk-chip ' + (n.up ? 'ok' : 'danger') + '"><span class="tk-live-dot"></span> ' + (n.up ? 'activa' : 'caída') + '</span>'; } }
+    ], rows: ThowiSim.network.list()
+  });
+  setInterval(function () { if (!document.hidden) tabla.setRows(ThowiSim.network.list()); }, 3000);
+  document.getElementById('speedBtn').addEventListener('click', function () {
+    var box = document.getElementById('speedResult');
+    box.innerHTML = '<span class="tk-skel tk-skel-text" style="width:260px"></span>';
+    setTimeout(function () {
+      var r = ThowiSim.network.speedTest();
+      box.innerHTML = '<span class="tk-chip ok">Descarga ' + r.down + ' Mbps</span>' +
+        '<span class="tk-chip info">Subida ' + r.up + ' Mbps</span>' +
+        '<span class="tk-chip">Ping ' + r.ping + ' ms</span>';
+      ThowiModal.toast('Prueba de velocidad terminada (simulada).');
+    }, 900);
+  });
+})();
+</script>
+{{end}}
