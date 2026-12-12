@@ -93,7 +93,7 @@ func Components() []Component {
 		},
 		{
 			Key: "serveradmin", Name: "Administración de servidor",
-			Description: "Monitor, firewall, procesos y honeypot/SSH falso con datos simulados en JS para plantillas (ThowiSim); el backend real queda para el proyecto final.",
+			Description: "Monitor, firewall, procesos, honeypot/SSH falso, logs, cron, archivos, copias, uptime y dominios/SSL con datos simulados en JS para plantillas (ThowiSim); el backend real queda para el proyecto final.",
 			Import:      "github.com/ThowiLabs/thowikit/serveradmin", Status: "lista", StatusLabel: "Listo",
 		},
 		{
@@ -115,6 +115,11 @@ func Components() []Component {
 			Key: "palette", Name: "Paleta de comandos",
 			Description: "Ctrl+K para ir a cualquier sección o ejecutar acciones desde el teclado, con grupos, iconos y búsqueda.",
 			Import:      "github.com/ThowiLabs/thowikit/palette", Status: "lista", StatusLabel: "Listo",
+		},
+		{
+			Key: "editor", Name: "Editor de código",
+			Description: "Editor ligero sin librerías: números de línea, Tab que indenta y Ctrl+S para guardar.",
+			Import:      "github.com/ThowiLabs/thowikit/editor", Status: "lista", StatusLabel: "Listo",
 		},
 		{
 			Key: "templates", Name: "Catálogo de plantillas",

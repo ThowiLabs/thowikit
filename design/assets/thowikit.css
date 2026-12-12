@@ -470,6 +470,24 @@ body.tk-modal-open { overflow: hidden; }
 .tk-palette-empty { color: var(--tk-muted); padding: 18px 12px; text-align: center; }
 .tk-notif-read { opacity: .55; }
 
+/* Editor de código (componente editor) */
+.tk-editor {
+  display: flex; background: var(--tk-bg-soft);
+  border: 1px solid var(--tk-border); border-radius: 14px; overflow: hidden;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13.5px; line-height: 1.6;
+}
+.tk-editor-gutter {
+  flex: none; width: 48px; padding: 14px 10px; overflow: hidden;
+  text-align: right; color: var(--tk-faint); user-select: none;
+  border-right: 1px solid var(--tk-border); display: flex; flex-direction: column;
+}
+.tk-editor-area {
+  flex: 1; min-height: 320px; padding: 14px 16px; resize: vertical;
+  background: none; border: 0; outline: none; color: var(--tk-text);
+  font: inherit; white-space: pre; overflow: auto;
+}
+
 /* Tablas y listas */
 .tk-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .tk-table th {

@@ -320,8 +320,99 @@
     }
   };
 
+
+  /* Archivos, copias, uptime y dominios simulados. */
+  var fileState = [
+    { name: 'app', type: 'carpeta', size: 0, modified: 'hoy 09:12', perms: 'drwxr-xr-x' },
+    { name: 'backups', type: 'carpeta', size: 0, modified: 'hoy 03:00', perms: 'drwxr-x---' },
+    { name: 'config.yml', type: 'archivo', size: 2841, modified: 'ayer 18:40', perms: '-rw-r--r--', content: 'app:\n  name: Servidor admin\n  port: 8080\n  debug: false\n' },
+    { name: 'deploy.sh', type: 'archivo', size: 1190, modified: '12 dic 10:02', perms: '-rwxr-xr-x', content: '#!/bin/sh\nset -eu\ngo build -o app .\nsystemctl restart app\n' },
+    { name: 'notas.md', type: 'archivo', size: 640, modified: '11 dic 22:15', perms: '-rw-r--r--', content: '# Notas\n\n- Revisar certificados\n- Subir la cuota de disco\n' },
+    { name: 'access.log', type: 'archivo', size: 8421330, modified: 'hoy 14:31', perms: '-rw-r-----' },
+    { name: 'database.sqlite', type: 'archivo', size: 1536000, modified: 'hoy 14:29', perms: '-rw-------' }
+  ];
+  var files = {
+    list: function () { return fileState.map(function (f) { return Object.assign({}, f); }); },
+    create: function (name, type) {
+      if (!name || /[\/]/.test(name)) throw new Error('Nombre no válido');
+      if (fileState.some(function (f) { return f.name === name; })) throw new Error('Ya existe ' + name);
+      fileState.push({ name: name, type: type || 'archivo', size: 0, modified: 'ahora', perms: type === 'carpeta' ? 'drwxr-xr-x' : '-rw-r--r--', content: '' });
+      return files.list();
+    },
+    rename: function (name, next) {
+      var f = fileState.find(function (x) { return x.name === name; });
+      if (!f || !next || /[\/]/.test(next)) throw new Error('Nombre no válido');
+      f.name = next; f.modified = 'ahora';
+      return files.list();
+    },
+    remove: function (name) {
+      fileState = fileState.filter(function (f) { return f.name !== name; });
+      return files.list();
+    },
+    save: function (name, content) {
+      var f = fileState.find(function (x) { return x.name === name; });
+      if (f) { f.content = content; f.size = content.length; f.modified = 'ahora'; }
+      return files.list();
+    }
+  };
+  var backupState = [
+    { id: 3, name: 'copia-2026-12-12-0300.tar.gz', size: 482344960, created: 'hoy 03:00', type: 'automática' },
+    { id: 2, name: 'copia-2026-12-11-0300.tar.gz', size: 479102976, created: 'ayer 03:00', type: 'automática' },
+    { id: 1, name: 'antes-de-actualizar.tar.gz', size: 461373440, created: '10 dic 19:22', type: 'manual' }
+  ];
+  var backupSeq = 4;
+  var backups = {
+    list: function () { return backupState.map(function (b) { return Object.assign({}, b); }); },
+    create: function () {
+      backupState.unshift({ id: backupSeq++, name: 'copia-manual-' + now().replace(':', '') + '.tar.gz', size: Math.floor(rnd(450, 510)) * 1024 * 1024, created: 'ahora', type: 'manual' });
+      return backups.list();
+    },
+    remove: function (id) {
+      backupState = backupState.filter(function (b) { return b.id !== id; });
+      return backups.list();
+    }
+  };
+  var uptimeState = [
+    { name: 'Sitio principal', url: 'https://ejemplo.com', up: true, latency: 142, uptime: 99.98, history: [] },
+    { name: 'API', url: 'https://api.ejemplo.com/health', up: true, latency: 86, uptime: 99.95, history: [] },
+    { name: 'Panel', url: 'https://panel.ejemplo.com', up: true, latency: 210, uptime: 99.90, history: [] },
+    { name: 'Blog', url: 'https://blog.ejemplo.com', up: false, latency: 0, uptime: 98.72, history: [] }
+  ];
+  uptimeState.forEach(function (m) {
+    for (var i = 0; i < 30; i++) m.history.push(m.up ? rnd(60, 320) : (i > 24 ? 0 : rnd(80, 300)));
+  });
+  var uptime = {
+    list: function () {
+      uptimeState.forEach(function (m) {
+        if (m.up) { m.latency = Math.max(30, Math.round(m.latency + rnd(-25, 25))); m.history.push(m.latency); }
+        else m.history.push(0);
+        m.history = m.history.slice(-30);
+      });
+      return uptimeState.map(function (m) { return Object.assign({}, m); });
+    }
+  };
+  var domainState = [
+    { name: 'ejemplo.com', ssl: 'activo', expires: 'en 64 días', dns: 'correcto' },
+    { name: 'api.ejemplo.com', ssl: 'activo', expires: 'en 64 días', dns: 'correcto' },
+    { name: 'tienda.ejemplo.com', ssl: 'renueva pronto', expires: 'en 9 días', dns: 'correcto' }
+  ];
+  var domains = {
+    list: function () { return domainState.map(function (d) { return Object.assign({}, d); }); },
+    add: function (name) {
+      name = (name || '').trim().toLowerCase();
+      if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(name)) throw new Error('Dominio no válido');
+      if (domainState.some(function (d) { return d.name === name; })) throw new Error('Ese dominio ya está añadido');
+      domainState.push({ name: name, ssl: 'emitiendo', expires: '—', dns: 'pendiente' });
+      return domains.list();
+    },
+    remove: function (name) {
+      domainState = domainState.filter(function (d) { return d.name !== name; });
+      return domains.list();
+    }
+  };
+
   window.ThowiSim = {
     snapshot: snapshot, liveTick: liveTick,
-    firewall: firewall, processes: processes, honeypot: honeypot, logs: logs, cron: cron
+    firewall: firewall, processes: processes, honeypot: honeypot, logs: logs, cron: cron, files: files, backups: backups, uptime: uptime, domains: domains
   };
 })();
