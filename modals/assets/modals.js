@@ -3,6 +3,7 @@
 
    await ThowiModal.confirm({ title, message, confirmText, danger })
    await ThowiModal.prompt({ title, message, label, value, type })
+   await ThowiModal.form({ title, bodyHTML, confirmText, validate, value })
    await ThowiModal.message({ title, message, kind }) // info|ok|error
    ThowiModal.toast('Guardado', 'ok')
 
@@ -77,7 +78,8 @@
         b.type = 'button';
         b.className = 'btn ' + (action.danger ? 'btn-danger' : action.primary ? 'btn-solid' : 'btn-ghost');
         b.textContent = action.label;
-        b.addEventListener('click', function () {
+        b.addEventListener('click', async function () {
+          if (action.validate && !(await action.validate(overlay))) return;
           close(typeof action.value === 'function' ? action.value(overlay) : action.value);
         });
         foot.appendChild(b);
@@ -135,6 +137,54 @@
     });
   }
 
+
+  /* Formulario en modal: la forma estándar de crear/editar junto a una
+     tabla. La página muestra solo un botón; el form vive aquí.
+     await ThowiModal.form({ title, bodyHTML, confirmText, onOpen,
+       validate(overlay) -> bool, value(overlay) -> datos })
+     Devuelve value(overlay) o null si se cancela. Sin value, devuelve
+     un objeto con los campos por name/id. */
+  function formDialog(opts) {
+    opts = opts || {};
+    return open({
+      title: opts.title || 'Formulario',
+      message: opts.message || '',
+      icon: opts.icon || 'bi-plus-lg',
+      dismissValue: null,
+      bodyHTML: '<form data-tk-form novalidate>' + (opts.bodyHTML || '') + '</form>',
+      actions: [
+        { label: opts.cancelText || 'Cancelar', value: null },
+        { label: opts.confirmText || 'Guardar', primary: true,
+          validate: function (overlay) {
+            var form = overlay.querySelector('form');
+            var firstBad = null;
+            form.querySelectorAll('input, select, textarea').forEach(function (input) {
+              if (window.ThowiForms && !ThowiForms.validateField(input) && !firstBad) firstBad = input;
+            });
+            if (firstBad) { firstBad.focus(); return false; }
+            return opts.validate ? opts.validate(overlay) : true;
+          },
+          value: function (overlay) {
+            if (opts.value) return opts.value(overlay);
+            var data = {};
+            overlay.querySelectorAll('input, select, textarea').forEach(function (input) {
+              var key = input.name || input.id;
+              if (key) data[key] = input.type === 'checkbox' ? input.checked : input.value;
+            });
+            return data;
+          } }
+      ],
+      onOpen: function (overlay, close) {
+        var form = overlay.querySelector('form');
+        if (window.ThowiForms) ThowiForms.enhance(form);
+        form.addEventListener('submit', function (ev) { ev.preventDefault(); });
+        var first = form.querySelector('input, select, textarea');
+        if (first) first.focus();
+        if (opts.onOpen) opts.onOpen(overlay, close);
+      }
+    });
+  }
+
   function message(opts) {
     opts = typeof opts === 'string' ? { message: opts } : (opts || {});
     return open({
@@ -182,7 +232,7 @@
   }, true);
 
   window.ThowiModal = {
-    open: open, confirm: confirmDialog, prompt: promptDialog,
+    open: open, confirm: confirmDialog, prompt: promptDialog, form: formDialog,
     message: message, toast: toast
   };
 })();

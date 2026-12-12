@@ -1,20 +1,11 @@
 {{define "content"}}
 {{template "page_header" .}}
-<section class="tk-card mb-3" aria-label="Crear usuario del sistema">
-  <div class="tk-card-head"><h2 class="tk-card-title">Crear usuario</h2><span class="tk-chip info">simulado en JS</span></div>
-  <form id="userForm" data-tk-form class="row g-3">
-    <div class="col-md-5"><label class="form-label" for="userName">Usuario</label>
-      <input class="form-control tk-mono" id="userName" placeholder="deploy" required pattern="[a-z][a-z0-9_-]*" data-tk-pattern-message="Minúsculas, números, - y _"></div>
-    <div class="col-md-4 d-flex align-items-end"><label class="tk-switch"><input type="checkbox" id="userSudo"><span></span> Con sudo</label></div>
-    <div class="col-md-3 d-flex align-items-end"><button class="btn btn-solid w-100" type="submit">Crear usuario</button></div>
-  </form>
-</section>
 <section class="tk-card" aria-label="Usuarios del sistema">
-  <div class="tk-card-head"><h2 class="tk-card-title">Usuarios del sistema</h2></div>
+  <div class="tk-card-head"><h2 class="tk-card-title">Usuarios del sistema</h2><span class="tk-chip info">simulado en JS</span><button class="btn btn-solid btn-sm ms-auto" type="button" id="userNew"><i class="bi bi-plus-lg"></i> Crear usuario</button></div>
   <div id="usersTable"><div class="tk-skel-lines"><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:74%"></span></div></div>
 </section>
-<script src="/kit/assets/simulator.js?v=0.3.6"></script>
-<script src="/kit/assets/tables.js?v=0.3.6"></script>
+<script src="/kit/assets/simulator.js?v=0.3.7"></script>
+<script src="/kit/assets/tables.js?v=0.3.7"></script>
 <script>
 (function () {
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -31,12 +22,18 @@
           return u.name === 'root' ? '' : '<button class="tk-icon-btn" data-remove="' + esc(u.name) + '" title="Eliminar usuario" aria-label="Eliminar ' + esc(u.name) + '"><i class="bi bi-trash"></i></button>'; } }
     ], rows: ThowiSim.sysusers.list()
   });
-  document.getElementById('userForm').addEventListener('submit', function (ev) {
-    ev.preventDefault();
+  document.getElementById('userNew').addEventListener('click', async function () {
+    var data = await ThowiModal.form({
+      title: 'Crear usuario', confirmText: 'Crear usuario',
+      bodyHTML:
+        '<div class="mb-3"><label class="form-label" for="userName">Usuario</label>' +
+        '<input class="form-control tk-mono" id="userName" placeholder="deploy" required pattern="[a-z][a-z0-9_-]*" data-tk-pattern-message="Minúsculas, números, - y _"></div>' +
+        '<label class="tk-switch"><input type="checkbox" id="userSudo"><span></span> Con sudo</label>'
+    });
+    if (!data) return;
     try {
-      tabla.setRows(ThowiSim.sysusers.add(document.getElementById('userName').value.trim(), document.getElementById('userSudo').checked));
+      tabla.setRows(ThowiSim.sysusers.add(data.userName.trim(), data.userSudo));
       ThowiModal.toast('Usuario creado.');
-      document.getElementById('userName').value = '';
     } catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
   });
   document.getElementById('usersTable').addEventListener('click', async function (ev) {

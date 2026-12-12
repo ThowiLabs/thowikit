@@ -17,6 +17,16 @@ var nice = await ThowiModal.prompt({
 
 await ThowiModal.message({ kind: 'error', message: 'No se pudo guardar.' });
 ThowiModal.toast('Regla creada.'); // mensaje breve de éxito
+
+// Crear/editar junto a una tabla: botón en la página + formulario en modal.
+// Nunca pegues el formulario de creación encima de la tabla.
+var data = await ThowiModal.form({
+  title: 'Crear usuario', confirmText: 'Crear usuario',
+  bodyHTML:
+    '<div class="mb-3"><label class="form-label" for="userName">Usuario</label>' +
+    '<input class="form-control" id="userName" required></div>' +
+    '<label class="tk-switch"><input type="checkbox" id="userSudo"><span></span> Con sudo</label>'
+}); // { userName, userSudo } o null si cancela; valida con forms
 ```
 
 Formularios del panel, sin JS propio:

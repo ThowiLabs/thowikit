@@ -358,6 +358,7 @@ body.tk-modal-open { overflow: hidden; }
 .tk-modal-title { font-size: 19px; font-weight: 650; margin: 0; letter-spacing: -.01em; }
 .tk-modal-msg { color: var(--tk-muted); margin: 0 0 16px; line-height: 1.55; }
 .tk-modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.tk-modal:has(form) { max-width: 560px; max-height: calc(100dvh - 36px); overflow: auto; }
 .tk-toasts {
   position: fixed; right: 18px; bottom: 18px; z-index: 1090;
   display: grid; gap: 10px; max-width: min(360px, calc(100vw - 36px));

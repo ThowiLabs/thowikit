@@ -155,6 +155,15 @@ Prohibidos `confirm()`, `prompt()` y `alert()`. Se usa `modals`:
   debe usarlo.
 - Esc y clic fuera cancelan; foco atrapado en el modal y restaurado
   al cerrar.
+- **Crear/editar junto a una tabla va en modal, nunca pegado a la
+  página.** La página muestra la tabla y un botón «Nuevo…» en la
+  cabecera de la tarjeta; el formulario vive en
+  `ThowiModal.form({title, bodyHTML, confirmText, onOpen, validate,
+  value})`, que valida con `forms` y devuelve los datos o `null`.
+  Nada de tarjetas con el formulario de creación encima de la tabla
+  (usuarios, claves, webhooks, cron, firewall… todos siguen esto).
+  Excepciones: la página *es* el formulario (login, checkout, perfil,
+  ajustes) o es una consola (consulta SQL) o una demo de componentes.
 
 ---
 

@@ -7,33 +7,9 @@
   <span class="tk-chip" id="hpPorts"><span class="tk-skel tk-skel-text" style="width:120px"></span></span>
   <span class="tk-chip ok ms-auto" id="hpState"><span class="tk-live-dot"></span> activo</span>
   <button class="btn btn-ghost btn-sm" type="button" id="hpToggle">Pausar</button>
+  <button class="btn btn-solid btn-sm" type="button" id="hpNew"><i class="bi bi-plus-lg"></i> Exponer puerto</button>
 </div>
 
-<section class="tk-card mb-3" aria-label="Exponer puerto señuelo">
-  <div class="tk-card-head"><h2 class="tk-card-title">Exponer un servidor falso</h2><span class="tk-chip info">simulado en JS</span></div>
-  <p class="tk-card-sub">Define qué puertos actúan como señuelo (SSH falso u otro servicio). En esta plantilla no se abre ningún puerto real: los intentos de bots se simulan en el navegador.</p>
-  <form id="hpForm" data-tk-form class="row g-3">
-    <div class="col-md-2">
-      <label class="form-label" for="hpPort">Puerto</label>
-      <input class="form-control" id="hpPort" type="number" min="1" max="65535" placeholder="2222" required>
-    </div>
-    <div class="col-md-3">
-      <label class="form-label" for="hpService">Servicio falso</label>
-      <select class="form-select" id="hpService">
-        <option>SSH falso</option><option>Telnet falso</option>
-        <option>MySQL falso</option><option>Redis falso</option>
-        <option>FTP falso</option><option>HTTP falso</option>
-      </select>
-    </div>
-    <div class="col-md-5">
-      <label class="form-label" for="hpBanner">Banner que ve el bot</label>
-      <input class="form-control tk-mono" id="hpBanner" value="SSH-2.0-OpenSSH_9.6p1 Debian-2">
-    </div>
-    <div class="col-md-2 d-flex align-items-end">
-      <button class="btn btn-solid w-100" type="submit"><i class="bi bi-plus-lg"></i> Exponer</button>
-    </div>
-  </form>
-</section>
 
 <div class="tk-grid tk-grid-2 mb-3">
   <section class="tk-card" aria-label="Intentos por puerto">
@@ -54,8 +30,8 @@
   <div class="tk-live-output" id="hpFeed" style="height:280px; white-space:normal"></div>
 </section>
 
-<script src="/kit/assets/simulator.js?v=0.3.6"></script>
-<script src="/kit/assets/tables.js?v=0.3.6"></script>
+<script src="/kit/assets/simulator.js?v=0.3.7"></script>
+<script src="/kit/assets/tables.js?v=0.3.7"></script>
 <script>
 (function () {
   function el(id) { return document.getElementById(id); }
@@ -107,15 +83,23 @@
     }), { centerValue: st.total.toLocaleString('es') });
     paintFeed(st.feed);
   }
-  el('hpForm').addEventListener('submit', function (ev) {
-    ev.preventDefault();
+  el('hpNew').addEventListener('click', async function () {
+    var data = await ThowiModal.form({
+      title: 'Exponer un servidor falso', confirmText: 'Exponer',
+      message: 'Define qué puerto actúa como señuelo. En esta plantilla no se abre ningún puerto real: los intentos de bots se simulan en el navegador.',
+      bodyHTML:
+        '<div class="mb-3"><label class="form-label" for="hpPort">Puerto</label>' +
+        '<input class="form-control" id="hpPort" type="number" min="1" max="65535" placeholder="2222" required></div>' +
+        '<div class="mb-3"><label class="form-label" for="hpService">Servicio falso</label>' +
+        '<select class="form-select" id="hpService"><option>SSH falso</option><option>Telnet falso</option>' +
+        '<option>MySQL falso</option><option>Redis falso</option><option>FTP falso</option><option>HTTP falso</option></select></div>' +
+        '<div><label class="form-label" for="hpBanner">Banner que ve el bot</label>' +
+        '<input class="form-control tk-mono" id="hpBanner" value="SSH-2.0-OpenSSH_9.6p1 Debian-2"></div>'
+    });
+    if (!data) return;
     try {
-      var st = ThowiSim.honeypot.addPort({
-        port: el('hpPort').value, service: el('hpService').value, banner: el('hpBanner').value.trim()
-      });
-      paint(st);
-      ThowiModal.toast('Puerto ' + el('hpPort').value + ' expuesto como ' + el('hpService').value + '.');
-      el('hpPort').value = '';
+      paint(ThowiSim.honeypot.addPort({ port: data.hpPort, service: data.hpService, banner: data.hpBanner.trim() }));
+      ThowiModal.toast('Puerto ' + data.hpPort + ' expuesto como ' + data.hpService + '.');
     } catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
   });
   el('hpTable').addEventListener('click', async function (ev) {

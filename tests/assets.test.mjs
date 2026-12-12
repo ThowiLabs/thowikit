@@ -81,3 +81,23 @@ test('copy: nunca «tu IA» en README, docs ni catálogo', () => {
     assert.ok(!/tu IA|tu Muse/.test(readFileSync(root + file, 'utf8')), file);
   }
 });
+
+test('crear/editar junto a tabla va en modal, no pegado a la página', () => {
+  // Páginas lista+crear: sin <form> en el HTML; el form vive en ThowiModal.form.
+  const modalPages = ['usuarios-sistema', 'claves-ssh', 'webhooks', 'entorno',
+    'dominios', 'honeypot', 'cron', 'firewall'];
+  for (const tpl of ['servidor-admin', 'panel-saas', 'servidor-mcp', 'blog', 'analitica']) {
+    for (const page of modalPages) {
+      const html = readFileSync(root + 'templates/' + tpl +
+        '/app/panel/templates/pages/' + page + '.html', 'utf8');
+      assert.ok(!html.includes('<form'), tpl + '/' + page + ' tiene form pegado');
+      assert.ok(html.includes('ThowiModal.form'), tpl + '/' + page + ' sin ThowiModal.form');
+    }
+  }
+  for (const page of ['equipo', 'tickets', 'apikeys']) {
+    const html = readFileSync(root + 'templates/panel-saas/app/panel/templates/pages/' + page + '.html', 'utf8');
+    assert.ok(!html.includes('<form') && html.includes('ThowiModal.form'), 'panel-saas/' + page);
+  }
+  const entradas = readFileSync(root + 'templates/blog/app/panel/templates/pages/entradas.html', 'utf8');
+  assert.ok(!entradas.includes('<form') && entradas.includes('ThowiModal.form'), 'blog/entradas');
+});
