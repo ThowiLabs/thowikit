@@ -7,8 +7,6 @@
   <button class="btn btn-solid btn-sm ms-auto" type="button" id="fwNew"><i class="bi bi-plus-lg"></i> Nueva regla</button>
 </div>
 
-<div class="alert alert-warning" id="fwError" hidden></div>
-<div class="alert alert-success" id="fwOk" hidden></div>
 
 <section class="tk-card mb-3" id="fwFormCard" hidden aria-label="Regla de firewall">
   <div class="tk-card-head"><h2 class="tk-card-title" id="fwFormTitle">Nueva regla</h2></div>
@@ -54,8 +52,8 @@
   <p class="tk-card-sub mt-2">Datos simulados en el navegador: crear, editar y eliminar solo cambia esta demo, no toca ningún servidor.</p>
 </section>
 
-<script src="/kit/assets/simulator.js?v=0.1.8"></script>
-<script src="/kit/assets/tables.js?v=0.1.8"></script>
+<script src="/kit/assets/simulator.js?v=0.1.9"></script>
+<script src="/kit/assets/tables.js?v=0.1.9"></script>
 <script>
 (function () {
   function el(id) { return document.getElementById(id); }
@@ -110,17 +108,17 @@
     el('fwComment').value = r ? r.comment : '';
     el('fwPort').focus();
   }
-  el('fwTable').addEventListener('click', function (ev) {
+  el('fwTable').addEventListener('click', async function (ev) {
     var b = ev.target.closest('[data-act]');
     if (!b) return;
     var r = byId[b.dataset.id];
     if (!r) return;
     if (b.dataset.act === 'edit') { openForm(r); return; }
-    if (!confirm('¿Eliminar la regla ' + r.id + ' (' + r.port + '/' + r.proto + ')?')) return;
+    if (!await ThowiModal.confirm({ title: 'Eliminar regla', message: '¿Eliminar la regla ' + r.id + ' (' + r.port + '/' + r.proto + ')?', confirmText: 'Eliminar', danger: true })) return;
     try {
       paint(ThowiSim.firewall.remove(r.id));
-      show('fwOk', 'Regla eliminada.');
-    } catch (e) { show('fwError', e.message); }
+      ThowiModal.toast( 'Regla eliminada.');
+    } catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
   });
   el('fwNew').addEventListener('click', function () { openForm(null); });
   el('fwCancel').addEventListener('click', function () { el('fwFormCard').hidden = true; });
@@ -133,9 +131,9 @@
     try {
       paint(body.id ? ThowiSim.firewall.edit(body) : ThowiSim.firewall.create(body));
       el('fwFormCard').hidden = true;
-      show('fwOk', body.id ? 'Regla actualizada.' : 'Regla creada.');
-      show('fwError', '');
-    } catch (e) { show('fwError', e.message); }
+      ThowiModal.toast( body.id ? 'Regla actualizada.' : 'Regla creada.');
+      
+    } catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
   });
   paint(ThowiSim.firewall.status());
 })();

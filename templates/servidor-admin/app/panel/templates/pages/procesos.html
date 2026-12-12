@@ -6,16 +6,14 @@
   <button class="btn btn-ghost btn-sm" type="button" id="prPause" title="Pausar actualización"><i class="bi bi-pause-fill"></i></button>
 </div>
 
-<div class="alert alert-warning" id="prError" hidden></div>
-<div class="alert alert-success" id="prOk" hidden></div>
 
 <section class="tk-card" aria-label="Procesos del servidor">
   <div id="prTable"><div class="tk-skel-lines"><span class="tk-skel" style="width:92%"></span><span class="tk-skel" style="width:78%"></span><span class="tk-skel" style="width:84%"></span><span class="tk-skel" style="width:66%"></span><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:72%"></span></div></div>
   <p class="tk-card-sub mt-2">Datos simulados en el navegador: terminar, forzar y cambiar prioridad solo cambia esta demo.</p>
 </section>
 
-<script src="/kit/assets/simulator.js?v=0.1.8"></script>
-<script src="/kit/assets/tables.js?v=0.1.8"></script>
+<script src="/kit/assets/simulator.js?v=0.1.9"></script>
+<script src="/kit/assets/tables.js?v=0.1.9"></script>
 <script>
 (function () {
   var paused = false;
@@ -64,27 +62,27 @@
     ],
     rows: []
   });
-  el('prTable').addEventListener('click', function (ev) {
+  el('prTable').addEventListener('click', async function (ev) {
     var b = ev.target.closest('[data-act]');
     if (!b || b.disabled) return;
     var pid = parseInt(b.dataset.pid, 10), name = b.dataset.name;
     try {
       if (b.dataset.act === 'renice') {
-        var v = prompt('Prioridad (nice) de ' + name + ' (' + pid + '): -20 máxima, 19 mínima', b.dataset.nice);
+        var v = await ThowiModal.prompt({ title: 'Cambiar prioridad', message: name + ' (PID ' + pid + ')', label: 'Prioridad (nice)', type: 'number', min: -20, max: 19, value: b.dataset.nice, hint: '-20 máxima, 19 mínima', confirmText: 'Guardar' });
         if (v === null) return;
         ThowiSim.processes.renice(pid, parseInt(v, 10));
-        show('prOk', 'Prioridad de ' + name + ' cambiada a ' + v + '.');
+        ThowiModal.toast( 'Prioridad de ' + name + ' cambiada a ' + v + '.');
       } else if (b.dataset.act === 'term') {
-        if (!confirm('¿Terminar ' + name + ' (PID ' + pid + ')?')) return;
+        if (!await ThowiModal.confirm({ title: 'Terminar proceso', message: '¿Terminar ' + name + ' (PID ' + pid + ')? Se le enviará SIGTERM.', confirmText: 'Terminar', danger: true })) return;
         ThowiSim.processes.terminate(pid);
-        show('prOk', 'Señal de terminación enviada a ' + name + '.');
+        ThowiModal.toast( 'Señal de terminación enviada a ' + name + '.');
       } else {
-        if (!confirm('¿Forzar el cierre de ' + name + ' (PID ' + pid + ')? Puede perder datos sin guardar.')) return;
+        if (!await ThowiModal.confirm({ title: 'Forzar cierre', message: '¿Forzar el cierre de ' + name + ' (PID ' + pid + ')? SIGKILL: puede perder datos sin guardar.', confirmText: 'Forzar cierre', danger: true })) return;
         ThowiSim.processes.terminate(pid);
-        show('prOk', name + ' forzado a cerrar.');
+        ThowiModal.toast( name + ' forzado a cerrar.');
       }
       refresh();
-    } catch (e) { show('prError', e.message); }
+    } catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
   });
   function refresh() {
     var list = ThowiSim.processes.list();

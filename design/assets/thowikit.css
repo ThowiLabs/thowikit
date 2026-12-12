@@ -328,6 +328,51 @@ body { font-family: var(--tk-font); background: var(--tk-bg); color: var(--tk-te
   .tk-table-size { margin-left: 0; }
 }
 
+/* Modales y toasts (componente modals) */
+body.tk-modal-open { overflow: hidden; }
+.tk-modal-overlay {
+  position: fixed; inset: 0; z-index: 1080; display: flex;
+  align-items: center; justify-content: center; padding: 18px;
+  background: rgba(0, 0, 0, .62); backdrop-filter: blur(6px);
+  opacity: 0; transition: opacity .16s ease;
+}
+.tk-modal-overlay.show { opacity: 1; }
+.tk-modal {
+  width: 100%; max-width: 440px; background: var(--tk-panel);
+  border: 1px solid var(--tk-border); border-radius: var(--tk-radius);
+  padding: 22px; box-shadow: 0 24px 70px rgba(0, 0, 0, .55);
+  transform: translateY(10px) scale(.985); transition: transform .16s ease;
+}
+.tk-modal-overlay.show .tk-modal { transform: none; }
+.tk-modal-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.tk-modal-icon {
+  width: 40px; height: 40px; flex: none; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(41, 151, 255, .14); color: var(--tk-blue); font-size: 19px;
+}
+.tk-modal-icon.danger { background: rgba(255, 55, 95, .14); color: #ff6482; }
+.tk-modal-icon.ok { background: rgba(48, 209, 88, .14); color: var(--tk-green); }
+.tk-modal-title { font-size: 19px; font-weight: 650; margin: 0; letter-spacing: -.01em; }
+.tk-modal-msg { color: var(--tk-muted); margin: 0 0 16px; line-height: 1.55; }
+.tk-modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.tk-toasts {
+  position: fixed; right: 18px; bottom: 18px; z-index: 1090;
+  display: grid; gap: 10px; max-width: min(360px, calc(100vw - 36px));
+}
+.tk-toast {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--tk-panel-2); border: 1px solid var(--tk-border);
+  border-radius: 14px; padding: 12px 16px; font-size: 14px;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .5);
+  opacity: 0; transform: translateY(8px); transition: all .2s ease;
+}
+.tk-toast.show { opacity: 1; transform: none; }
+.tk-toast i { color: var(--tk-green); font-size: 17px; }
+.tk-toast.error i { color: #ff6482; }
+@media (prefers-reduced-motion: reduce) {
+  .tk-modal-overlay, .tk-modal, .tk-toast { transition: none; }
+}
+
 /* Tablas y listas */
 .tk-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .tk-table th {

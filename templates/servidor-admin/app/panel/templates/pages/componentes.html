@@ -18,6 +18,7 @@
       {{if eq .Key "serveradmin"}}<a class="btn btn-ghost btn-sm" href="/servidor">Ver el servidor</a>{{end}}
       {{if eq .Key "charts"}}<a class="btn btn-ghost btn-sm" href="/servidor">Ver gráficas en vivo</a>{{end}}
       {{if eq .Key "tables"}}<a class="btn btn-ghost btn-sm" href="/procesos">Ver tabla paginada</a>{{end}}
+      {{if eq .Key "modals"}}<a class="btn btn-ghost btn-sm" href="/procesos">Verlo en Procesos</a>{{end}}
       {{if eq .Key "templates"}}<a class="btn btn-ghost btn-sm" href="/plantillas">Ver plantillas</a>{{end}}
     </div>
   </article>
@@ -35,8 +36,8 @@
   <div class="mt-3" data-demo="line"><div class="tk-skel tk-skel-chart" aria-hidden="true"></div></div>
 </section>
 
-<script src="/kit/assets/simulator.js?v=0.1.8"></script>
-<script src="/kit/assets/serveradmin.js?v=0.1.8"></script>
+<script src="/kit/assets/simulator.js?v=0.1.9"></script>
+<script src="/kit/assets/serveradmin.js?v=0.1.9"></script>
 <script>
   (function () {
     var donut = null, gauge = null, bars = null, line = null;

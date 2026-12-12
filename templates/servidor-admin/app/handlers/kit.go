@@ -26,6 +26,7 @@ import (
 
 	"github.com/ThowiLabs/thowikit/charts"
 	"github.com/ThowiLabs/thowikit/design"
+	"github.com/ThowiLabs/thowikit/modals"
 	"github.com/ThowiLabs/thowikit/serveradmin"
 	"github.com/ThowiLabs/thowikit/tables"
 	"github.com/ThowiLabs/thowikit/templates/servidor-admin/app/models"
@@ -81,6 +82,7 @@ var (
 	KitServerAdminJS = serveAsset(serveradmin.JS(), "text/javascript; charset=utf-8")
 	KitSimulatorJS   = serveAsset(serveradmin.SimulatorJS(), "text/javascript; charset=utf-8")
 	KitTablesJS      = serveAsset(tables.JS(), "text/javascript; charset=utf-8")
+	KitModalsJS      = serveAsset(modals.JS(), "text/javascript; charset=utf-8")
 	KitTerminalJS    = serveAsset(terminal.JS(), "text/javascript; charset=utf-8")
 	KitXtermJS       = serveAsset(terminal.VendorJS(), "text/javascript; charset=utf-8")
 	KitXtermCSS      = serveAsset(terminal.VendorCSS(), "text/css; charset=utf-8")

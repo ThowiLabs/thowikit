@@ -173,8 +173,96 @@
     }
   };
 
+
+  /* Honeypot / SSH falso simulado: puertos señuelo e intentos de bots
+     generados en JS. No se abre ningún puerto real. */
+  var hpUsers = ['root', 'admin', 'ubuntu', 'pi', 'oracle', 'postgres', 'test', 'user', 'deploy', 'git'];
+  var hpPass = ['123456', 'password', 'admin', 'root', '12345678', 'qwerty', 'letmein', 'ubuntu', 'changeme'];
+  var hpCountries = ['CN', 'RU', 'US', 'BR', 'IN', 'NL', 'DE', 'VN', 'KR', 'TR'];
+  function hpIP() {
+    return [rnd(11, 223), rnd(0, 255), rnd(0, 255), rnd(1, 254)].map(function (n) { return Math.floor(n); }).join('.');
+  }
+  var honeypotState = {
+    enabled: true,
+    ports: [
+      { port: 22, service: 'SSH falso', banner: 'SSH-2.0-OpenSSH_9.6p1 Debian-2', attempts: 1284 },
+      { port: 2222, service: 'SSH falso', banner: 'SSH-2.0-OpenSSH_8.9p1 Ubuntu-3', attempts: 437 },
+      { port: 3306, service: 'MySQL falso', banner: '5.7.42-log', attempts: 286 },
+      { port: 6379, service: 'Redis falso', banner: 'Redis 7.2.4', attempts: 119 },
+      { port: 23, service: 'Telnet falso', banner: 'login:', attempts: 512 }
+    ],
+    feed: [],
+    ips: {}
+  };
+  function hpAttempt(at) {
+    var totalWeight = honeypotState.ports.reduce(function (a, p) { return a + p.attempts + 40; }, 0);
+    var pick = Math.random() * totalWeight, chosen = honeypotState.ports[0];
+    for (var i = 0; i < honeypotState.ports.length; i++) {
+      pick -= honeypotState.ports[i].attempts + 40;
+      if (pick <= 0) { chosen = honeypotState.ports[i]; break; }
+    }
+    var ip = hpIP();
+    honeypotState.ips[ip] = (honeypotState.ips[ip] || 0) + 1;
+    return {
+      at: at || now(), ip: ip,
+      country: hpCountries[Math.floor(Math.random() * hpCountries.length)],
+      port: chosen.port, service: chosen.service,
+      user: hpUsers[Math.floor(Math.random() * hpUsers.length)],
+      password: hpPass[Math.floor(Math.random() * hpPass.length)]
+    };
+  }
+  for (var h = 0; h < 14; h++) honeypotState.feed.unshift(hpAttempt());
+  var honeypot = {
+    status: function () {
+      var total = honeypotState.ports.reduce(function (a, p) { return a + p.attempts; }, 0);
+      return {
+        enabled: honeypotState.enabled,
+        total: total,
+        uniqueIPs: Object.keys(honeypotState.ips).length + 842,
+        ports: honeypotState.ports.map(function (p) {
+          return Object.assign({}, p, { share: total ? p.attempts / total * 100 : 0 });
+        }).sort(function (a, b) { return b.attempts - a.attempts; }),
+        feed: honeypotState.feed.slice(0, 30)
+      };
+    },
+    tick: function () {
+      if (!honeypotState.enabled || !honeypotState.ports.length) return [];
+      var fresh = [];
+      var n = 1 + Math.floor(Math.random() * 3);
+      for (var i = 0; i < n; i++) {
+        var a = hpAttempt();
+        var port = honeypotState.ports.find(function (p) { return p.port === a.port; });
+        if (port) port.attempts++;
+        honeypotState.feed.unshift(a);
+        fresh.push(a);
+      }
+      honeypotState.feed = honeypotState.feed.slice(0, 60);
+      return fresh;
+    },
+    addPort: function (cfg) {
+      var port = parseInt(cfg.port, 10);
+      if (!port || port < 1 || port > 65535) throw new Error('Puerto no válido: 1-65535');
+      if (honeypotState.ports.some(function (p) { return p.port === port; })) {
+        throw new Error('Ese puerto ya está expuesto en el honeypot');
+      }
+      honeypotState.ports.push({
+        port: port, service: cfg.service || 'SSH falso',
+        banner: cfg.banner || 'SSH-2.0-OpenSSH_9.6p1 Debian-2', attempts: 0
+      });
+      return honeypot.status();
+    },
+    removePort: function (port) {
+      honeypotState.ports = honeypotState.ports.filter(function (p) { return p.port !== port; });
+      return honeypot.status();
+    },
+    setEnabled: function (enabled) {
+      honeypotState.enabled = !!enabled;
+      return honeypot.status();
+    }
+  };
+
   window.ThowiSim = {
     snapshot: snapshot, liveTick: liveTick,
-    firewall: firewall, processes: processes
+    firewall: firewall, processes: processes, honeypot: honeypot
   };
 })();

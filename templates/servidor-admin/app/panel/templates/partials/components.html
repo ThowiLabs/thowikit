@@ -103,8 +103,8 @@
           <td class="text-secondary text-nowrap">{{.LastUsed}}</td>
           <td>{{template "status_pill" (dict "Class" .StatusClass "Text" .Status)}}</td>
           <td class="text-end text-nowrap">
-            {{if eq .Status "Activo"}}{{if $.Rotate}}<form method="post" action="{{$.Base}}/{{.ID}}/rotar" class="d-inline"><input type="hidden" name="_token" value="{{$.CSRFToken}}"><button class="btn btn-ghost btn-sm btn-icon-only" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" title="Rotar" aria-label="Rotar"><i class="bi bi-arrow-repeat"></i></button></form>
-            {{end}}<form method="post" action="{{$.Base}}/{{.ID}}/revocar" class="d-inline"><input type="hidden" name="_token" value="{{$.CSRFToken}}"><button class="btn btn-outline-danger btn-sm btn-icon-only" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" title="Revocar" aria-label="Revocar"><i class="bi bi-ban"></i></button></form>{{end}}
+            {{if eq .Status "Activo"}}{{if $.Rotate}}<form method="post" action="{{$.Base}}/{{.ID}}/rotar" class="d-inline" data-tk-confirm="El token actual dejará de funcionar y se generará uno nuevo." data-tk-confirm-title="Rotar token" data-tk-confirm-text="Rotar"><input type="hidden" name="_token" value="{{$.CSRFToken}}"><button class="btn btn-ghost btn-sm btn-icon-only" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" title="Rotar" aria-label="Rotar"><i class="bi bi-arrow-repeat"></i></button></form>
+            {{end}}<form method="post" action="{{$.Base}}/{{.ID}}/revocar" class="d-inline" data-tk-confirm="El agente con este token dejará de conectar al instante." data-tk-confirm-title="Revocar token" data-tk-confirm-text="Revocar" data-tk-confirm-danger><input type="hidden" name="_token" value="{{$.CSRFToken}}"><button class="btn btn-outline-danger btn-sm btn-icon-only" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" title="Revocar" aria-label="Revocar"><i class="bi bi-ban"></i></button></form>{{end}}
           </td>
         </tr>
         {{end}}

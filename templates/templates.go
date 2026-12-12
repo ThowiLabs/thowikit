@@ -93,13 +93,18 @@ func Components() []Component {
 		},
 		{
 			Key: "serveradmin", Name: "Administración de servidor",
-			Description: "Monitor, firewall de puertos y procesos con datos simulados en JS para plantillas (ThowiSim); el backend real queda para el proyecto final.",
+			Description: "Monitor, firewall, procesos y honeypot/SSH falso con datos simulados en JS para plantillas (ThowiSim); el backend real queda para el proyecto final.",
 			Import:      "github.com/ThowiLabs/thowikit/serveradmin", Status: "lista", StatusLabel: "Listo",
 		},
 		{
 			Key: "tables", Name: "Tablas con paginación",
 			Description: "Tabla con paginación, búsqueda, orden por columna y tamaño de página, todo en el navegador y sin dependencias.",
 			Import:      "github.com/ThowiLabs/thowikit/tables", Status: "lista", StatusLabel: "Listo",
+		},
+		{
+			Key: "modals", Name: "Modales y mensajes",
+			Description: "Confirmación, prompt, mensajes y toasts con el estilo del kit. Nunca los diálogos del navegador; formularios con data-tk-confirm se confirman solos.",
+			Import:      "github.com/ThowiLabs/thowikit/modals", Status: "lista", StatusLabel: "Listo",
 		},
 		{
 			Key: "templates", Name: "Catálogo de plantillas",
