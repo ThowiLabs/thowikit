@@ -3,7 +3,9 @@ package handlers
 // Wiring de ThowiKit en esta plantilla: diseño, gráficas, terminal y
 // administración de servidor. Todo lo de servidor/terminal es solo para
 // administradores (AdminOnly en routes/web.go) y la terminal además
-// respeta el CSRF del panel. Configuración por .env:
+// respeta el CSRF del panel. Los datos de Servidor, Firewall y
+// Procesos se SIMULAN en el navegador (ThowiSim): es una plantilla,
+// el backend no lee ni toca la máquina para esas pantallas. Configuración por .env:
 //
 //	KIT_TERMINAL_ENABLED=false  apaga la terminal
 //	KIT_TERMINAL_SHELL=/bin/bash
@@ -33,7 +35,6 @@ var (
 	kitOnce     sync.Once
 	termManager *terminal.Manager
 	termEnabled bool
-	collector   *serveradmin.Collector
 )
 
 // init arranca el colector de métricas desde el inicio del servidor,
@@ -53,9 +54,6 @@ func initKit() {
 			Shell: os.Getenv("KIT_TERMINAL_SHELL"),
 			Cwd:   cwd,
 		})
-		disk := os.Getenv("KIT_DISK_PATH")
-		collector = serveradmin.New(serveradmin.Config{DiskPath: disk})
-		collector.Start()
 	})
 }
 
@@ -80,6 +78,7 @@ var (
 	KitCSS           = serveAsset(design.CSS(), "text/css; charset=utf-8")
 	KitChartsJS      = serveAsset(charts.JS(), "text/javascript; charset=utf-8")
 	KitServerAdminJS = serveAsset(serveradmin.JS(), "text/javascript; charset=utf-8")
+	KitSimulatorJS   = serveAsset(serveradmin.SimulatorJS(), "text/javascript; charset=utf-8")
 	KitTerminalJS    = serveAsset(terminal.JS(), "text/javascript; charset=utf-8")
 	KitXtermJS       = serveAsset(terminal.VendorJS(), "text/javascript; charset=utf-8")
 	KitXtermCSS      = serveAsset(terminal.VendorCSS(), "text/css; charset=utf-8")
@@ -87,44 +86,6 @@ var (
 )
 
 // ---------- Servidor: métricas reales ----------
-
-// KitServerData devuelve el snapshot del servidor (solo admin).
-func KitServerData(r *web.Request) *web.Response {
-	initKit()
-	return web.JSON(collector.Snapshot()).WithHeader("Cache-Control", "no-store")
-}
-
-// KitServerStream envía por SSE la salida real de comandos fijos de
-// diagnóstico (uptime, free, df, ps, ss) en rotación, solo admin.
-// Nada de lo que pida el cliente se ejecuta: lista cerrada en serveradmin.
-func KitServerStream(r *web.Request) *web.Response {
-	initKit()
-	commands := serveradmin.LiveCommands(os.Getenv("KIT_DISK_PATH"))
-	resp := web.Stream(func(w io.Writer) error {
-		ticker := time.NewTicker(3 * time.Second)
-		defer ticker.Stop()
-		for i := 0; ; i++ {
-			cmd := commands[i%len(commands)]
-			payload, _ := json.Marshal(map[string]string{
-				"cmd": cmd.Label,
-				"out": cmd.Run(r.Context()),
-				"at":  time.Now().Format("15:04:05"),
-			})
-			if _, err := fmt.Fprintf(w, "event: salida\ndata: %s\n\n", payload); err != nil {
-				return nil // cliente desconectado
-			}
-			select {
-			case <-r.Context().Done():
-				return nil
-			case <-ticker.C:
-			}
-		}
-	})
-	resp.Header.Set("Content-Type", "text/event-stream")
-	resp.Header.Set("Cache-Control", "no-cache")
-	resp.Header.Set("X-Accel-Buffering", "no")
-	return resp
-}
 
 // ---------- Terminal (solo admin) ----------
 
@@ -281,98 +242,5 @@ func KitTerminalClose(r *web.Request) *web.Response {
 	if err := termManager.Close(r.PathValue("id"), kitOwner(r)); err != nil {
 		return kitTerminalError(err)
 	}
-	return web.JSON(map[string]bool{"ok": true})
-}
-
-// ---------- Firewall y procesos (solo admin) ----------
-
-var kitFirewall = serveradmin.NewFirewall()
-
-func kitAudit(r *web.Request, action, detail string) {
-	if u := models.CurrentUser(r); u != nil {
-		if account := models.AccountForUser(r, u.ID); account != nil {
-			models.Audit(r, account.ID, nil, action, u.Email+": "+detail)
-		}
-	}
-}
-
-func KitFirewallStatus(r *web.Request) *web.Response {
-	return web.JSON(kitFirewall.Status(r.Context())).WithHeader("Cache-Control", "no-store")
-}
-
-type kitRuleBody struct {
-	ID      string `json:"id"`
-	Action  string `json:"action"`
-	Proto   string `json:"proto"`
-	Port    string `json:"port"`
-	Source  string `json:"source"`
-	Comment string `json:"comment"`
-}
-
-func (b kitRuleBody) rule() serveradmin.FirewallRule {
-	return serveradmin.FirewallRule{
-		Action: b.Action, Proto: b.Proto, Port: b.Port,
-		Source: b.Source, Comment: b.Comment,
-	}
-}
-
-func KitFirewallCreate(r *web.Request) *web.Response {
-	var body kitRuleBody
-	decodeKitBody(r, &body)
-	if err := kitFirewall.Add(r.Context(), body.rule()); err != nil {
-		return kitJSONError(400, err.Error())
-	}
-	kitAudit(r, "firewall.create", fmt.Sprintf("%s %s/%s desde %s", body.Action, body.Port, body.Proto, body.Source))
-	return web.JSON(kitFirewall.Status(r.Context()))
-}
-
-func KitFirewallEdit(r *web.Request) *web.Response {
-	var body kitRuleBody
-	decodeKitBody(r, &body)
-	if err := kitFirewall.Edit(r.Context(), body.ID, body.rule()); err != nil {
-		return kitJSONError(400, err.Error())
-	}
-	kitAudit(r, "firewall.edit", fmt.Sprintf("regla %s -> %s %s/%s", body.ID, body.Action, body.Port, body.Proto))
-	return web.JSON(kitFirewall.Status(r.Context()))
-}
-
-func KitFirewallDelete(r *web.Request) *web.Response {
-	var body kitRuleBody
-	decodeKitBody(r, &body)
-	if err := kitFirewall.Delete(r.Context(), body.ID); err != nil {
-		return kitJSONError(400, err.Error())
-	}
-	kitAudit(r, "firewall.delete", "regla "+body.ID)
-	return web.JSON(kitFirewall.Status(r.Context()))
-}
-
-func KitProcesses(r *web.Request) *web.Response {
-	return web.JSON(map[string]any{"processes": serveradmin.ListProcesses()}).
-		WithHeader("Cache-Control", "no-store")
-}
-
-func KitProcessTerminate(r *web.Request) *web.Response {
-	var body struct {
-		PID   int  `json:"pid"`
-		Force bool `json:"force"`
-	}
-	decodeKitBody(r, &body)
-	if err := serveradmin.TerminateProcess(body.PID, body.Force); err != nil {
-		return kitJSONError(400, err.Error())
-	}
-	kitAudit(r, "process.terminate", fmt.Sprintf("pid %d force=%v", body.PID, body.Force))
-	return web.JSON(map[string]bool{"ok": true})
-}
-
-func KitProcessRenice(r *web.Request) *web.Response {
-	var body struct {
-		PID  int `json:"pid"`
-		Nice int `json:"nice"`
-	}
-	decodeKitBody(r, &body)
-	if err := serveradmin.ReniceProcess(r.Context(), body.PID, body.Nice); err != nil {
-		return kitJSONError(400, err.Error())
-	}
-	kitAudit(r, "process.renice", fmt.Sprintf("pid %d nice %d", body.PID, body.Nice))
 	return web.JSON(map[string]bool{"ok": true})
 }

@@ -116,6 +116,11 @@
 
     var timer = null, stopped = false;
     function poll() {
+      if (opts.simulate && window.ThowiSim) {
+        paint(window.ThowiSim.snapshot());
+        if (!stopped) timer = setTimeout(poll, interval);
+        return;
+      }
       fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function (s) { paint(s); set('error', ''); })

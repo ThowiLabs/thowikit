@@ -22,12 +22,12 @@
       </tbody>
     </table>
   </div>
-  <p class="tk-card-sub mt-2">Terminar envía SIGTERM; forzar envía SIGKILL. El proceso del panel y el PID 1 están protegidos.</p>
+  <p class="tk-card-sub mt-2">Datos simulados en el navegador: terminar, forzar y cambiar prioridad solo cambia esta demo.</p>
 </section>
 
+<script src="/kit/assets/simulator.js?v=0.1.7"></script>
 <script>
 (function () {
-  var csrf = '{{.CSRFToken}}';
   var all = [], paused = false;
   function el(id) { return document.getElementById(id); }
   function show(id, text) { var n = el(id); n.textContent = text; n.hidden = !text; }
@@ -38,15 +38,12 @@
     return n + ' B';
   }
   function api(path, body) {
-    return fetch(path, {
-      method: body ? 'POST' : 'GET', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
-      body: body ? JSON.stringify(body) : undefined
-    }).then(function (r) {
-      return r.json().then(function (d) {
-        if (!r.ok) throw new Error(d.error || ('Error ' + r.status));
-        return d;
-      });
+    /* Plantilla: todo se simula en JS (ThowiSim), sin backend. */
+    return Promise.resolve().then(function () {
+      if (path === '/procesos/lista') return { processes: ThowiSim.processes.list() };
+      if (path === '/procesos/terminar') { ThowiSim.processes.terminate(body.pid); return { ok: true }; }
+      if (path === '/procesos/prioridad') { ThowiSim.processes.renice(body.pid, body.nice); return { ok: true }; }
+      throw new Error('Ruta no simulada: ' + path);
     });
   }
   function paint() {

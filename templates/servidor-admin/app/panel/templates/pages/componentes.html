@@ -25,7 +25,7 @@
 
 <section class="tk-card" aria-label="Gráficas del kit">
   <div class="tk-card-head"><h2 class="tk-card-title">Las gráficas, en esta misma página</h2><span class="tk-chip info">charts</span></div>
-  <p class="tk-card-sub">Donut, gauge, barras y línea del componente <span class="tk-mono">charts</span> con los datos reales de este servidor, igual que en <a href="/servidor">Servidor</a>. Clic en las leyendas, pasa el cursor.</p>
+  <p class="tk-card-sub">Donut, gauge, barras y línea del componente <span class="tk-mono">charts</span> con datos simulados en el navegador, igual que en <a href="/servidor">Servidor</a>. Clic en las leyendas, pasa el cursor.</p>
   <div class="tk-grid tk-grid-3">
     <div data-demo="donut"><div class="tk-skel tk-skel-donut" aria-hidden="true"></div><div class="tk-skel-lines"><span class="tk-skel" style="width:70%"></span><span class="tk-skel" style="width:55%"></span></div></div>
     <div data-demo="gauge"><div class="tk-skel tk-skel-chart" aria-hidden="true"></div></div>
@@ -34,7 +34,8 @@
   <div class="mt-3" data-demo="line"><div class="tk-skel tk-skel-chart" aria-hidden="true"></div></div>
 </section>
 
-<script src="/kit/assets/serveradmin.js?v=0.1.6"></script>
+<script src="/kit/assets/simulator.js?v=0.1.7"></script>
+<script src="/kit/assets/serveradmin.js?v=0.1.7"></script>
 <script>
   (function () {
     var donut = null, gauge = null, bars = null, line = null;
@@ -54,25 +55,21 @@
       });
     }
     function poll() {
-      fetch('/servidor/datos', { credentials: 'same-origin' })
-        .then(function (r) { return r.json(); })
-        .then(function (s) {
-          initCharts();
-          donut.update([
-            { label: 'RAM usada', value: s.memUsed, color: '#2997ff' },
-            { label: 'Disponible', value: s.memAvail, color: '#30d158' }
-          ], { centerValue: (s.memTotal ? Math.round(s.memUsed / s.memTotal * 100) : 0) + '%' });
-          gauge.update(s.cpuPercent);
-          bars.update((s.processes || []).slice(0, 5).map(function (p) {
-            return { label: p.name, value: p.cpu };
-          }));
-          line.update([
-            { label: 'CPU %', color: '#2997ff', points: s.history.map(function (p) { return { label: p.label, value: p.cpu }; }) },
-            { label: 'RAM %', color: '#30d158', points: s.history.map(function (p) { return { label: p.label, value: p.mem }; }) }
-          ]);
-        })
-        .catch(function () {})
-        .then(function () { setTimeout(poll, 2000); });
+      var s = ThowiSim.snapshot();
+      initCharts();
+      donut.update([
+        { label: 'RAM usada', value: s.memUsed, color: '#2997ff' },
+        { label: 'Disponible', value: s.memAvail, color: '#30d158' }
+      ], { centerValue: (s.memTotal ? Math.round(s.memUsed / s.memTotal * 100) : 0) + '%' });
+      gauge.update(s.cpuPercent);
+      bars.update((s.processes || []).slice(0, 5).map(function (p) {
+        return { label: p.name, value: p.cpu };
+      }));
+      line.update([
+        { label: 'CPU %', color: '#2997ff', points: s.history.map(function (p) { return { label: p.label, value: p.cpu }; }) },
+        { label: 'RAM %', color: '#30d158', points: s.history.map(function (p) { return { label: p.label, value: p.mem }; }) }
+      ]);
+      setTimeout(poll, 2000);
     }
     poll();
   })();

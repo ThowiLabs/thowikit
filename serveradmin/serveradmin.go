@@ -35,8 +35,15 @@ import (
 //go:embed assets/serveradmin.js
 var js []byte
 
+//go:embed assets/simulator.js
+var simulatorJS []byte
+
 // JS devuelve el cliente ThowiServerAdmin.
 func JS() []byte { return js }
+
+// SimulatorJS devuelve ThowiSim: datos simulados en el navegador
+// para plantillas y demos. No toca la máquina ni el backend.
+func SimulatorJS() []byte { return simulatorJS }
 
 // Config del colector. Cero = valores sensatos.
 type Config struct {

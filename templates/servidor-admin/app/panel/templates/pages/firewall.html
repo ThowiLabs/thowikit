@@ -60,24 +60,22 @@
       </tbody>
     </table>
   </div>
-  <p class="tk-card-sub mt-2">Cuidado: denegar o borrar la regla de tu acceso (SSH, panel) puede dejarte fuera del servidor.</p>
+  <p class="tk-card-sub mt-2">Datos simulados en el navegador: crear, editar y eliminar solo cambia esta demo, no toca ningún servidor.</p>
 </section>
 
+<script src="/kit/assets/simulator.js?v=0.1.7"></script>
 <script>
 (function () {
-  var csrf = '{{.CSRFToken}}';
   function el(id) { return document.getElementById(id); }
   function show(id, text) { var n = el(id); n.textContent = text; n.hidden = !text; }
   function api(path, body) {
-    return fetch(path, {
-      method: body ? 'POST' : 'GET', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
-      body: body ? JSON.stringify(body) : undefined
-    }).then(function (r) {
-      return r.json().then(function (d) {
-        if (!r.ok) throw new Error(d.error || ('Error ' + r.status));
-        return d;
-      });
+    /* Plantilla: todo se simula en JS (ThowiSim), sin backend. */
+    return Promise.resolve().then(function () {
+      if (path === '/firewall/reglas' && !body) return ThowiSim.firewall.status();
+      if (path === '/firewall/reglas') return ThowiSim.firewall.create(body);
+      if (path === '/firewall/reglas/editar') return ThowiSim.firewall.edit(body);
+      if (path === '/firewall/reglas/eliminar') return ThowiSim.firewall.remove(body.id);
+      throw new Error('Ruta no simulada: ' + path);
     });
   }
   function paint(st) {
@@ -85,7 +83,7 @@
     el('fwBackend').textContent = st.backend ? ('Backend: ' + st.backend + (st.active ? ' · activo' : ' · inactivo')) : 'Sin backend instalado';
     el('fwBackend').className = 'tk-chip ' + (st.active ? 'ok' : 'warn');
     if (st.policy) { el('fwPolicy').hidden = false; el('fwPolicy').textContent = 'Política INPUT: ' + st.policy; }
-    show('fwError', st.error ? ('No se pudieron leer las reglas: ' + st.error + ' El panel necesita privilegios de red (root o CAP_NET_ADMIN) para gestionar el firewall.') : '');
+    show('fwError', st.error || '');
     el('fwCount').textContent = rules.length + (rules.length === 1 ? ' regla' : ' reglas');
     var tb = el('fwRules');
     tb.innerHTML = '';

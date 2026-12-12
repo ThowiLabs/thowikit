@@ -84,24 +84,24 @@
           <button class="tk-icon-btn" type="button" id="tkLiveClear" title="Limpiar" aria-label="Limpiar salida en vivo"><i class="bi bi-eraser"></i></button>
         </span>
       </div>
-      <p class="tk-card-sub">Comandos reales de diagnóstico en rotación: date, uname, carga, memoria, disco y red.</p>
+      <p class="tk-card-sub">Salida simulada en el navegador (plantilla): date, uname, carga, memoria, disco y red.</p>
       <pre class="tk-live-output" id="tkLive" aria-live="off"><span class="tk-skel-lines" id="tkLiveSkel"><span class="tk-skel" style="width:38%"></span><span class="tk-skel" style="width:72%"></span><span class="tk-skel" style="width:55%"></span><span class="tk-skel" style="width:84%"></span><span class="tk-skel" style="width:46%"></span><span class="tk-skel" style="width:66%"></span><span class="tk-skel" style="width:30%"></span></span></pre>
     </article>
   </section>
 
-<script src="/kit/assets/serveradmin.js?v=0.1.6"></script>
+<script src="/kit/assets/simulator.js?v=0.1.7"></script>
+<script src="/kit/assets/serveradmin.js?v=0.1.7"></script>
 <script>
-  ThowiServerAdmin.mount(document.getElementById('tkServer'), { url: '/servidor/datos', interval: 2000 });
+  ThowiServerAdmin.mount(document.getElementById('tkServer'), { simulate: true, interval: 2000 });
   (function () {
     var box = document.getElementById('tkLive');
     var status = document.getElementById('tkLiveStatus');
     var paused = false;
-    var source = new EventSource('/servidor/salida');
-    source.addEventListener('salida', function (ev) {
+    function tick() {
       var skel = document.getElementById('tkLiveSkel');
       if (skel) skel.remove();
       if (paused) return;
-      var d = JSON.parse(ev.data);
+      var d = ThowiSim.liveTick();
       var nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
       var head = document.createElement('span');
       head.className = 'cmd';
@@ -114,15 +114,10 @@
       box.appendChild(document.createTextNode(d.out + '\n\n'));
       while (box.childNodes.length > 240) box.removeChild(box.firstChild);
       if (nearBottom) box.scrollTop = box.scrollHeight;
-    });
-    source.onerror = function () {
-      status.className = 'tk-chip warn';
-      status.textContent = 'reconectando…';
-    };
-    source.onopen = function () {
-      status.className = 'tk-chip ok';
-      status.innerHTML = '<span class="tk-live-dot"></span> en vivo';
-    };
+    }
+    status.innerHTML = '<span class="tk-live-dot"></span> simulado';
+    tick();
+    setInterval(tick, 3000);
     var pauseBtn = document.getElementById('tkLivePause');
     pauseBtn.addEventListener('click', function () {
       paused = !paused;

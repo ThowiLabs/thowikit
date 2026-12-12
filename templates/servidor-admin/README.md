@@ -5,7 +5,7 @@ Panel de administración de servidor listo para copiar: base pelona
 backup) + sistema de diseño de ThowiKit + componentes conectados:
 
 - **Servidor** (`/servidor`) — CPU (gauge), RAM y disco (donuts), CPU/RAM
-  en vivo (línea), red, procesos (barras + tabla). Datos reales de `/proc`.
+  en vivo (línea), red, procesos (barras + tabla). Datos simulados en JS (`ThowiSim`), sin backend.
 - **Terminal** (`/terminal`) — shell real sobre PTY con xterm.js
   autoalojado, sesión reanudable con replay. Solo administradores.
 - **Plantillas** (`/plantillas`) y **Componentes** (`/componentes`) — el

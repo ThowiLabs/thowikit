@@ -93,7 +93,7 @@ func Components() []Component {
 		},
 		{
 			Key: "serveradmin", Name: "Administración de servidor",
-			Description: "Métricas reales de /proc con gráficas en vivo, salida de diagnóstico, firewall de puertos (ufw/nft/iptables: crear, editar, eliminar reglas) y gestión de procesos (terminar, forzar, prioridad).",
+			Description: "Monitor, firewall de puertos y procesos con datos simulados en JS para plantillas (ThowiSim); el backend real queda para el proyecto final.",
 			Import:      "github.com/ThowiLabs/thowikit/serveradmin", Status: "lista", StatusLabel: "Listo",
 		},
 		{

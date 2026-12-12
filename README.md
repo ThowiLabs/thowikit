@@ -46,8 +46,8 @@ servidor en cada uno. Se importa solo lo que cada proyecto necesita.
 2. **Lo genérico va al kit; la ventaja comercial se queda en el producto.**
    El generador de sitios, el editor visual o la anti-extracción de Musite
    no entran aquí: el open source no regala el producto.
-3. **Datos reales siempre.** Ningún componente muestra cifras de ejemplo;
-   si no hay dato, se muestra vacío.
+3. **Plantillas con datos simulados en JS.** Las demos simulan en el navegador (`ThowiSim`), nunca en el backend;
+   el backend no lee ni toca la máquina para las pantallas de la plantilla.
 4. **Seguridad por defecto.** Terminal y métricas son de administrador;
    el componente exige que la app lo envuelva con su auth y CSRF.
 5. **Versión fijada por proyecto.** Los productos importan el kit con
