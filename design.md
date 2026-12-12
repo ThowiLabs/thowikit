@@ -70,10 +70,11 @@ necesita:
    para que nazca ya con el estándar.
 2. **Componentes** — piezas reutilizables, cada una en su carpeta:
    `charts`, `tables`, `modals`, `forms`, `palette`, `editor`,
-   `terminal`, `serveradmin`.
+   `datepicker`, `avatar`, `selector`, `wizard`, `kanban`, `gallery`,
+   `mapview`, `signature`, `terminal`, `serveradmin`.
 3. **`templates`** — catálogo en código y plantillas completas con las
    capas anteriores conectadas: `servidor-admin`, `panel-saas`,
-   `servidor-mcp` y `landing` (un solo HTML).
+   `servidor-mcp`, `landing` (un solo HTML), `blog` y `analitica`.
 
 Reglas de componentes:
 
@@ -86,8 +87,10 @@ Reglas de componentes:
 - JS sin librerías cuando sea viable (gráficas SVG propias, tablas y
   modales propios). Global único por componente: `ThowiCharts`,
   `ThowiTable`, `ThowiModal`, `ThowiTerminal`, `ThowiServerAdmin`, `ThowiForms`, `ThowiPalette`,
-  `ThowiEditor`,
-  `ThowiSim`.
+  `ThowiEditor`, `ThowiDate`, `ThowiAvatar`, `ThowiSelect`, `ThowiWizard`,
+  `ThowiKanban`, `ThowiGallery`, `ThowiMap`, `ThowiSignature`, `ThowiSim`.
+  Ojo: `select` es palabra reservada de Go; el paquete se llama `selector`
+  aunque el asset sea `select.js` y el global `ThowiSelect`.
 - Lo genérico va al kit; la ventaja comercial de un producto se queda
   en el producto. El open source no regala el producto.
 - Extraer un componente al kit al **segundo uso real**, no antes.

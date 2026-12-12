@@ -19,14 +19,18 @@ jobs:
           go test ./terminal/... ./serveradmin/...
       - name: Sintaxis JS de componentes
         run: |
-          for f in charts/assets/*.js tables/assets/*.js modals/assets/*.js forms/assets/*.js palette/assets/*.js editor/assets/*.js serveradmin/assets/*.js terminal/assets/terminal.js; do
+          for f in */assets/*.js terminal/assets/terminal.js; do
             node --check "$f"
           done
+      - name: Tests JS del kit
+        run: node --test tests/
       - name: Compilar plantillas
         run: |
           (cd templates/servidor-admin/app && go build -o /tmp/servidor-admin .)
           (cd templates/panel-saas/app && go build -o /tmp/panel-saas .)
           (cd templates/servidor-mcp/app && go build -o /tmp/servidor-mcp .)
+          (cd templates/blog/app && go build -o /tmp/blog .)
+          (cd templates/analitica/app && go build -o /tmp/analitica .)
       - name: Sin diálogos del navegador
         run: |
           if grep -rnE '(^|[^.a-zA-Z])(confirm|prompt|alert)\(' templates/*/app/panel/templates/; then
