@@ -301,6 +301,33 @@ body { font-family: var(--tk-font); background: var(--tk-bg); color: var(--tk-te
 .search-skel { display: grid; gap: 12px; padding: 12px 10px; }
 .search-skel .tk-skel { height: 14px; }
 
+/* Tabla con paginación (componente tables) */
+.tk-table-tools { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.tk-table-search { max-width: 320px; }
+.tk-table-foot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin-top: 12px; font-size: 13px; color: var(--tk-muted);
+}
+.tk-table-size { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+.tk-table-size select { width: auto; }
+.tk-pagination { display: inline-flex; align-items: center; gap: 4px; }
+.tk-page-btn {
+  min-width: 34px; height: 34px; padding: 0 9px; border-radius: 9px;
+  border: 1px solid var(--tk-border); background: var(--tk-panel-2);
+  color: var(--tk-text); font-size: 13px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.tk-page-btn:hover:not(:disabled):not(.active) { border-color: var(--tk-blue); color: var(--tk-blue); }
+.tk-page-btn.active { background: var(--tk-blue-solid); border-color: var(--tk-blue-solid); color: #fff; cursor: default; }
+.tk-page-btn:disabled { opacity: .38; cursor: default; }
+.tk-page-ellipsis { color: var(--tk-faint); padding: 0 2px; }
+.tk-sortable { cursor: pointer; user-select: none; }
+.tk-sortable:hover { color: var(--tk-blue); }
+@media (max-width: 640px) {
+  .tk-table-search { max-width: none; }
+  .tk-table-size { margin-left: 0; }
+}
+
 /* Tablas y listas */
 .tk-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .tk-table th {

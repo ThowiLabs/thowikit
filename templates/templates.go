@@ -97,6 +97,11 @@ func Components() []Component {
 			Import:      "github.com/ThowiLabs/thowikit/serveradmin", Status: "lista", StatusLabel: "Listo",
 		},
 		{
+			Key: "tables", Name: "Tablas con paginación",
+			Description: "Tabla con paginación, búsqueda, orden por columna y tamaño de página, todo en el navegador y sin dependencias.",
+			Import:      "github.com/ThowiLabs/thowikit/tables", Status: "lista", StatusLabel: "Listo",
+		},
+		{
 			Key: "templates", Name: "Catálogo de plantillas",
 			Description: "Plantillas y componentes en código como única fuente de verdad para el apartado Plantillas del panel.",
 			Import:      "github.com/ThowiLabs/thowikit/templates", Status: "lista", StatusLabel: "Listo",
