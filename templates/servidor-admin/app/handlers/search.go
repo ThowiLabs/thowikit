@@ -41,6 +41,8 @@ var panelSections = []searchItem{
 
 var adminSections = []searchItem{
 	{Group: "Servidor", Title: "Servidor", Hint: "CPU, RAM, disco, red y procesos en vivo", Href: "/servidor", Icon: "bi-hdd-network"},
+	{Group: "Servidor", Title: "Firewall", Hint: "Reglas de puertos: crear, editar, eliminar", Href: "/firewall", Icon: "bi-shield-lock"},
+	{Group: "Servidor", Title: "Procesos", Hint: "Terminar, forzar y prioridad de procesos", Href: "/procesos", Icon: "bi-list-task"},
 	{Group: "Servidor", Title: "Terminal", Hint: "Shell real en el servidor", Href: "/terminal", Icon: "bi-terminal"},
 	{Group: "ThowiKit", Title: "Plantillas", Hint: "Plantillas de proyecto del kit", Href: "/plantillas", Icon: "bi-layout-text-window-reverse"},
 	{Group: "ThowiKit", Title: "Componentes", Hint: "Componentes reutilizables del kit", Href: "/componentes", Icon: "bi-boxes"},

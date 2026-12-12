@@ -1,0 +1,151 @@
+{{define "content"}}
+{{template "page_header" .}}
+
+<div class="d-flex flex-wrap gap-2 mb-3" aria-label="Estado del firewall">
+  <span class="tk-chip info" id="fwBackend"><span class="tk-skel tk-skel-text" style="width:90px"></span></span>
+  <span class="tk-chip" id="fwPolicy" hidden></span>
+  <button class="btn btn-solid btn-sm ms-auto" type="button" id="fwNew"><i class="bi bi-plus-lg"></i> Nueva regla</button>
+</div>
+
+<div class="alert alert-warning" id="fwError" hidden></div>
+<div class="alert alert-success" id="fwOk" hidden></div>
+
+<section class="tk-card mb-3" id="fwFormCard" hidden aria-label="Regla de firewall">
+  <div class="tk-card-head"><h2 class="tk-card-title" id="fwFormTitle">Nueva regla</h2></div>
+  <form id="fwForm" class="row g-3">
+    <input type="hidden" id="fwId">
+    <div class="col-md-2">
+      <label class="form-label" for="fwAction">Acción</label>
+      <select class="form-select" id="fwAction">
+        <option value="allow">Permitir</option>
+        <option value="deny">Denegar</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label" for="fwProto">Protocolo</label>
+      <select class="form-select" id="fwProto">
+        <option value="tcp">TCP</option>
+        <option value="udp">UDP</option>
+        <option value="any">Cualquiera</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label" for="fwPort">Puerto</label>
+      <input class="form-control" id="fwPort" inputmode="numeric" placeholder="8080 o 8000:8010" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="fwSource">Origen (opcional)</label>
+      <input class="form-control" id="fwSource" placeholder="Cualquiera · IP o CIDR">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="fwComment">Comentario</label>
+      <input class="form-control" id="fwComment" maxlength="80" placeholder="Para qué es">
+    </div>
+    <div class="col-12 d-flex gap-2">
+      <button class="btn btn-solid" type="submit" id="fwSave">Guardar regla</button>
+      <button class="btn btn-ghost" type="button" id="fwCancel">Cancelar</button>
+    </div>
+  </form>
+</section>
+
+<section class="tk-card" aria-label="Reglas de puertos">
+  <div class="tk-card-head"><h2 class="tk-card-title">Reglas de entrada</h2><span class="tk-chip" id="fwCount">—</span></div>
+  <div class="table-responsive">
+    <table class="tk-table">
+      <thead><tr><th>#</th><th>Acción</th><th>Puerto</th><th>Origen</th><th>Comentario</th><th class="text-end">Acciones</th></tr></thead>
+      <tbody id="fwRules">
+        <tr class="tk-skel-row"><td><span class="tk-skel" style="width:24px"></span></td><td><span class="tk-skel" style="width:70px"></span></td><td><span class="tk-skel" style="width:90px"></span></td><td><span class="tk-skel" style="width:110px"></span></td><td><span class="tk-skel" style="width:60%"></span></td><td><span class="tk-skel ms-auto" style="width:64px"></span></td></tr>
+        <tr class="tk-skel-row"><td><span class="tk-skel" style="width:24px"></span></td><td><span class="tk-skel" style="width:70px"></span></td><td><span class="tk-skel" style="width:90px"></span></td><td><span class="tk-skel" style="width:110px"></span></td><td><span class="tk-skel" style="width:45%"></span></td><td><span class="tk-skel ms-auto" style="width:64px"></span></td></tr>
+        <tr class="tk-skel-row"><td><span class="tk-skel" style="width:24px"></span></td><td><span class="tk-skel" style="width:70px"></span></td><td><span class="tk-skel" style="width:90px"></span></td><td><span class="tk-skel" style="width:110px"></span></td><td><span class="tk-skel" style="width:55%"></span></td><td><span class="tk-skel ms-auto" style="width:64px"></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tk-card-sub mt-2">Cuidado: denegar o borrar la regla de tu acceso (SSH, panel) puede dejarte fuera del servidor.</p>
+</section>
+
+<script>
+(function () {
+  var csrf = '{{.CSRFToken}}';
+  function el(id) { return document.getElementById(id); }
+  function show(id, text) { var n = el(id); n.textContent = text; n.hidden = !text; }
+  function api(path, body) {
+    return fetch(path, {
+      method: body ? 'POST' : 'GET', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.json().then(function (d) {
+        if (!r.ok) throw new Error(d.error || ('Error ' + r.status));
+        return d;
+      });
+    });
+  }
+  function paint(st) {
+    var rules = st.rules || [];
+    el('fwBackend').textContent = st.backend ? ('Backend: ' + st.backend + (st.active ? ' · activo' : ' · inactivo')) : 'Sin backend instalado';
+    el('fwBackend').className = 'tk-chip ' + (st.active ? 'ok' : 'warn');
+    if (st.policy) { el('fwPolicy').hidden = false; el('fwPolicy').textContent = 'Política INPUT: ' + st.policy; }
+    show('fwError', st.error ? ('No se pudieron leer las reglas: ' + st.error + ' El panel necesita privilegios de red (root o CAP_NET_ADMIN) para gestionar el firewall.') : '');
+    el('fwCount').textContent = rules.length + (rules.length === 1 ? ' regla' : ' reglas');
+    var tb = el('fwRules');
+    tb.innerHTML = '';
+    if (!rules.length) {
+      tb.innerHTML = '<tr><td colspan="6" class="tk-muted">Sin reglas de puertos' + (st.error ? ' legibles' : '') + '.</td></tr>';
+      return;
+    }
+    rules.forEach(function (r) {
+      var tr = document.createElement('tr');
+      function td(html, cls) { var c = document.createElement('td'); if (cls) c.className = cls; c.innerHTML = html; tr.appendChild(c); return c; }
+      td(r.id, 'tk-mono');
+      td(r.action === 'allow' ? '<span class="tk-chip ok">Permitir</span>' : '<span class="tk-chip warn">Denegar</span>');
+      td('<span class="tk-mono">' + (r.port || '—') + '/' + r.proto + '</span>');
+      td(r.source ? '<span class="tk-mono">' + r.source + '</span>' : 'Cualquiera');
+      var comment = document.createElement('td'); comment.textContent = r.comment || '—'; tr.appendChild(comment);
+      var actions = td('', 'text-end');
+      var edit = document.createElement('button');
+      edit.className = 'tk-icon-btn'; edit.title = 'Editar regla'; edit.setAttribute('aria-label', 'Editar regla ' + r.id);
+      edit.innerHTML = '<i class="bi bi-pencil"></i>';
+      edit.addEventListener('click', function () { openForm(r); });
+      var del = document.createElement('button');
+      del.className = 'tk-icon-btn'; del.title = 'Eliminar regla'; del.setAttribute('aria-label', 'Eliminar regla ' + r.id);
+      del.innerHTML = '<i class="bi bi-trash"></i>';
+      del.addEventListener('click', function () {
+        if (!confirm('¿Eliminar la regla ' + r.id + ' (' + r.port + '/' + r.proto + ')?')) return;
+        api('/firewall/reglas/eliminar', { id: r.id }).then(function (st) {
+          paint(st); show('fwOk', 'Regla eliminada.');
+        }).catch(function (e) { show('fwError', e.message); });
+      });
+      actions.append(edit, del);
+      tb.appendChild(tr);
+    });
+  }
+  function openForm(r) {
+    el('fwFormCard').hidden = false;
+    el('fwFormTitle').textContent = r ? ('Editar regla ' + r.id) : 'Nueva regla';
+    el('fwId').value = r ? r.id : '';
+    el('fwAction').value = r ? r.action : 'allow';
+    el('fwProto').value = r ? r.proto : 'tcp';
+    el('fwPort').value = r ? r.port : '';
+    el('fwSource').value = r ? r.source : '';
+    el('fwComment').value = r ? r.comment : '';
+    el('fwPort').focus();
+  }
+  el('fwNew').addEventListener('click', function () { openForm(null); });
+  el('fwCancel').addEventListener('click', function () { el('fwFormCard').hidden = true; });
+  el('fwForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var body = {
+      id: el('fwId').value, action: el('fwAction').value, proto: el('fwProto').value,
+      port: el('fwPort').value.trim(), source: el('fwSource').value.trim(), comment: el('fwComment').value.trim()
+    };
+    el('fwSave').disabled = true;
+    api(body.id ? '/firewall/reglas/editar' : '/firewall/reglas', body).then(function (st) {
+      paint(st); el('fwFormCard').hidden = true;
+      show('fwOk', body.id ? 'Regla actualizada.' : 'Regla creada.');
+    }).catch(function (e) { show('fwError', e.message); })
+      .finally(function () { el('fwSave').disabled = false; });
+  });
+  api('/firewall/reglas').then(paint).catch(function (e) { show('fwError', e.message); });
+})();
+</script>
+{{end}}

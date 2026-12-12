@@ -283,3 +283,96 @@ func KitTerminalClose(r *web.Request) *web.Response {
 	}
 	return web.JSON(map[string]bool{"ok": true})
 }
+
+// ---------- Firewall y procesos (solo admin) ----------
+
+var kitFirewall = serveradmin.NewFirewall()
+
+func kitAudit(r *web.Request, action, detail string) {
+	if u := models.CurrentUser(r); u != nil {
+		if account := models.AccountForUser(r, u.ID); account != nil {
+			models.Audit(r, account.ID, nil, action, u.Email+": "+detail)
+		}
+	}
+}
+
+func KitFirewallStatus(r *web.Request) *web.Response {
+	return web.JSON(kitFirewall.Status(r.Context())).WithHeader("Cache-Control", "no-store")
+}
+
+type kitRuleBody struct {
+	ID      string `json:"id"`
+	Action  string `json:"action"`
+	Proto   string `json:"proto"`
+	Port    string `json:"port"`
+	Source  string `json:"source"`
+	Comment string `json:"comment"`
+}
+
+func (b kitRuleBody) rule() serveradmin.FirewallRule {
+	return serveradmin.FirewallRule{
+		Action: b.Action, Proto: b.Proto, Port: b.Port,
+		Source: b.Source, Comment: b.Comment,
+	}
+}
+
+func KitFirewallCreate(r *web.Request) *web.Response {
+	var body kitRuleBody
+	decodeKitBody(r, &body)
+	if err := kitFirewall.Add(r.Context(), body.rule()); err != nil {
+		return kitJSONError(400, err.Error())
+	}
+	kitAudit(r, "firewall.create", fmt.Sprintf("%s %s/%s desde %s", body.Action, body.Port, body.Proto, body.Source))
+	return web.JSON(kitFirewall.Status(r.Context()))
+}
+
+func KitFirewallEdit(r *web.Request) *web.Response {
+	var body kitRuleBody
+	decodeKitBody(r, &body)
+	if err := kitFirewall.Edit(r.Context(), body.ID, body.rule()); err != nil {
+		return kitJSONError(400, err.Error())
+	}
+	kitAudit(r, "firewall.edit", fmt.Sprintf("regla %s -> %s %s/%s", body.ID, body.Action, body.Port, body.Proto))
+	return web.JSON(kitFirewall.Status(r.Context()))
+}
+
+func KitFirewallDelete(r *web.Request) *web.Response {
+	var body kitRuleBody
+	decodeKitBody(r, &body)
+	if err := kitFirewall.Delete(r.Context(), body.ID); err != nil {
+		return kitJSONError(400, err.Error())
+	}
+	kitAudit(r, "firewall.delete", "regla "+body.ID)
+	return web.JSON(kitFirewall.Status(r.Context()))
+}
+
+func KitProcesses(r *web.Request) *web.Response {
+	return web.JSON(map[string]any{"processes": serveradmin.ListProcesses()}).
+		WithHeader("Cache-Control", "no-store")
+}
+
+func KitProcessTerminate(r *web.Request) *web.Response {
+	var body struct {
+		PID   int  `json:"pid"`
+		Force bool `json:"force"`
+	}
+	decodeKitBody(r, &body)
+	if err := serveradmin.TerminateProcess(body.PID, body.Force); err != nil {
+		return kitJSONError(400, err.Error())
+	}
+	kitAudit(r, "process.terminate", fmt.Sprintf("pid %d force=%v", body.PID, body.Force))
+	return web.JSON(map[string]bool{"ok": true})
+}
+
+func KitProcessRenice(r *web.Request) *web.Response {
+	var body struct {
+		PID  int `json:"pid"`
+		Nice int `json:"nice"`
+	}
+	decodeKitBody(r, &body)
+	if err := serveradmin.ReniceProcess(r.Context(), body.PID, body.Nice); err != nil {
+		return kitJSONError(400, err.Error())
+	}
+	kitAudit(r, "process.renice", fmt.Sprintf("pid %d nice %d", body.PID, body.Nice))
+	return web.JSON(map[string]bool{"ok": true})
+}

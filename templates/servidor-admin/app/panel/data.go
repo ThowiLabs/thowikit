@@ -105,44 +105,44 @@ type ToolView struct {
 }
 
 type PageData struct {
-	Title          string
-	Active         string
-	Breadcrumb     string
-	Eyebrow        string
-	Heading        string
-	Subheading     string
-	AppName        string
-	User           User
-	KPIs           []KPI
-	AdminKPIs      []KPI
-	Tokens         []Token
-	AdminTokens    []Token
-	TokenScopes    []ScopeOption
-	Activity       []Activity
-	AdminActivity  []Activity
-	Accounts       []Account
-	System         SystemInfo
-	Tools          []ToolView
-	AdminTools     []ToolView
-	Connected      bool
-	MCPURL         string
-	DiscoveryURL   string
-	Year           int
-	CSRFToken      string
-	Error          string
-	Notice         string
-	OldName        string
-	OldEmail       string
-	NewToken       string
-	NewAdminToken  string
-	TotpSecret     string
-	TotpURL        string
-	TotpQR         template.URL
-	RecoveryLink   string
-	AssetVersion   string
-	IsAdmin        bool
-	IsAdminArea    bool
-	Notifications  []Notification
+	Title           string
+	Active          string
+	Breadcrumb      string
+	Eyebrow         string
+	Heading         string
+	Subheading      string
+	AppName         string
+	User            User
+	KPIs            []KPI
+	AdminKPIs       []KPI
+	Tokens          []Token
+	AdminTokens     []Token
+	TokenScopes     []ScopeOption
+	Activity        []Activity
+	AdminActivity   []Activity
+	Accounts        []Account
+	System          SystemInfo
+	Tools           []ToolView
+	AdminTools      []ToolView
+	Connected       bool
+	MCPURL          string
+	DiscoveryURL    string
+	Year            int
+	CSRFToken       string
+	Error           string
+	Notice          string
+	OldName         string
+	OldEmail        string
+	NewToken        string
+	NewAdminToken   string
+	TotpSecret      string
+	TotpURL         string
+	TotpQR          template.URL
+	RecoveryLink    string
+	AssetVersion    string
+	IsAdmin         bool
+	IsAdminArea     bool
+	Notifications   []Notification
 	OAuthClientName string
 	OAuthClientID   string
 	OAuthRedirect   string
@@ -187,6 +187,8 @@ var pageList = []PageDef{
 	{Key: "autorizar", File: "autorizar.html", Title: "Autorizar acceso", Active: "autorizar", Auth: true},
 	{Key: "setup", File: "setup.html", Title: "Configuración inicial", Active: "setup", Auth: true},
 	{Key: "servidor", File: "servidor.html", Title: "Servidor", Active: "servidor", Breadcrumb: "Servidor", Eyebrow: "Administración del servidor", Heading: "Servidor", Subheading: "CPU, memoria, disco, red y procesos en vivo, con datos reales de esta máquina."},
+	{Key: "firewall", File: "firewall.html", Title: "Firewall", Active: "firewall", Breadcrumb: "Firewall", Eyebrow: "Administración del servidor", Heading: "Firewall", Subheading: "Reglas de puertos de entrada: ver, crear, editar y eliminar."},
+	{Key: "procesos", File: "procesos.html", Title: "Procesos", Active: "procesos", Breadcrumb: "Procesos", Eyebrow: "Administración del servidor", Heading: "Procesos", Subheading: "Todos los procesos de la máquina: terminar, forzar y cambiar prioridad."},
 	{Key: "terminal", File: "terminal.html", Title: "Terminal", Active: "terminal", Breadcrumb: "Terminal", Eyebrow: "Administración del servidor", Heading: "Terminal", Subheading: "Shell real en el servidor. Solo administradores; la sesión se reanuda si recargas."},
 	{Key: "plantillas", File: "plantillas.html", Title: "Plantillas", Active: "plantillas", Breadcrumb: "Kit · Plantillas", Eyebrow: "ThowiKit", Heading: "Plantillas de proyecto", Subheading: "Proyectos completos listos para copiar: diseño y componentes ya conectados, sin rehacer nada."},
 	{Key: "componentes", File: "componentes.html", Title: "Componentes", Active: "componentes", Breadcrumb: "Kit · Componentes", Eyebrow: "ThowiKit", Heading: "Componentes reutilizables", Subheading: "Piezas importables por separado: importa solo lo que tu proyecto necesita."},

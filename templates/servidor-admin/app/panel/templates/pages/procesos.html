@@ -1,0 +1,126 @@
+{{define "content"}}
+{{template "page_header" .}}
+
+<div class="d-flex flex-wrap gap-2 mb-3" aria-label="Controles de procesos">
+  <span class="tk-chip info" id="prCount"><span class="tk-skel tk-skel-text" style="width:80px"></span></span>
+  <input class="form-control ms-auto" id="prFilter" type="search" placeholder="Filtrar por nombre, usuario o PID" style="max-width:320px" aria-label="Filtrar procesos">
+  <button class="btn btn-ghost btn-sm" type="button" id="prPause" title="Pausar actualización"><i class="bi bi-pause-fill"></i></button>
+</div>
+
+<div class="alert alert-warning" id="prError" hidden></div>
+<div class="alert alert-success" id="prOk" hidden></div>
+
+<section class="tk-card" aria-label="Procesos del servidor">
+  <div class="table-responsive">
+    <table class="tk-table">
+      <thead><tr><th>PID</th><th>Proceso</th><th>Usuario</th><th>Estado</th><th>CPU</th><th>Memoria</th><th>Prioridad</th><th class="text-end">Acciones</th></tr></thead>
+      <tbody id="prRows">
+        <tr class="tk-skel-row"><td><span class="tk-skel" style="width:44px"></span></td><td><span class="tk-skel" style="width:65%"></span></td><td><span class="tk-skel" style="width:60px"></span></td><td><span class="tk-skel" style="width:80px"></span></td><td><span class="tk-skel" style="width:48px"></span></td><td><span class="tk-skel" style="width:64px"></span></td><td><span class="tk-skel" style="width:36px"></span></td><td><span class="tk-skel ms-auto" style="width:96px"></span></td></tr>
+        <tr class="tk-skel-row"><td><span class="tk-skel" style="width:44px"></span></td><td><span class="tk-skel" style="width:50%"></span></td><td><span class="tk-skel" style="width:60px"></span></td><td><span class="tk-skel" style="width:80px"></span></td><td><span class="tk-skel" style="width:48px"></span></td><td><span class="tk-skel" style="width:64px"></span></td><td><span class="tk-skel" style="width:36px"></span></td><td><span class="tk-skel ms-auto" style="width:96px"></span></td></tr>
+        <tr class="tk-skel-row"><td><span class="tk-skel" style="width:44px"></span></td><td><span class="tk-skel" style="width:72%"></span></td><td><span class="tk-skel" style="width:60px"></span></td><td><span class="tk-skel" style="width:80px"></span></td><td><span class="tk-skel" style="width:48px"></span></td><td><span class="tk-skel" style="width:64px"></span></td><td><span class="tk-skel" style="width:36px"></span></td><td><span class="tk-skel ms-auto" style="width:96px"></span></td></tr>
+        <tr class="tk-skel-row"><td><span class="tk-skel" style="width:44px"></span></td><td><span class="tk-skel" style="width:44%"></span></td><td><span class="tk-skel" style="width:60px"></span></td><td><span class="tk-skel" style="width:80px"></span></td><td><span class="tk-skel" style="width:48px"></span></td><td><span class="tk-skel" style="width:64px"></span></td><td><span class="tk-skel" style="width:36px"></span></td><td><span class="tk-skel ms-auto" style="width:96px"></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tk-card-sub mt-2">Terminar envía SIGTERM; forzar envía SIGKILL. El proceso del panel y el PID 1 están protegidos.</p>
+</section>
+
+<script>
+(function () {
+  var csrf = '{{.CSRFToken}}';
+  var all = [], paused = false;
+  function el(id) { return document.getElementById(id); }
+  function show(id, text) { var n = el(id); n.textContent = text; n.hidden = !text; }
+  function bytes(n) {
+    if (n >= 1073741824) return (n / 1073741824).toFixed(2) + ' GB';
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+    if (n >= 1024) return (n / 1024).toFixed(0) + ' KB';
+    return n + ' B';
+  }
+  function api(path, body) {
+    return fetch(path, {
+      method: body ? 'POST' : 'GET', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.json().then(function (d) {
+        if (!r.ok) throw new Error(d.error || ('Error ' + r.status));
+        return d;
+      });
+    });
+  }
+  function paint() {
+    var q = el('prFilter').value.trim().toLowerCase();
+    var list = all.filter(function (p) {
+      return !q || p.name.toLowerCase().indexOf(q) >= 0 || p.user.toLowerCase().indexOf(q) >= 0 || String(p.pid) === q;
+    });
+    el('prCount').textContent = all.length + ' procesos' + (q ? ' · ' + list.length + ' visibles' : '');
+    var tb = el('prRows');
+    tb.innerHTML = '';
+    if (!list.length) {
+      tb.innerHTML = '<tr><td colspan="8" class="tk-muted">Ningún proceso coincide.</td></tr>';
+      return;
+    }
+    list.forEach(function (p) {
+      var tr = document.createElement('tr');
+      function td(text, cls) { var c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; tr.appendChild(c); return c; }
+      td(p.pid, 'tk-mono');
+      var name = td('', '');
+      var strong = document.createElement('strong'); strong.textContent = p.name;
+      name.appendChild(strong);
+      if (p.self) name.insertAdjacentHTML('beforeend', ' <span class="tk-chip info">panel</span>');
+      if (p.command && p.command !== p.name) {
+        var small = document.createElement('div');
+        small.className = 'tk-muted tk-mono'; small.style.fontSize = '12px';
+        small.textContent = p.command.length > 90 ? p.command.slice(0, 90) + '…' : p.command;
+        small.title = p.command;
+        name.appendChild(small);
+      }
+      td(p.user); td(p.state); td(p.cpu.toFixed(1) + '%', 'tk-mono');
+      td(bytes(p.memBytes), 'tk-mono'); td(p.nice, 'tk-mono');
+      var actions = td('', 'text-end');
+      function btn(icon, title, fn, disabled) {
+        var b = document.createElement('button');
+        b.className = 'tk-icon-btn'; b.title = title; b.setAttribute('aria-label', title + ' ' + p.name + ' (' + p.pid + ')');
+        b.innerHTML = '<i class="bi ' + icon + '"></i>'; b.disabled = !!disabled;
+        b.addEventListener('click', fn);
+        actions.appendChild(b);
+      }
+      btn('bi-speedometer2', 'Cambiar prioridad', function () {
+        var v = prompt('Prioridad (nice) de ' + p.name + ' (' + p.pid + '): -20 máxima, 19 mínima', p.nice);
+        if (v === null) return;
+        api('/procesos/prioridad', { pid: p.pid, nice: parseInt(v, 10) }).then(function () {
+          show('prOk', 'Prioridad de ' + p.name + ' cambiada a ' + v + '.'); refresh();
+        }).catch(function (e) { show('prError', e.message); });
+      }, p.self);
+      btn('bi-stop-circle', 'Terminar (SIGTERM)', function () {
+        if (!confirm('¿Terminar ' + p.name + ' (PID ' + p.pid + ')?')) return;
+        api('/procesos/terminar', { pid: p.pid, force: false }).then(function () {
+          show('prOk', 'Señal de terminación enviada a ' + p.name + '.'); refresh();
+        }).catch(function (e) { show('prError', e.message); });
+      }, p.self || p.pid <= 1);
+      btn('bi-x-octagon', 'Forzar cierre (SIGKILL)', function () {
+        if (!confirm('¿Forzar el cierre de ' + p.name + ' (PID ' + p.pid + ')? Puede perder datos sin guardar.')) return;
+        api('/procesos/terminar', { pid: p.pid, force: true }).then(function () {
+          show('prOk', p.name + ' forzado a cerrar.'); refresh();
+        }).catch(function (e) { show('prError', e.message); });
+      }, p.self || p.pid <= 1);
+      tb.appendChild(tr);
+    });
+  }
+  function refresh() {
+    api('/procesos/lista').then(function (d) {
+      all = d.processes || []; paint();
+    }).catch(function (e) { show('prError', e.message); });
+  }
+  el('prFilter').addEventListener('input', paint);
+  el('prPause').addEventListener('click', function () {
+    paused = !paused;
+    this.innerHTML = '<i class="bi ' + (paused ? 'bi-play-fill' : 'bi-pause-fill') + '"></i>';
+    this.title = paused ? 'Reanudar actualización' : 'Pausar actualización';
+  });
+  refresh();
+  setInterval(function () { if (!paused && !document.hidden) refresh(); }, 3000);
+})();
+</script>
+{{end}}
