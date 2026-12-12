@@ -259,6 +259,16 @@ body { font-family: var(--tk-font); background: var(--tk-bg); color: var(--tk-te
   .tk-term-title { display: none; }
 }
 
+/* Salida en vivo del monitor */
+.tk-live-output {
+  background: #0a0a0c; border: 1px solid var(--tk-border); border-radius: 12px;
+  padding: 12px 14px; height: 320px; overflow: auto;
+  font-family: var(--tk-mono); font-size: 12.5px; line-height: 1.55;
+  color: #d7d7dc; white-space: pre; margin: 0;
+}
+.tk-live-output .cmd { color: var(--tk-blue); }
+.tk-live-output .at { color: var(--tk-faint); }
+
 /* Tablas y listas */
 .tk-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .tk-table th {

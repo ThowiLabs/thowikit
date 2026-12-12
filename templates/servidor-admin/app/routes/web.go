@@ -67,6 +67,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		// ThowiKit: servidor, terminal, plantillas y componentes (solo admin).
 		route.Get("/servidor", handlers.AdminPage("servidor"))
 		route.Get("/servidor/datos", handlers.AdminOnly(handlers.KitServerData))
+		route.Get("/servidor/salida", handlers.AdminOnly(handlers.KitServerStream))
 		route.Get("/terminal", handlers.AdminPage("terminal"))
 		route.Post("/terminal/sesiones", handlers.AdminOnly(handlers.KitTerminalCreate))
 		route.Get("/terminal/sesiones/{id}/flujo", handlers.AdminOnly(handlers.KitTerminalStream))

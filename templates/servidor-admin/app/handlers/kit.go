@@ -94,6 +94,38 @@ func KitServerData(r *web.Request) *web.Response {
 	return web.JSON(collector.Snapshot()).WithHeader("Cache-Control", "no-store")
 }
 
+// KitServerStream envía por SSE la salida real de comandos fijos de
+// diagnóstico (uptime, free, df, ps, ss) en rotación, solo admin.
+// Nada de lo que pida el cliente se ejecuta: lista cerrada en serveradmin.
+func KitServerStream(r *web.Request) *web.Response {
+	initKit()
+	commands := serveradmin.LiveCommands(os.Getenv("KIT_DISK_PATH"))
+	resp := web.Stream(func(w io.Writer) error {
+		ticker := time.NewTicker(3 * time.Second)
+		defer ticker.Stop()
+		for i := 0; ; i++ {
+			cmd := commands[i%len(commands)]
+			payload, _ := json.Marshal(map[string]string{
+				"cmd": cmd.Label,
+				"out": cmd.Run(r.Context()),
+				"at":  time.Now().Format("15:04:05"),
+			})
+			if _, err := fmt.Fprintf(w, "event: salida\ndata: %s\n\n", payload); err != nil {
+				return nil // cliente desconectado
+			}
+			select {
+			case <-r.Context().Done():
+				return nil
+			case <-ticker.C:
+			}
+		}
+	})
+	resp.Header.Set("Content-Type", "text/event-stream")
+	resp.Header.Set("Cache-Control", "no-cache")
+	resp.Header.Set("X-Accel-Buffering", "no")
+	return resp
+}
+
 // ---------- Terminal (solo admin) ----------
 
 func kitJSONError(status int, msg string) *web.Response {
