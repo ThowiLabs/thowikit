@@ -55,8 +55,8 @@ Patrones:
 
 Los tokens viven en `design/assets/thowikit.css` como `--tk-*`. No
 inventes colores nuevos en un componente: usa los tokens (incluidos
-`--tk-bg-soft` y `--tk-danger-text`). Única excepción documentada: la
-paleta ANSI de la terminal, que sigue los colores estándar de xterm.
+`--tk-bg-soft` y `--tk-danger-text`). Excepciones documentadas: la paleta ANSI de la terminal (colores
+estándar de xterm) y los dots de ventana estilo macOS.
 
 ---
 

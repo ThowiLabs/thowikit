@@ -32,7 +32,7 @@ func searchMatch(q, text string) bool {
 
 var panelSections = []searchItem{
 	{Group: "Secciones", Title: "Resumen", Href: "/dashboard", Icon: "bi-speedometer2"},
-	{Group: "Secciones", Title: "Conecta tu IA", Href: "/conectar", Icon: "bi-plug"},
+	{Group: "Secciones", Title: "Conecta tu agente", Href: "/conectar", Icon: "bi-plug"},
 	{Group: "Secciones", Title: "Tokens MCP", Href: "/tokens", Icon: "bi-key"},
 	{Group: "Secciones", Title: "Ajustes", Href: "/ajustes", Icon: "bi-gear"},
 	{Group: "Secciones", Title: "Perfil", Href: "/perfil", Icon: "bi-person"},

@@ -130,7 +130,7 @@ func TestSetupYSesion(t *testing.T) {
 	client.Post("/setup", url.Values{"pin": {"482913"}, "name": {"Siete"}, "email": {"siete@example.com"}, "password": {"contrasena-segura"}}).AssertRedirect("/dashboard")
 	client.Get("/setup").AssertNotFound()
 	client.Get("/").AssertRedirect("/dashboard")
-	client.Get("/dashboard").AssertOK().AssertSee("Conecta tu IA")
+	client.Get("/dashboard").AssertOK().AssertSee("Conecta tu agente")
 	client.Post("/logout", url.Values{}).AssertRedirect("/login")
 	client.Get("/").AssertRedirect("/login")
 	client.Post("/login", url.Values{"email": {"siete@example.com"}, "password": {"incorrecta-123"}}).AssertOK()
@@ -144,7 +144,7 @@ func TestRutasRetiradas404(t *testing.T) {
 	for _, path := range []string{"/dominios", "/dns", "/archivos", "/admin/moderacion", "/admin/planes", "/pricing", "/registro", "/sitios", "/estadisticas", "/plan", "/admin/reportes", "/terminos", "/admin/invitaciones", "/diseno", "/mensajes", "/mi-sitio"} {
 		judith.Get(path).AssertNotFound()
 	}
-	judith.Get("/guia").AssertOK().AssertSee("Conecta tu IA")
+	judith.Get("/guia").AssertOK().AssertSee("Conecta tu agente")
 	judith.Get("/ajustes").AssertOK().AssertSee("Zona de peligro")
 	judith.Get("/perfil").AssertOK().AssertSee("judith@example.com")
 	judith.Get("/admin").AssertStatus(403)
@@ -283,7 +283,7 @@ func TestConexionGuiada(t *testing.T) {
 	if !strings.Contains(st.Body, `"connected":true`) {
 		t.Fatalf("debería estar conectado: %s", st.Body)
 	}
-	judith.Get("/dashboard").AssertSee("Tu IA está conectada")
+	judith.Get("/dashboard").AssertSee("Tu agente está conectado")
 
 	// Un segundo temporal revoca el temporal sin usar anterior.
 	resp2 := judith.Post("/conectar/token", url.Values{})
