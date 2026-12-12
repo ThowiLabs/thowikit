@@ -112,6 +112,11 @@ func Components() []Component {
 			Import:      "github.com/ThowiLabs/thowikit/forms", Status: "lista", StatusLabel: "Listo",
 		},
 		{
+			Key: "palette", Name: "Paleta de comandos",
+			Description: "Ctrl+K para ir a cualquier sección o ejecutar acciones desde el teclado, con grupos, iconos y búsqueda.",
+			Import:      "github.com/ThowiLabs/thowikit/palette", Status: "lista", StatusLabel: "Listo",
+		},
+		{
 			Key: "templates", Name: "Catálogo de plantillas",
 			Description: "Plantillas y componentes en código como única fuente de verdad para el apartado Plantillas del panel.",
 			Import:      "github.com/ThowiLabs/thowikit/templates", Status: "lista", StatusLabel: "Listo",

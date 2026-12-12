@@ -37,6 +37,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/kit/assets/tables.js", handlers.KitTablesJS)
 	route.Get("/kit/assets/modals.js", handlers.KitModalsJS)
 	route.Get("/kit/assets/forms.js", handlers.KitFormsJS)
+	route.Get("/kit/assets/palette.js", handlers.KitPaletteJS)
 	route.Get("/kit/assets/terminal.js", handlers.KitTerminalJS)
 	route.Get("/kit/assets/xterm.js", handlers.KitXtermJS)
 	route.Get("/kit/assets/xterm.css", handlers.KitXtermCSS)

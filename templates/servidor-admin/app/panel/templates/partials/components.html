@@ -1,10 +1,10 @@
 {{define "connect_ia_card"}}
-<section class="surface-card mb-4 connect-card" aria-label="Conectar tu IA">
+<section class="surface-card mb-4 connect-card" aria-label="Conectar tu agente">
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
     <div class="d-flex gap-3 align-items-center">
       <span class="connect-card-icon{{if .Connected}} is-on{{end}}" aria-hidden="true"><i class="bi {{if .Connected}}bi-check-circle-fill{{else}}bi-plug{{end}}"></i></span>
       <div>
-        <h2 class="h5 mb-1">{{if .Connected}}Tu IA está conectada{{else}}Conecta tu IA{{end}}</h2>
+        <h2 class="h5 mb-1">{{if .Connected}}Tu agente está conectado{{else}}Conecta tu agente{{end}}</h2>
         <p class="text-secondary mb-0">{{if .Connected}}Ya puede trabajar con tu cuenta por MCP. ¿Quieres conectar otra?{{else}}ChatGPT, Muse o cualquier cliente MCP, con OAuth o con un token temporal.{{end}}</p>
       </div>
     </div>
@@ -40,7 +40,7 @@
 {{define "connect_card"}}
 <article class="surface-card h-100">
   <p class="eyebrow mb-1">Conexión MCP</p>
-  <h2 class="h5">Conecta tu IA</h2>
+  <h2 class="h5">Conecta tu agente</h2>
   <ol class="connect-steps mt-3">
     <li>Copia la URL del MCP.</li>
     <li>En tu agente, agrega un servidor MCP con esa URL: puede autorizarse con OAuth (sin pegar tokens) o con un token de tu panel.</li>
@@ -80,7 +80,7 @@
     <input class="form-control mono" id="{{.InputID}}" type="text" readonly value="{{.Token}}">
     <button class="btn btn-ghost btn-icon-only" type="button" data-copy-from="{{.InputID}}" data-bs-toggle="tooltip" data-bs-placement="top" title="Copiar" aria-label="Copiar"><i class="bi bi-clipboard"></i></button>
   </div>
-  <p class="form-text mt-2 mb-0">{{.Note}} Conecta tu IA con la URL <span class="mono">{{.MCPURL}}</span> y este token como <span class="mono">Authorization: Bearer</span>.</p>
+  <p class="form-text mt-2 mb-0">{{.Note}} Conecta tu agente con la URL <span class="mono">{{.MCPURL}}</span> y este token como <span class="mono">Authorization: Bearer</span>.</p>
 </div>
 {{end}}
 

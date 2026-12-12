@@ -171,7 +171,7 @@ type PageDef struct {
 
 var pageList = []PageDef{
 	{Key: "dashboard", File: "dashboard.html", Title: "Resumen", Active: "dashboard", Breadcrumb: "Resumen", Eyebrow: "Tu cuenta", Heading: "Resumen", Subheading: "Tu cuenta, tus tokens MCP y la actividad reciente de un vistazo."},
-	{Key: "conectar", File: "conectar.html", Title: "Conectar tu IA", Active: "conectar", Breadcrumb: "Conectar tu IA", Eyebrow: "Conexión guiada", Heading: "Conecta tu IA", Subheading: "En menos de un minuto, sin crear tokens a mano."},
+	{Key: "conectar", File: "conectar.html", Title: "Conectar tu agente", Active: "conectar", Breadcrumb: "Conectar tu agente", Eyebrow: "Conexión guiada", Heading: "Conecta tu agente", Subheading: "En menos de un minuto, sin crear tokens a mano."},
 	{Key: "tokens", File: "tokens.html", Title: "Tokens MCP", Active: "tokens", Breadcrumb: "Tokens MCP", Eyebrow: "Conexión", Heading: "Tokens y conexión MCP", Subheading: "Conecta tu agente y controla qué puede hacer con tu cuenta."},
 	{Key: "ajustes", File: "ajustes.html", Title: "Ajustes", Active: "ajustes", Breadcrumb: "Ajustes", Eyebrow: "Tu cuenta", Heading: "Ajustes", Subheading: "Datos de conexión de tu cuenta y zona de peligro."},
 	{Key: "perfil", File: "perfil.html", Title: "Perfil", Active: "perfil", Breadcrumb: "Perfil", Eyebrow: "Tu cuenta", Heading: "Tu perfil", Subheading: "Datos personales, seguridad y notificaciones."},

@@ -19,6 +19,7 @@
       {{if eq .Key "charts"}}<a class="btn btn-ghost btn-sm" href="/servidor">Ver gráficas en vivo</a>{{end}}
       {{if eq .Key "tables"}}<a class="btn btn-ghost btn-sm" href="/procesos">Ver tabla paginada</a>{{end}}
       {{if eq .Key "modals"}}<a class="btn btn-ghost btn-sm" href="/procesos">Verlo en Procesos</a>{{end}}
+      {{if eq .Key "forms"}}<a class="btn btn-ghost btn-sm" href="#demo-forms">Ver demo de formularios</a>{{end}}
       {{if eq .Key "templates"}}<a class="btn btn-ghost btn-sm" href="/plantillas">Ver plantillas</a>{{end}}
     </div>
   </article>
@@ -37,7 +38,7 @@
 </section>
 
 
-<section class="tk-card mt-3" aria-label="Formularios del kit">
+<section class="tk-card mt-3" id="demo-forms" aria-label="Formularios del kit">
   <div class="tk-card-head"><h2 class="tk-card-title">Formularios, en esta misma página</h2><span class="tk-chip info">forms</span></div>
   <p class="tk-card-sub">Validación en vivo (prueba enviar vacío o con correos y contraseñas que no coincidan), switch y subida con arrastrar y soltar.</p>
   <div class="tk-grid tk-grid-2">
@@ -63,8 +64,8 @@
   </div>
 </section>
 
-<script src="/kit/assets/simulator.js?v=0.2.0"></script>
-<script src="/kit/assets/serveradmin.js?v=0.2.0"></script>
+<script src="/kit/assets/simulator.js?v=0.2.1"></script>
+<script src="/kit/assets/serveradmin.js?v=0.2.1"></script>
 <script>
   (function () {
     ThowiForms.dropzone(document.getElementById('demoDrop'), { maxMB: 50 });

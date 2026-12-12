@@ -29,7 +29,8 @@ cualquier pieza visual nueva.
 | Azul sólido (botones) | `#0071e3` |
 | Verde | `#30d158` |
 | Naranja | `#ff9f0a` |
-| Rojo | `#ff375f` |
+| Rojo | `#ff453a` |
+| Rosa | `#ff375f` |
 | Tipografía | Roboto |
 | Radios | grandes: 18px tarjetas, 12px controles |
 
@@ -53,7 +54,9 @@ Patrones:
 - Nunca exponer clientes reales en superficies públicas ni en ejemplos.
 
 Los tokens viven en `design/assets/thowikit.css` como `--tk-*`. No
-inventes colores nuevos en un componente: usa los tokens.
+inventes colores nuevos en un componente: usa los tokens (incluidos
+`--tk-bg-soft` y `--tk-danger-text`). Única excepción documentada: la
+paleta ANSI de la terminal, que sigue los colores estándar de xterm.
 
 ---
 
@@ -66,7 +69,7 @@ necesita:
    paginación + modales/toasts). Remapea los tokens del panel base
    para que nazca ya con el estándar.
 2. **Componentes** — piezas reutilizables, cada una en su carpeta:
-   `charts`, `tables`, `modals`, `terminal`, `serveradmin`.
+   `charts`, `tables`, `modals`, `forms`, `terminal`, `serveradmin`.
 3. **`templates`** — catálogo en código y plantillas completas
    (`templates/servidor-admin`) con las capas anteriores conectadas.
 
@@ -80,7 +83,7 @@ Reglas de componentes:
   va autoalojado con su LICENSE.
 - JS sin librerías cuando sea viable (gráficas SVG propias, tablas y
   modales propios). Global único por componente: `ThowiCharts`,
-  `ThowiTable`, `ThowiModal`, `ThowiTerminal`, `ThowiServerAdmin`,
+  `ThowiTable`, `ThowiModal`, `ThowiTerminal`, `ThowiServerAdmin`, `ThowiForms`,
   `ThowiSim`.
 - Lo genérico va al kit; la ventaja comercial de un producto se queda
   en el producto. El open source no regala el producto.
@@ -100,7 +103,8 @@ pantallas de demo.
 
 - La simulación vive en `serveradmin/assets/simulator.js` (`ThowiSim`):
   métricas que evolucionan, salida en vivo, procesos, reglas de
-  firewall y honeypot/SSH falso con intentos de bots.
+  firewall, honeypot/SSH falso con intentos de bots, logs y tareas
+  programadas (cron).
 - Las pantallas se etiquetan como simuladas («simulado en JS»).
 - Las acciones (crear/editar/eliminar regla, terminar proceso,
   exponer puerto señuelo) actúan sobre el estado JS y se comportan

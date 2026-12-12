@@ -1,7 +1,7 @@
 {{define "content"}}
 <section class="mx-auto pricing-hero">
   <p class="eyebrow mb-1">Guía</p>
-  <h1 class="display-6 auth-headline">Conecta tu IA</h1>
+  <h1 class="display-6 auth-headline">Conecta tu agente</h1>
   <p class="lead text-secondary">En menos de cinco minutos tu agente podrá trabajar con tu cuenta por MCP. Solo necesitas tu cuenta: con OAuth ni siquiera pegas tokens.</p>
 </section>
 
@@ -22,7 +22,7 @@
 
 <section class="surface-card mb-3" aria-label="Paso 3">
   <h2 class="h5">3 · O conecta con un token</h2>
-  <p class="text-secondary">En tu panel, <strong>Conecta tu IA</strong> genera un token temporal guiado, o crea uno manual en <strong>Tokens MCP</strong> con los permisos que necesites:</p>
+  <p class="text-secondary">En tu panel, <strong>Conecta tu agente</strong> genera un token temporal guiado, o crea uno manual en <strong>Tokens MCP</strong> con los permisos que necesites:</p>
   {{if .Tools}}<ul class="check-list">
     {{range .Tools}}<li><span class="mono">{{.Scope}}</span> — {{.Description}}</li>{{end}}
   </ul>{{end}}

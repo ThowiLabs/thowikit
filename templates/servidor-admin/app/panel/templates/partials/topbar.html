@@ -17,13 +17,14 @@
   </div>
 
   <div class="ms-auto d-flex align-items-center gap-2">
+    <button class="btn btn-ghost d-none d-md-inline-flex align-items-center gap-2" type="button" id="paletteBtn" title="Paleta de comandos (Ctrl+K)"><i class="bi bi-command"></i><kbd>Ctrl K</kbd></button>
     <div class="dropdown">
       <button class="btn btn-ghost position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notificaciones">
         <i class="bi bi-bell fs-5"></i>
         {{if .Notifications}}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger">{{len .Notifications}}</span>{{end}}
       </button>
       <ul class="dropdown-menu dropdown-menu-end surface-menu">
-        <li><h6 class="dropdown-header">Notificaciones</h6></li>
+        <li class="d-flex align-items-center justify-content-between pe-2"><h6 class="dropdown-header">Notificaciones</h6>{{if .Notifications}}<button class="btn btn-link btn-sm p-0" type="button" id="notifReadAll">Marcar leídas</button>{{end}}</li>
         {{range .Notifications}}<li><a class="dropdown-item" href="{{.Href}}"><i class="bi {{.Icon}} me-2 text-warning"></i> {{.Text}}</a></li>{{end}}
         {{if not .Notifications}}<li><span class="dropdown-item-text text-secondary small">Sin notificaciones nuevas.</span></li>{{end}}
       </ul>

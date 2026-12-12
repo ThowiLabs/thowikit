@@ -1,6 +1,37 @@
 {{define "scripts"}}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/assets/js/base.{{.AssetVersion}}.js"></script>
+<script>
+  ThowiPalette.register([
+    { group: 'Ir a', title: 'Inicio', icon: 'bi-house', href: '/dashboard' },
+    { group: 'Ir a', title: 'Conecta tu agente', hint: 'Conexión MCP guiada', icon: 'bi-plug', href: '/conectar' },
+    { group: 'Ir a', title: 'Tokens MCP', icon: 'bi-key', href: '/tokens' },
+    {{if .IsAdmin}}
+    { group: 'Servidor', title: 'Servidor', hint: 'Métricas en vivo', icon: 'bi-hdd-stack', href: '/servidor' },
+    { group: 'Servidor', title: 'Firewall', icon: 'bi-shield-lock', href: '/firewall' },
+    { group: 'Servidor', title: 'Procesos', icon: 'bi-cpu', href: '/procesos' },
+    { group: 'Servidor', title: 'Honeypot', hint: 'SSH falso e intentos de bots', icon: 'bi-bug', href: '/honeypot' },
+    { group: 'Servidor', title: 'Logs', icon: 'bi-journal-text', href: '/logs' },
+    { group: 'Servidor', title: 'Tareas programadas', hint: 'Cron', icon: 'bi-clock-history', href: '/cron' },
+    { group: 'Servidor', title: 'Terminal', icon: 'bi-terminal', href: '/terminal' },
+    { group: 'ThowiKit', title: 'Plantillas', icon: 'bi-grid', href: '/plantillas' },
+    { group: 'ThowiKit', title: 'Componentes', icon: 'bi-puzzle', href: '/componentes' },
+    {{end}}
+    { group: 'Cuenta', title: 'Mi perfil', icon: 'bi-person', href: '/perfil' },
+    { group: 'Cuenta', title: 'Ajustes', icon: 'bi-gear', href: '/ajustes' }
+  ]);
+  var paletteBtn = document.getElementById('paletteBtn');
+  if (paletteBtn) paletteBtn.addEventListener('click', function () { ThowiPalette.open(); });
+  var readAll = document.getElementById('notifReadAll');
+  if (readAll) readAll.addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    document.querySelectorAll('.dropdown-menu .dropdown-item').forEach(function (i) { i.classList.add('tk-notif-read'); });
+    var badge = document.querySelector('.badge.rounded-pill');
+    if (badge) badge.remove();
+    readAll.remove();
+    ThowiModal.toast('Notificaciones marcadas como leídas.');
+  });
+</script>
 {{end}}
 
 {{define "auth_scripts"}}
