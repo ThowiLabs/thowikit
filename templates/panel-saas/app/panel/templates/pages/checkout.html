@@ -21,6 +21,7 @@
   </section>
   <section class="tk-card" aria-label="Resumen">
     <div class="tk-card-head"><h2 class="tk-card-title">Resumen</h2></div>
+    <div id="summarySkel"><div class="tk-skel-lines"><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:74%"></span><span class="tk-skel" style="width:62%"></span></div></div>
     <div class="tk-kv"><span>Plan Pro mensual</span><strong>$199</strong></div>
     <div class="tk-kv"><span>Descuento</span><strong id="discount">$0</strong></div>
     <div class="tk-kv"><span>Total hoy</span><strong id="total" style="color:var(--tk-blue)">$199 MXN</strong></div>
@@ -30,6 +31,7 @@
 <script>
 (function () {
   var total = 199;
+  document.getElementById('summarySkel').remove();
   function money(n) { return '$' + n.toLocaleString('es') + ' MXN'; }
   document.getElementById('cardNumber').addEventListener('input', function (ev) {
     ev.target.value = ev.target.value.replace(/[^0-9]/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim();

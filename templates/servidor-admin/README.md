@@ -1,7 +1,7 @@
 # Plantilla · Servidor admin
 
 Panel de administración de servidor listo para copiar: base pelona
-(cuentas, sesión con 2FA, OAuth 2.1, MCP, «Conecta tu IA», ALTCHA,
+(cuentas, sesión con 2FA, OAuth 2.1, MCP, «Conecta tu agente», ALTCHA,
 backup) + sistema de diseño de ThowiKit + componentes conectados:
 
 - **Servidor** (`/servidor`) — CPU (gauge), RAM y disco (donuts), CPU/RAM
@@ -33,7 +33,7 @@ GOTOOLCHAIN=go1.27.4 go build -o servidor-admin .
 Abre `http://127.0.0.1:8090/setup`, crea la cuenta de administrador con
 el PIN y entras al panel. Al crear el admin, `/setup` se deshabilita
 (404). Después: **Servidor** y **Terminal** en el sidebar (solo admin),
-cuentas en Admin · Cuentas y tu agente desde «Conecta tu IA».
+cuentas en Admin · Cuentas y tu agente desde «Conecta tu agente».
 
 ## Seguridad
 

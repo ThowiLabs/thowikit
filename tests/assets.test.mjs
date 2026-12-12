@@ -47,3 +47,37 @@ test('copy: nunca «tu IA» en plantillas', () => {
     assert.ok(!/tu IA|tu Muse/.test(html), file);
   }
 });
+
+test('cada página carga los JS de los Thowi* que usa', () => {
+  const globalToAsset = {
+    ThowiCharts: 'charts.js', ThowiTable: 'tables.js', ThowiModal: 'modals.js',
+    ThowiForms: 'forms.js', ThowiPalette: 'palette.js', ThowiEditor: 'editor.js',
+    ThowiDate: 'datepicker.js', ThowiAvatar: 'avatar.js', ThowiSelect: 'select.js',
+    ThowiWizard: 'wizard.js', ThowiKanban: 'kanban.js', ThowiGallery: 'gallery.js',
+    ThowiMap: 'mapview.js', ThowiSignature: 'signature.js', ThowiSim: 'simulator.js',
+    ThowiTerminal: 'terminal.js'
+  };
+  for (const tpl of ['servidor-admin', 'panel-saas', 'servidor-mcp', 'blog', 'analitica']) {
+    const base = root + 'templates/' + tpl + '/app/panel/templates/';
+    const head = readFileSync(base + 'partials/head.html', 'utf8');
+    const scripts = readFileSync(base + 'partials/scripts.html', 'utf8');
+    for (const file of readdirSync(base + 'pages')) {
+      const html = readFileSync(base + 'pages/' + file, 'utf8');
+      const loaded = head + scripts + html;
+      for (const [global, asset] of Object.entries(globalToAsset)) {
+        if (new RegExp(global + '\\.').test(html)) {
+          assert.ok(loaded.includes(asset), tpl + '/' + file + ' usa ' + global + ' sin cargar ' + asset);
+        }
+      }
+    }
+  }
+});
+
+test('copy: nunca «tu IA» en README, docs ni catálogo', () => {
+  const files = ['README.md', 'docs/index.html', 'templates/templates.go',
+    ...readdirSync(root + 'templates').map((t) => 'templates/' + t + '/README.md')];
+  for (const file of files) {
+    if (!existsSync(root + file)) continue;
+    assert.ok(!/tu IA|tu Muse/.test(readFileSync(root + file, 'utf8')), file);
+  }
+});

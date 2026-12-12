@@ -44,7 +44,8 @@ func All() []Template {
 			Key: "panel-saas", Name: "Panel SaaS",
 			Tagline: "Producto con cuentas, planes y panel de cliente + administración.",
 			Description: "La forma de Musite sin su dominio: cuentas con invitaciones, " +
-				"planes con límites, cuota de almacenamiento, moderación que avisa sin " +
+				"planes con límites, cuota, checkout con cupones, tickets, auditoría, " +
+				"API keys, moderación que avisa sin " +
 				"bloquear y paridad web–MCP. Se extrae cuando el segundo producto la pida.",
 			Status: "lista", StatusLabel: "Lista",
 			Components: []string{"design", "charts", "tables", "modals", "forms", "palette", "auth + 2FA", "OAuth 2.1 + MCP", "planes y cuota"},
