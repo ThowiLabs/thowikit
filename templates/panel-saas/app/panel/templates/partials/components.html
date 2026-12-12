@@ -1,0 +1,145 @@
+{{define "connect_ia_card"}}
+<section class="surface-card mb-4 connect-card" aria-label="Conectar tu agente">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="d-flex gap-3 align-items-center">
+      <span class="connect-card-icon{{if .Connected}} is-on{{end}}" aria-hidden="true"><i class="bi {{if .Connected}}bi-check-circle-fill{{else}}bi-plug{{end}}"></i></span>
+      <div>
+        <h2 class="h5 mb-1">{{if .Connected}}Tu agente está conectado{{else}}Conecta tu agente{{end}}</h2>
+        <p class="text-secondary mb-0">{{if .Connected}}Ya puede trabajar con tu cuenta por MCP. ¿Quieres conectar otra?{{else}}ChatGPT, Muse o cualquier cliente MCP, con OAuth o con un token temporal.{{end}}</p>
+      </div>
+    </div>
+    <a class="btn btn-solid" href="/conectar" id="btnConnect"><i class="bi bi-stars"></i> {{if .Connected}}Conectar otra IA{{else}}Conectar ahora{{end}}</a>
+  </div>
+</section>
+{{end}}
+{{define "page_header"}}
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+  <div>
+    <p class="eyebrow mb-1">{{.Eyebrow}}</p>
+    <h1 class="page-title mb-1">{{.Heading}}</h1>
+    <p class="text-secondary mb-0">{{.Subheading}}</p>
+  </div>
+</div>
+{{end}}
+
+{{define "status_pill"}}<span class="status-pill {{.Class}}"><span class="status-dot"></span>{{.Text}}</span>{{end}}
+
+{{define "kpi_card"}}
+<article class="surface-card h-100">
+  <div class="d-flex align-items-start justify-content-between gap-3">
+    <div>
+      <p class="kpi-label">{{.Label}}</p>
+      <p class="kpi-value">{{.Value}}</p>
+      <span class="kpi-delta {{.DeltaClass}}">{{.Delta}}</span>
+    </div>
+    <span class="kpi-icon accent-{{.Accent}}" aria-hidden="true"><i class="bi {{.Icon}}"></i></span>
+  </div>
+</article>
+{{end}}
+
+{{define "connect_card"}}
+<article class="surface-card h-100">
+  <p class="eyebrow mb-1">Conexión MCP</p>
+  <h2 class="h5">Conecta tu agente</h2>
+  <ol class="connect-steps mt-3">
+    <li>Copia la URL del MCP.</li>
+    <li>En tu agente, agrega un servidor MCP con esa URL: puede autorizarse con OAuth (sin pegar tokens) o con un token de tu panel.</li>
+    <li>Tu agente descubrirá las herramientas de tu cuenta y trabajará con los permisos que le des.</li>
+  </ol>
+  <label class="form-label" for="mcpUrl">URL del MCP</label>
+  <div class="input-group mb-3">
+    <input class="form-control mono" id="mcpUrl" type="text" value="{{.MCPURL}}" readonly>
+    <button class="btn btn-ghost" type="button" data-copy-from="mcpUrl" aria-label="Copiar URL del MCP"><i class="bi bi-clipboard"></i></button>
+  </div>
+  <label class="form-label" for="mcpDiscovery">Descubrimiento OAuth</label>
+  <div class="input-group">
+    <input class="form-control mono" id="mcpDiscovery" type="text" value="{{.DiscoveryURL}}" readonly>
+    <button class="btn btn-ghost" type="button" data-copy-from="mcpDiscovery" aria-label="Copiar URL de descubrimiento"><i class="bi bi-clipboard"></i></button>
+  </div>
+  <p class="form-text mt-2">Con OAuth no pegas ningún token: inicias sesión y apruebas el acceso. Los tokens manuales se muestran completos una sola vez al generarlos.</p>
+</article>
+{{end}}
+
+{{define "toast"}}
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div class="toast surface-toast" id="appToast" role="status" aria-live="polite" aria-atomic="true">
+    <div class="toast-header">
+      <i class="bi bi-check-circle me-2 text-success"></i>
+      <strong class="me-auto">{{.AppName}}</strong>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+    </div>
+    <div class="toast-body" id="appToastBody">Listo</div>
+  </div>
+</div>
+{{end}}
+
+{{define "token_alert"}}
+<div class="alert token-alert" id="tokenAlert" role="alert">
+  <strong>Guarda tu token ahora.</strong> No se mostrará completo otra vez.
+  <div class="input-group mt-2">
+    <input class="form-control mono" id="{{.InputID}}" type="text" readonly value="{{.Token}}">
+    <button class="btn btn-ghost btn-icon-only" type="button" data-copy-from="{{.InputID}}" data-bs-toggle="tooltip" data-bs-placement="top" title="Copiar" aria-label="Copiar"><i class="bi bi-clipboard"></i></button>
+  </div>
+  <p class="form-text mt-2 mb-0">{{.Note}} Conecta tu agente con la URL <span class="mono">{{.MCPURL}}</span> y este token como <span class="mono">Authorization: Bearer</span>.</p>
+</div>
+{{end}}
+
+{{define "token_table"}}
+<section class="surface-card p-0 overflow-hidden mb-4" aria-label="{{.Title}}">
+  <div class="card-head">
+    <h2 class="h5 mb-1">{{.Title}}</h2>
+    <p class="text-secondary small mb-0">{{.Subtitle}}</p>
+  </div>
+  <div class="table-responsive">
+    <table class="table data-table mb-0" id="{{.TableID}}">
+      <thead><tr><th>Token</th><th>Permisos</th><th>Creado</th><th>Último uso</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+      <tbody>
+        {{if not .Tokens}}<tr><td colspan="6" class="text-secondary">{{.EmptyText}}</td></tr>{{end}}
+        {{range .Tokens}}
+        <tr>
+          <td><strong>{{.Name}}</strong><br><span class="text-secondary small mono">{{.Masked}}</span></td>
+          <td>{{range .Scopes}}<span class="badge scope-badge mono">{{.}}</span> {{end}}</td>
+          <td class="text-secondary text-nowrap">{{.Created}}</td>
+          <td class="text-secondary text-nowrap">{{.LastUsed}}</td>
+          <td>{{template "status_pill" (dict "Class" .StatusClass "Text" .Status)}}</td>
+          <td class="text-end text-nowrap">
+            {{if eq .Status "Activo"}}{{if $.Rotate}}<form method="post" action="{{$.Base}}/{{.ID}}/rotar" class="d-inline" data-tk-confirm="El token actual dejará de funcionar y se generará uno nuevo." data-tk-confirm-title="Rotar token" data-tk-confirm-text="Rotar"><input type="hidden" name="_token" value="{{$.CSRFToken}}"><button class="btn btn-ghost btn-sm btn-icon-only" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" title="Rotar" aria-label="Rotar"><i class="bi bi-arrow-repeat"></i></button></form>
+            {{end}}<form method="post" action="{{$.Base}}/{{.ID}}/revocar" class="d-inline" data-tk-confirm="El agente con este token dejará de conectar al instante." data-tk-confirm-title="Revocar token" data-tk-confirm-text="Revocar" data-tk-confirm-danger><input type="hidden" name="_token" value="{{$.CSRFToken}}"><button class="btn btn-outline-danger btn-sm btn-icon-only" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" title="Revocar" aria-label="Revocar"><i class="bi bi-ban"></i></button></form>{{end}}
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+{{end}}
+
+{{define "token_modal"}}
+<div class="modal fade" id="{{.ModalID}}" tabindex="-1" aria-labelledby="{{.ModalID}}Label" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="{{.FormID}}" method="post" action="{{.Action}}"><input type="hidden" name="_token" value="{{.CSRFToken}}">
+        <div class="modal-header">
+          <h2 class="h5 mb-0" id="{{.ModalID}}Label">{{.Title}}</h2>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label" for="{{.NameID}}">Nombre <span class="text-secondary">(opcional)</span></label>
+          <input class="form-control" id="{{.NameID}}" name="name" type="text" placeholder="Si lo dejas vacío, se usa la fecha y hora UTC">
+          <div class="mt-3">
+            <span class="form-label d-block">Permisos</span>
+            <div class="scope-grid">
+              {{range .Scopes}}<label class="scope-option"><input class="form-check-input" type="checkbox" name="scopes" value="{{.Value}}" checked> {{.Label}}</label>
+              {{end}}
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-ghost" type="button" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn btn-solid" type="submit"><i class="bi bi-key"></i> Generar token</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{{end}}

@@ -1,0 +1,93 @@
+{{define "content"}}
+{{template "page_header" .}}
+
+<section class="surface-card connect-shell" id="connectShell" data-csrf="{{.CSRFToken}}" aria-label="Conexión guiada">
+  <ol class="connect-progress" aria-hidden="true">
+    <li class="is-active"><span>1</span></li>
+    <li><span>2</span></li>
+    <li><span>3</span></li>
+    <li><span>4</span></li>
+  </ol>
+
+  <div class="connect-step is-active" data-step="1">
+    <div class="connect-hero-icon" aria-hidden="true"><i class="bi bi-stars"></i></div>
+    <h2 class="h4">Tu agente, trabajando con tu cuenta</h2>
+    <p class="text-secondary">Al conectar, tu agente (ChatGPT, Muse o cualquier cliente MCP) podrá trabajar con tu cuenta por MCP con los permisos que le des. Tú solo le hablas; él trabaja.</p>
+    <ul class="connect-points">
+      <li><i class="bi bi-shield-check"></i> Token temporal: si no lo usas en 30 minutos, expira solo.</li>
+      <li><i class="bi bi-key"></i> Todos los permisos incluidos, sin configurar nada a mano.</li>
+      <li><i class="bi bi-eye"></i> Puedes revocar el acceso cuando quieras desde Tokens MCP.</li>
+    </ul>
+    <button class="btn btn-solid btn-lg" type="button" id="btnStartConnect">Empezar conexión</button>
+  </div>
+
+  <div class="connect-step" data-step="2">
+    <h2 class="h4">Copia estos dos datos en tu agente</h2>
+    <p class="text-secondary">En tu agente, agrega una conexión MCP personalizada con esta URL y este token. El token expira en <strong id="connectCountdown">30:00</strong> si no se usa.</p>
+    <label class="form-label" for="connectUrl">URL de conexión (MCP)</label>
+    <div class="input-group mb-3">
+      <input class="form-control mono" id="connectUrl" type="text" readonly value="">
+      <button class="btn btn-ghost" type="button" data-copy-from="connectUrl">Copiar</button>
+    </div>
+    <label class="form-label" for="connectToken">Token temporal</label>
+    <div class="input-group mb-3">
+      <input class="form-control mono" id="connectToken" type="text" readonly value="">
+      <button class="btn btn-ghost" type="button" data-copy-from="connectToken">Copiar</button>
+    </div>
+    <ol class="connect-points">
+      <li><i class="bi bi-1-circle"></i> Abre tu agente (ChatGPT, Muse…) y entra a tus conexiones o conectores.</li>
+      <li><i class="bi bi-2-circle"></i> Agrega un conector MCP personalizado con la URL de arriba.</li>
+      <li><i class="bi bi-3-circle"></i> Pega el token cuando te lo pida y guarda.</li>
+    </ol>
+    <details class="mb-3">
+      <summary class="text-secondary">¿Conectas desde ChatGPT u otro cliente sin campo de token?</summary>
+      <label class="form-label mt-2" for="connectUrlToken">URL con token incluido</label>
+      <div class="input-group">
+        <input class="form-control mono" id="connectUrlToken" type="text" readonly value="">
+        <button class="btn btn-ghost" type="button" data-copy-from="connectUrlToken">Copiar</button>
+      </div>
+      <p class="form-text mb-0">Pega solo esta URL como servidor MCP personalizado. El token viaja dentro de la URL: no la compartas.</p>
+    </details>
+    <button class="btn btn-solid btn-lg" type="button" id="btnWaiting">Ya lo pegué en mi IA</button>
+  </div>
+
+  <div class="connect-step" data-step="3">
+    <div class="connect-radar" aria-hidden="true"><span></span><span></span><span></span><i class="bi bi-broadcast"></i></div>
+    <h2 class="h4">Esperando a tu agente…</h2>
+    <p class="text-secondary" id="connectWaitingText">En cuanto tu agente se conecte con tu token, esta pantalla se pondrá verde automáticamente. No cierres esta pestaña.</p>
+    <p class="text-secondary small" id="connectExpired" hidden>El token expiró sin usarse. <button class="btn btn-ghost btn-sm" type="button" id="btnRegenerate">Generar otro token</button></p>
+  </div>
+
+  <div class="connect-step connect-success" data-step="4">
+    <svg class="connect-check" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32"/><path d="M22 37.5 32.5 48 51 27"/></svg>
+    <h2 class="h4">¡Conexión exitosa!</h2>
+    <p class="text-secondary">Tu agente ya está conectado a tu cuenta. Puede crear dominios y trabajar en ellos; pídele lo que quieras. Ideas para empezar:</p>
+    <div class="connect-suggestions">
+      <button class="suggestion-chip" type="button" data-suggestion="Revisa mi cuenta: dime qué dominios tengo, cuánto almacenamiento uso y qué me recomiendas hacer primero.">«Revisa mi cuenta»</button>
+      <button class="suggestion-chip" type="button" data-suggestion="Crea un dominio nuevo para mi segundo negocio y déjalo listo para trabajar.">«Crea un dominio nuevo»</button>
+      <button class="suggestion-chip" type="button" data-suggestion="Actualiza los datos de mi negocio: teléfono, correo, horario y dirección.">«Actualiza mis datos»</button>
+      <button class="suggestion-chip" type="button" data-suggestion="Dime cómo van mis estadísticas de visitas de los últimos 30 días.">«Mis estadísticas»</button>
+    </div>
+    <p class="text-secondary small" id="suggestionCopied" hidden>Mensaje copiado. Pégalo en tu chat con tu agente.</p>
+    <div class="d-flex flex-wrap gap-2 justify-content-center mt-3">
+      <a class="btn btn-solid" href="/dominios">Ver mis dominios</a>
+      <a class="btn btn-ghost" href="/dashboard">Ir al panel</a>
+    </div>
+  </div>
+</section>
+
+<section class="surface-card mt-4" aria-label="Conexión con autorización">
+  <h2 class="h5">O conecta con autorización, sin pegar tokens</h2>
+  <p class="text-secondary">En ChatGPT o Muse, agrega un servidor MCP personalizado con esta URL. Se abrirá {{.AppName}} para que inicies sesión y autorices el acceso a tu cuenta. Tu agente podrá trabajar con las herramientas de esta base desde el chat. Nada más que configurar.</p>
+  <label class="form-label" for="oauthUrl">URL de conexión (MCP)</label>
+  <div class="input-group mb-3">
+    <input class="form-control mono" id="oauthUrl" type="text" readonly value="{{.MCPURL}}">
+    <button class="btn btn-ghost" type="button" data-copy-from="oauthUrl">Copiar</button>
+  </div>
+  <ol class="connect-points">
+    <li><i class="bi bi-1-circle"></i> En ChatGPT: Plugins → agregar servidor MCP personalizado. En Muse: conectores → agregar conector personalizado.</li>
+    <li><i class="bi bi-2-circle"></i> Pega la URL y guarda.</li>
+    <li><i class="bi bi-3-circle"></i> Inicia sesión en {{.AppName}} y pulsa «Autorizar». El acceso aparece en Tokens MCP y puedes revocarlo cuando quieras.</li>
+  </ol>
+</section>
+{{end}}

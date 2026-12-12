@@ -1,0 +1,38 @@
+{{define "content"}}
+{{template "page_header" .}}
+<div class="d-flex align-items-center gap-3 mb-3">
+  <span class="tk-chip ok">Plan actual: Pro</span>
+  <label class="tk-switch ms-auto"><input type="checkbox" id="planAnual"><span></span> Pago anual (2 meses gratis)</label>
+</div>
+<section class="tk-grid tk-grid-3" id="planGrid" aria-label="Planes"></section>
+<script>
+(function () {
+  var planes = [
+    { name: 'Inicio', mensual: 99, features: ['1 proyecto', '2 GB de almacenamiento', '5,000 peticiones/mes', '1 asiento'] },
+    { name: 'Pro', mensual: 199, actual: true, features: ['10 proyectos', '10 GB de almacenamiento', '50,000 peticiones/mes', '10 asientos', 'Dominios personalizados'] },
+    { name: 'Negocio', mensual: 399, features: ['Proyectos ilimitados', '100 GB de almacenamiento', '500,000 peticiones/mes', 'Asientos ilimitados', 'Soporte prioritario'] }
+  ];
+  function paint() {
+    var anual = document.getElementById('planAnual').checked;
+    document.getElementById('planGrid').innerHTML = planes.map(function (p) {
+      var precio = anual ? p.mensual * 10 : p.mensual;
+      return '<article class="tk-card tk-template-card">' +
+        '<p class="tk-kicker mb-1">' + p.name + '</p>' +
+        '<h3 style="font-size:34px">$' + precio.toLocaleString('es') + '<span class="tk-muted" style="font-size:15px"> /' + (anual ? 'año' : 'mes') + '</span></h3>' +
+        '<ul class="tk-list">' + p.features.map(function (f) { return '<li><i class="bi bi-check-lg" style="color:var(--tk-green)"></i> ' + f + '</li>'; }).join('') + '</ul>' +
+        (p.actual ? '<span class="tk-chip ok">Tu plan actual</span>'
+          : '<button class="btn btn-solid" type="button" data-plan="' + p.name + '">Cambiar a ' + p.name + '</button>') +
+        '</article>';
+    }).join('');
+  }
+  document.getElementById('planAnual').addEventListener('change', paint);
+  document.getElementById('planGrid').addEventListener('click', async function (ev) {
+    var b = ev.target.closest('[data-plan]');
+    if (!b) return;
+    if (!await ThowiModal.confirm({ title: 'Cambiar de plan', message: 'Pasarás al plan ' + b.dataset.plan + ' de inmediato y se prorrateará el cobro.', confirmText: 'Cambiar plan' })) return;
+    ThowiModal.toast('Plan cambiado a ' + b.dataset.plan + ' (simulado).');
+  });
+  paint();
+})();
+</script>
+{{end}}

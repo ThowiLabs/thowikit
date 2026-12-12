@@ -488,6 +488,8 @@ body.tk-modal-open { overflow: hidden; }
   font: inherit; white-space: pre; overflow: auto;
 }
 
+.tk-list { list-style: none; padding: 0; margin: 14px 0 18px; display: grid; gap: 9px; color: var(--tk-muted); }
+
 /* Tablas y listas */
 .tk-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .tk-table th {

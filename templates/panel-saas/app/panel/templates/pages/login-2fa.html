@@ -1,0 +1,21 @@
+{{define "content"}}
+<div class="row g-4 align-items-center justify-content-center auth-grid">
+  <div class="col-lg-5">
+    <section class="surface-card auth-card" aria-label="Verificación en dos pasos">
+      <p class="eyebrow mb-1">Un paso más</p>
+      <h1 class="h3">Verificación en dos pasos</h1>
+      <p class="text-secondary">Escribe el código de 6 dígitos de tu app autenticadora.</p>
+      <form id="twoFactorForm" method="post" action="/login/2fa">
+        <input type="hidden" name="_token" value="{{.CSRFToken}}">
+        {{with .Error}}<div class="alert alert-danger" role="alert">{{.}}</div>{{end}}
+        <div class="mb-3">
+          <label class="form-label" for="totpCode">Código</label>
+          <input class="form-control mono fs-4 text-center" id="totpCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000">
+        </div>
+        <button class="btn btn-solid w-100" type="submit">Verificar y entrar</button>
+        <p class="form-text mt-2 mb-0">¿Perdiste tu app autenticadora? Tu administrador puede restablecer tu acceso.</p>
+      </form>
+    </section>
+  </div>
+</div>
+{{end}}

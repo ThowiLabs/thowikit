@@ -1,0 +1,29 @@
+{{define "content"}}
+{{template "page_header" .}}
+<div class="tk-grid tk-grid-3 mb-3">
+  <section class="tk-card"><div class="tk-card-head"><h2 class="tk-card-title">Almacenamiento</h2></div><div id="usoDisco"><div class="tk-skel tk-skel-donut"></div></div></section>
+  <section class="tk-card"><div class="tk-card-head"><h2 class="tk-card-title">Peticiones del mes</h2></div><div id="usoApi"><div class="tk-skel tk-skel-donut"></div></div></section>
+  <section class="tk-card"><div class="tk-card-head"><h2 class="tk-card-title">Miembros del equipo</h2></div><div id="usoEquipo"><div class="tk-skel tk-skel-donut"></div></div></section>
+</div>
+<section class="tk-card" aria-label="Uso por día">
+  <div class="tk-card-head"><h2 class="tk-card-title">Uso de los últimos 30 días</h2><span class="tk-chip info">simulado en JS</span></div>
+  <div id="usoLinea"><div class="tk-skel tk-skel-chart"></div></div>
+</section>
+<script>
+(function () {
+  ThowiCharts.donut(document.getElementById('usoDisco'), [
+    { label: 'Usado', value: 6.4, color: '#2997ff' }, { label: 'Libre', value: 3.6, color: '#2e2e33' }
+  ], { centerValue: '6.4 GB', centerLabel: 'de 10 GB', format: function (v) { return v.toFixed(1) + ' GB'; } });
+  ThowiCharts.donut(document.getElementById('usoApi'), [
+    { label: 'Usadas', value: 38400, color: '#30d158' }, { label: 'Restantes', value: 11600, color: '#2e2e33' }
+  ], { centerValue: '38.4k', centerLabel: 'de 50k', format: function (v) { return v.toLocaleString('es'); } });
+  ThowiCharts.donut(document.getElementById('usoEquipo'), [
+    { label: 'Ocupados', value: 4, color: '#bf5af2' }, { label: 'Libres', value: 6, color: '#2e2e33' }
+  ], { centerValue: '4', centerLabel: 'de 10 asientos' });
+  var points = [];
+  for (var i = 0; i < 30; i++) points.push({ x: i, y: 900 + Math.round(Math.random() * 700 + i * 18) });
+  ThowiCharts.line(document.getElementById('usoLinea'), [{ label: 'Peticiones/día', color: '#2997ff', points: points }],
+    { height: 220, format: function (v) { return v.toFixed(0); } });
+})();
+</script>
+{{end}}

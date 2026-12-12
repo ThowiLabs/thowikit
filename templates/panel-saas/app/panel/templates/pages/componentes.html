@@ -1,0 +1,112 @@
+{{define "content"}}
+{{template "page_header" .}}
+
+<section class="tk-grid tk-grid-2 mb-3" aria-label="Componentes del kit">
+  {{range .KitComponents}}
+  <article class="tk-card tk-template-card">
+    <div class="d-flex align-items-start justify-content-between gap-3">
+      <div>
+        <p class="tk-kicker mb-1">{{.Key}}</p>
+        <h3>{{.Name}}</h3>
+      </div>
+      <span class="tk-chip ok"><span class="tk-dot"></span> {{.StatusLabel}}</span>
+    </div>
+    <p>{{.Description}}</p>
+    <pre class="tk-code">import "{{.Import}}"</pre>
+    <div class="tk-card-foot">
+      {{if eq .Key "terminal"}}<a class="btn btn-ghost btn-sm" href="/terminal">Probar la terminal</a>{{end}}
+      {{if eq .Key "serveradmin"}}<a class="btn btn-ghost btn-sm" href="/servidor">Ver el servidor</a>{{end}}
+      {{if eq .Key "charts"}}<a class="btn btn-ghost btn-sm" href="/servidor">Ver gráficas en vivo</a>{{end}}
+      {{if eq .Key "tables"}}<a class="btn btn-ghost btn-sm" href="/procesos">Ver tabla paginada</a>{{end}}
+      {{if eq .Key "modals"}}<a class="btn btn-ghost btn-sm" href="/procesos">Verlo en Procesos</a>{{end}}
+      {{if eq .Key "forms"}}<a class="btn btn-ghost btn-sm" href="#demo-forms">Ver demo de formularios</a>{{end}}
+      {{if eq .Key "templates"}}<a class="btn btn-ghost btn-sm" href="/plantillas">Ver plantillas</a>{{end}}
+    </div>
+  </article>
+  {{end}}
+</section>
+
+<section class="tk-card" aria-label="Gráficas del kit">
+  <div class="tk-card-head"><h2 class="tk-card-title">Las gráficas, en esta misma página</h2><span class="tk-chip info">charts</span></div>
+  <p class="tk-card-sub">Donut, gauge, barras y línea del componente <span class="tk-mono">charts</span> con datos simulados en el navegador, igual que en <a href="/servidor">Servidor</a>. Clic en las leyendas, pasa el cursor.</p>
+  <div class="tk-grid tk-grid-3">
+    <div data-demo="donut"><div class="tk-skel tk-skel-donut" aria-hidden="true"></div><div class="tk-skel-lines"><span class="tk-skel" style="width:70%"></span><span class="tk-skel" style="width:55%"></span></div></div>
+    <div data-demo="gauge"><div class="tk-skel tk-skel-chart" aria-hidden="true"></div></div>
+    <div data-demo="bars"><div class="tk-skel-lines"><span class="tk-skel" style="width:92%"></span><span class="tk-skel" style="width:78%"></span><span class="tk-skel" style="width:64%"></span><span class="tk-skel" style="width:52%"></span><span class="tk-skel" style="width:40%"></span></div></div>
+  </div>
+  <div class="mt-3" data-demo="line"><div class="tk-skel tk-skel-chart" aria-hidden="true"></div></div>
+</section>
+
+
+<section class="tk-card mt-3" id="demo-forms" aria-label="Formularios del kit">
+  <div class="tk-card-head"><h2 class="tk-card-title">Formularios, en esta misma página</h2><span class="tk-chip info">forms</span></div>
+  <p class="tk-card-sub">Validación en vivo (prueba enviar vacío o con correos y contraseñas que no coincidan), switch y subida con arrastrar y soltar.</p>
+  <div class="tk-grid tk-grid-2">
+    <form id="demoForm" data-tk-form novalidate>
+      <div class="mb-3">
+        <label class="form-label" for="demoEmail">Correo</label>
+        <input class="form-control" id="demoEmail" type="email" required placeholder="tu@correo.com">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="demoPass">Contraseña</label>
+        <input class="form-control" id="demoPass" type="password" minlength="8" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="demoPass2">Repite la contraseña</label>
+        <input class="form-control" id="demoPass2" type="password" data-tk-match="#demoPass" data-tk-match-message="Las contraseñas no coinciden." required>
+      </div>
+      <div class="d-flex align-items-center justify-content-between">
+        <label class="tk-switch"><input type="checkbox" id="demoSwitch" checked><span></span> Avisos por correo</label>
+        <button class="btn btn-solid" type="submit">Guardar</button>
+      </div>
+    </form>
+    <div id="demoDrop"></div>
+  </div>
+</section>
+
+<script src="/kit/assets/simulator.js?v=0.2.2"></script>
+<script src="/kit/assets/serveradmin.js?v=0.2.2"></script>
+<script>
+  (function () {
+    ThowiForms.dropzone(document.getElementById('demoDrop'), { maxMB: 50 });
+    document.getElementById('demoForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      ThowiModal.toast('Formulario válido. Así se vería guardado.');
+    });
+    var donut = null, gauge = null, bars = null, line = null;
+    function initCharts() {
+      if (donut) return;
+      donut = ThowiCharts.donut(document.querySelector('[data-demo="donut"]'), [], {
+        centerLabel: 'RAM usada', format: ThowiServerAdmin.bytes
+      });
+      gauge = ThowiCharts.gauge(document.querySelector('[data-demo="gauge"]'), 0, {
+        max: 100, label: 'CPU', format: function (v) { return v.toFixed(0) + '%'; }
+      });
+      bars = ThowiCharts.bars(document.querySelector('[data-demo="bars"]'), [], {
+        format: function (v) { return v.toFixed(1) + '% CPU'; }
+      });
+      line = ThowiCharts.line(document.querySelector('[data-demo="line"]'), [], {
+        yMax: 100, height: 180, format: function (v) { return v.toFixed(0) + '%'; }
+      });
+    }
+    function poll() {
+      var s = ThowiSim.snapshot();
+      initCharts();
+      donut.update([
+        { label: 'RAM usada', value: s.memUsed, color: '#2997ff' },
+        { label: 'Disponible', value: s.memAvail, color: '#30d158' }
+      ], { centerValue: (s.memTotal ? Math.round(s.memUsed / s.memTotal * 100) : 0) + '%' });
+      gauge.update(s.cpuPercent);
+      bars.update((s.processes || []).slice(0, 5).map(function (p) {
+        return { label: p.name, value: p.cpu };
+      }));
+      line.update([
+        { label: 'CPU %', color: '#2997ff', points: s.history.map(function (p) { return { label: p.label, value: p.cpu }; }) },
+        { label: 'RAM %', color: '#30d158', points: s.history.map(function (p) { return { label: p.label, value: p.mem }; }) }
+      ]);
+      setTimeout(poll, 2000);
+    }
+    poll();
+  })();
+</script>
+{{end}}

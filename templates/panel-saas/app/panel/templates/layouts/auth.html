@@ -1,0 +1,25 @@
+{{define "auth"}}<!doctype html>
+<html lang="es" data-bs-theme="dark">
+{{template "head" .}}
+<body class="auth-body">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="container py-3 d-flex align-items-center justify-content-between">
+    {{template "brand" .}}
+    <nav class="d-flex gap-2" aria-label="Acceso">
+      <a class="btn btn-ghost btn-sm" href="/guia">Guía</a>
+      <a class="btn btn-solid btn-sm" href="/login">Entrar</a>
+    </nav>
+  </header>
+
+  <main class="container pb-5" id="contenido" tabindex="-1">
+    {{template "content" .}}
+  </main>
+
+  <footer class="container pb-4 text-center text-secondary small">
+    {{.AppName}} · Servidor MCP · © {{.Year}}
+  </footer>
+
+  {{template "toast" .}}
+  {{template "auth_scripts" .}}
+</body>
+</html>{{end}}

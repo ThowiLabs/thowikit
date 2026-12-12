@@ -1,0 +1,140 @@
+{{define "content"}}
+{{with .Error}}<div class="alert alert-danger" role="alert">{{.}}</div>{{end}}{{with .Notice}}<div class="alert alert-info" role="alert">{{.}}</div>{{end}}
+{{template "page_header" .}}
+
+<section class="surface-card profile-header mb-4">
+  <div class="d-flex flex-wrap align-items-center gap-3">
+    <span class="avatar avatar-xl">{{.User.Initials}}</span>
+    <div class="flex-grow-1">
+      <h2 class="h4 mb-1">{{.User.Name}}</h2>
+      <p class="text-secondary mb-1">{{.User.Email}} · Miembro desde {{.User.MemberSince}}</p>
+      <p class="mb-0">{{.User.Bio}}</p>
+    </div>
+    <div class="d-flex gap-2">
+      
+      {{if .User.IsAdmin}}{{template "status_pill" (dict "Class" "secondary" "Text" "Administrador")}}{{end}}
+    </div>
+  </div>
+  </section>
+
+<div class="row g-3">
+  <div class="col-lg-3">
+    <nav class="surface-card profile-tabs" aria-label="Secciones del perfil">
+      <a class="profile-tab active" href="#datos"><i class="bi bi-person"></i> Datos personales</a>
+      <a class="profile-tab" href="#seguridad"><i class="bi bi-shield-lock"></i> Seguridad</a>
+      <a class="profile-tab" href="#notificaciones"><i class="bi bi-bell"></i> Notificaciones</a>
+      
+    </nav>
+  </div>
+  <div class="col-lg-9">
+    <section class="surface-card mb-3" id="datos">
+      <h2 class="h5">Datos personales</h2>
+      <form method="post" action="/perfil"><input type="hidden" name="_token" value="{{.CSRFToken}}">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="pfName">Nombre</label>
+            <input class="form-control" id="pfName" name="name" type="text" value="{{.User.Name}}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="pfEmail">Correo</label>
+            <input class="form-control" id="pfEmail" type="email" value="{{.User.Email}}" readonly>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="pfUser">Rol</label>
+            <input class="form-control" id="pfUser" type="text" value="{{if .User.IsAdmin}}Administrador{{else}}Cuenta{{end}}" readonly>
+            
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="pfTz">Zona horaria</label>
+            <select class="form-select" id="pfTz" name="timezone">
+              <option selected>{{.User.Timezone}}</option>
+              <option>America/Bogota (GMT-5)</option>
+              <option>America/Santiago (GMT-4)</option>
+              <option>Europe/Madrid (GMT+1)</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="pfBio">Bio</label>
+            <textarea class="form-control" id="pfBio" name="bio" rows="3">{{.User.Bio}}</textarea>
+          </div>
+        </div>
+        <button class="btn btn-solid mt-3" type="submit">Guardar cambios</button>
+      </form>
+    </section>
+
+    <section class="surface-card mb-3" id="seguridad">
+      <h2 class="h5">Seguridad</h2>
+      <div class="setting-row">
+        <div>
+          <p class="fw-semibold mb-0">Verificación en dos pasos</p>
+          <p class="text-secondary small mb-0">{{if .User.TotpEnabled}}Activa: al iniciar sesión se pide el código de tu app autenticadora.{{else}}Código adicional de tu app autenticadora al iniciar sesión.{{end}}</p>
+        </div>
+        {{if .User.TotpEnabled}}{{template "status_pill" (dict "Class" "success" "Text" "Activa")}}{{else}}{{template "status_pill" (dict "Class" "secondary" "Text" "Inactiva")}}{{end}}
+      </div>
+      {{if .TotpSecret}}
+      <div class="preview-box mt-3" id="totpSetupBox">
+        <p class="small mb-2">Escanea este código QR con tu app autenticadora (Google Authenticator, 1Password…) y escribe abajo el código de 6 dígitos que genere.</p>
+        {{with .TotpQR}}<div class="text-center mb-2"><img id="totpQR" src="{{.}}" width="200" height="200" alt="Código QR para tu app autenticadora" class="rounded bg-white p-2"></div>{{end}}
+        <label class="form-label" for="totpSecret">¿No puedes escanear? Escribe esta clave</label>
+        <div class="input-group mb-2"><input class="form-control mono" id="totpSecret" type="text" readonly value="{{.TotpSecret}}"><button class="btn btn-ghost" type="button" data-copy-from="totpSecret" aria-label="Copiar clave"><i class="bi bi-clipboard"></i></button></div>
+        <form method="post" action="/perfil/2fa/activar" class="d-flex gap-2 align-items-end"><input type="hidden" name="_token" value="{{.CSRFToken}}">
+          <div><label class="form-label" for="totpConfirm">Código de confirmación</label><input class="form-control mono" id="totpConfirm" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000"></div>
+          <button class="btn btn-solid" type="submit">Activar</button>
+        </form>
+      </div>
+      {{else if .User.TotpEnabled}}
+      <button class="btn btn-ghost mt-3" type="button" data-bs-toggle="modal" data-bs-target="#totpDisableModal">Desactivar verificación en dos pasos</button>
+      {{else}}
+      {{if .User.TotpHasSecret}}<p class="form-text mt-2 mb-0">Tu verificación está desactivada (puede haberla desactivado tu administrador). Reactívala con la misma app: escanea el QR y confirma el código.</p>{{end}}
+      <form method="post" action="/perfil/2fa/setup" class="mt-3 d-flex gap-2 flex-wrap"><input type="hidden" name="_token" value="{{.CSRFToken}}"><button class="btn btn-solid" type="submit" id="btnTotpSetup">{{if .User.TotpHasSecret}}Reactivar con código QR{{else}}Activar verificación en dos pasos{{end}}</button>{{if .User.TotpHasSecret}}<button class="btn btn-ghost" type="submit" name="nueva" value="1">Generar clave nueva</button>{{end}}</form>
+      {{end}}
+      <div class="setting-row">
+        <div>
+          <p class="fw-semibold mb-0">Sesión actual</p>
+          <p class="text-secondary small mb-0">Este navegador · {{.User.Timezone}}</p>
+        </div>
+        {{template "status_pill" (dict "Class" "success" "Text" "Activa")}}
+      </div>
+      <form class="mt-3" method="post" action="/perfil/password"><input type="hidden" name="_token" value="{{.CSRFToken}}">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="pfCurrent">Contraseña actual</label><input class="form-control mb-3" id="pfCurrent" name="current_password" type="password" autocomplete="current-password" required placeholder="Tu contraseña actual"><label class="form-label" for="pfPass">Nueva contraseña</label>
+            <input class="form-control" id="pfPass" name="password" type="password" minlength="10" autocomplete="new-password" placeholder="Mínimo 10 caracteres">
+          </div>
+          <div class="col-md-6 d-flex align-items-end">
+            <button class="btn btn-ghost" type="submit">Cambiar contraseña</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="surface-card" id="notificaciones">
+      <h2 class="h5">Notificaciones</h2>
+      <p class="text-secondary small">Controla qué avisos aparecen en la campana del panel.</p>
+      <form method="post" action="/perfil/notificaciones"><input type="hidden" name="_token" value="{{.CSRFToken}}">
+      
+      
+      <div class="setting-row">
+        <div><p class="fw-semibold mb-0">Accesos MCP</p><p class="text-secondary small mb-0">Recordatorio de revisar tus tokens y conexiones.</p></div>
+        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="swTok" name="notify_tokens" value="1" {{if .User.NotifyTokens}}checked{{end}}><label class="form-check-label visually-hidden" for="swTok">Tokens</label></div>
+      </div>
+      <button class="btn btn-solid mt-3" type="submit">Guardar preferencias</button>
+      </form>
+    </section>
+
+    <div class="modal fade" id="totpDisableModal" tabindex="-1" aria-labelledby="totpDisableLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered"><div class="modal-content surface-card">
+        <form method="post" action="/perfil/2fa/desactivar"><input type="hidden" name="_token" value="{{.CSRFToken}}">
+          <div class="modal-header"><h2 class="modal-title h5 mb-0" id="totpDisableLabel">Desactivar verificación en dos pasos</h2><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+          <div class="modal-body">
+            <p class="small text-secondary">Confirma con tu contraseña y un código vigente de tu app.</p>
+            <div class="mb-3"><label class="form-label" for="totpDisPass">Contraseña</label><input class="form-control" id="totpDisPass" name="password" type="password" autocomplete="current-password" required></div>
+            <div><label class="form-label" for="totpDisCode">Código</label><input class="form-control mono" id="totpDisCode" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000"></div>
+          </div>
+          <div class="modal-footer"><button class="btn btn-ghost" type="button" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-solid" type="submit">Desactivar</button></div>
+        </form>
+      </div></div>
+    </div>
+  </div>
+</div>
+{{end}}

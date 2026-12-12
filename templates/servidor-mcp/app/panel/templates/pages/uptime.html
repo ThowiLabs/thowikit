@@ -1,0 +1,49 @@
+{{define "content"}}
+{{template "page_header" .}}
+<div class="d-flex flex-wrap gap-2 mb-3" id="upSummary"><span class="tk-skel tk-skel-text" style="width:180px"></span></div>
+<section class="tk-grid tk-grid-2" id="upGrid" aria-label="Monitores">
+  <div class="tk-card"><div class="tk-skel-lines"><span class="tk-skel" style="width:60%"></span><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:74%"></span></div></div>
+  <div class="tk-card"><div class="tk-skel-lines"><span class="tk-skel" style="width:60%"></span><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:74%"></span></div></div>
+</section>
+<script src="/kit/assets/simulator.js?v=0.2.2"></script>
+<script>
+(function () {
+  function el(id) { return document.getElementById(id); }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>\"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var charts = {};
+  function paint() {
+    var list = ThowiSim.uptime.list();
+    var up = list.filter(function (m) { return m.up; }).length;
+    el('upSummary').innerHTML = '<span class="tk-chip ' + (up === list.length ? 'ok' : 'warn') + '">' + up + ' de ' + list.length + ' en línea</span>' +
+      '<span class="tk-chip info">simulado en JS</span>';
+    if (!el('upGrid').dataset.ready) {
+      el('upGrid').dataset.ready = '1';
+      el('upGrid').innerHTML = list.map(function (m) {
+        return '<article class="tk-card"><div class="tk-card-head"><h2 class="tk-card-title">' + esc(m.name) + '</h2>' +
+          '<span class="tk-chip ms-auto" data-state="' + esc(m.name) + '"></span></div>' +
+          '<p class="tk-card-sub tk-mono">' + esc(m.url) + '</p>' +
+          '<div data-chart="' + esc(m.name) + '"></div>' +
+          '<div class="d-flex gap-2 mt-2" data-meta="' + esc(m.name) + '"></div></article>';
+      }).join('');
+      list.forEach(function (m) {
+        charts[m.name] = ThowiCharts.line(document.querySelector('[data-chart="' + m.name + '"]'), [], {
+          height: 120, format: function (v) { return v.toFixed(0) + ' ms'; }
+        });
+      });
+    }
+    list.forEach(function (m) {
+      var state = document.querySelector('[data-state="' + m.name + '"]');
+      state.className = 'tk-chip ms-auto ' + (m.up ? 'ok' : 'danger');
+      state.innerHTML = '<span class="tk-live-dot"></span> ' + (m.up ? 'en línea' : 'caído');
+      document.querySelector('[data-meta="' + m.name + '"]').innerHTML =
+        '<span class="tk-chip">' + (m.up ? m.latency + ' ms' : 'sin respuesta') + '</span>' +
+        '<span class="tk-chip">' + m.uptime.toFixed(2) + '% uptime 30 días</span>';
+      charts[m.name].update([{ label: 'Latencia', color: m.up ? '#30d158' : '#ff375f',
+        points: m.history.map(function (v, i) { return { x: i, y: v }; }) }]);
+    });
+  }
+  paint();
+  setInterval(function () { if (!document.hidden) paint(); }, 3000);
+})();
+</script>
+{{end}}

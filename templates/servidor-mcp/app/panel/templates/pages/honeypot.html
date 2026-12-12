@@ -1,0 +1,146 @@
+{{define "content"}}
+{{template "page_header" .}}
+
+<div class="d-flex flex-wrap gap-2 mb-3" aria-label="Resumen del honeypot">
+  <span class="tk-chip warn" id="hpTotal"><span class="tk-skel tk-skel-text" style="width:130px"></span></span>
+  <span class="tk-chip" id="hpIPs"><span class="tk-skel tk-skel-text" style="width:110px"></span></span>
+  <span class="tk-chip" id="hpPorts"><span class="tk-skel tk-skel-text" style="width:120px"></span></span>
+  <span class="tk-chip ok ms-auto" id="hpState"><span class="tk-live-dot"></span> activo</span>
+  <button class="btn btn-ghost btn-sm" type="button" id="hpToggle">Pausar</button>
+</div>
+
+<section class="tk-card mb-3" aria-label="Exponer puerto señuelo">
+  <div class="tk-card-head"><h2 class="tk-card-title">Exponer un servidor falso</h2><span class="tk-chip info">simulado en JS</span></div>
+  <p class="tk-card-sub">Define qué puertos actúan como señuelo (SSH falso u otro servicio). En esta plantilla no se abre ningún puerto real: los intentos de bots se simulan en el navegador.</p>
+  <form id="hpForm" data-tk-form class="row g-3">
+    <div class="col-md-2">
+      <label class="form-label" for="hpPort">Puerto</label>
+      <input class="form-control" id="hpPort" type="number" min="1" max="65535" placeholder="2222" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="hpService">Servicio falso</label>
+      <select class="form-select" id="hpService">
+        <option>SSH falso</option><option>Telnet falso</option>
+        <option>MySQL falso</option><option>Redis falso</option>
+        <option>FTP falso</option><option>HTTP falso</option>
+      </select>
+    </div>
+    <div class="col-md-5">
+      <label class="form-label" for="hpBanner">Banner que ve el bot</label>
+      <input class="form-control tk-mono" id="hpBanner" value="SSH-2.0-OpenSSH_9.6p1 Debian-2">
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+      <button class="btn btn-solid w-100" type="submit"><i class="bi bi-plus-lg"></i> Exponer</button>
+    </div>
+  </form>
+</section>
+
+<div class="tk-grid tk-grid-2 mb-3">
+  <section class="tk-card" aria-label="Intentos por puerto">
+    <div class="tk-card-head"><h2 class="tk-card-title">Intentos por puerto</h2></div>
+    <div id="hpDonut"><div class="tk-skel tk-skel-donut" aria-hidden="true"></div></div>
+  </section>
+  <section class="tk-card" aria-label="Puertos atacados">
+    <div class="tk-card-head"><h2 class="tk-card-title">Puertos atacados</h2></div>
+    <div id="hpTable"><div class="tk-skel-lines"><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:72%"></span><span class="tk-skel" style="width:80%"></span><span class="tk-skel" style="width:64%"></span></div></div>
+  </section>
+</div>
+
+<section class="tk-card" aria-label="Intentos recientes de bots">
+  <div class="tk-card-head">
+    <h2 class="tk-card-title">Intentos recientes</h2>
+    <span class="tk-chip warn" id="hpFeedState"><span class="tk-live-dot"></span> en vivo</span>
+  </div>
+  <div class="tk-live-output" id="hpFeed" style="height:280px; white-space:normal"></div>
+</section>
+
+<script src="/kit/assets/simulator.js?v=0.2.2"></script>
+<script src="/kit/assets/tables.js?v=0.2.2"></script>
+<script>
+(function () {
+  function el(id) { return document.getElementById(id); }
+  function esc(t) {
+    return String(t == null ? '' : t).replace(/[&<>\"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  var colors = ['#ff9f0a', '#ff375f', '#bf5af2', '#2997ff', '#30d158', '#64d2ff', '#ffd60a'];
+  var donut = null;
+  var tabla = ThowiTable.mount(el('hpTable'), {
+    pageSize: 5, pageSizes: [5, 10, 25], search: false,
+    emptyText: 'Ningún puerto expuesto.',
+    columns: [
+      { key: 'port', label: 'Puerto', sortable: true, className: 'tk-mono',
+        render: function (p) { return p.port + '/tcp'; } },
+      { key: 'service', label: 'Servicio', sortable: true },
+      { key: 'attempts', label: 'Intentos', sortable: true, className: 'tk-mono',
+        render: function (p) { return p.attempts.toLocaleString('es') + ' (' + p.share.toFixed(1) + '%)'; } },
+      { key: 'acciones', label: '', className: 'text-end', render: function (p) {
+          return '<button class="tk-icon-btn" data-remove="' + p.port + '" title="Dejar de exponer" aria-label="Dejar de exponer el puerto ' + p.port + '"><i class="bi bi-trash"></i></button>';
+        } }
+    ],
+    rows: []
+  });
+  function paintFeed(feed) {
+    el('hpFeed').innerHTML = feed.map(function (a) {
+      return '<div><span class="at">' + esc(a.at) + '</span> ' +
+        '<span class="cmd">' + esc(a.ip) + '</span> (' + esc(a.country) + ') → ' +
+        '<strong>' + a.port + '/tcp</strong> ' + esc(a.service) +
+        ' · usuario <span class="tk-mono">' + esc(a.user) + '</span>' +
+        ' · clave <span class="tk-mono">' + esc(a.password) + '</span></div>';
+    }).join('') || '<div class="tk-muted">Sin intentos todavía.</div>';
+  }
+  function paint(st) {
+    el('hpTotal').textContent = st.total.toLocaleString('es') + ' intentos de bots';
+    el('hpIPs').textContent = st.uniqueIPs.toLocaleString('es') + ' IPs únicas';
+    el('hpPorts').textContent = st.ports.length + ' puertos expuestos';
+    el('hpState').className = 'tk-chip ms-auto ' + (st.enabled ? 'ok' : 'warn');
+    el('hpState').innerHTML = '<span class="tk-live-dot"></span> ' + (st.enabled ? 'activo' : 'pausado');
+    el('hpToggle').textContent = st.enabled ? 'Pausar' : 'Activar';
+    el('hpFeedState').innerHTML = '<span class="tk-live-dot"></span> ' + (st.enabled ? 'en vivo' : 'pausado');
+    tabla.setRows(st.ports);
+    if (!donut) {
+      donut = ThowiCharts.donut(el('hpDonut'), [], { centerLabel: 'intentos' });
+    }
+    donut.update(st.ports.map(function (p, i) {
+      return { label: p.port + '/tcp ' + p.service, value: p.attempts, color: colors[i % colors.length] };
+    }), { centerValue: st.total.toLocaleString('es') });
+    paintFeed(st.feed);
+  }
+  el('hpForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    try {
+      var st = ThowiSim.honeypot.addPort({
+        port: el('hpPort').value, service: el('hpService').value, banner: el('hpBanner').value.trim()
+      });
+      paint(st);
+      ThowiModal.toast('Puerto ' + el('hpPort').value + ' expuesto como ' + el('hpService').value + '.');
+      el('hpPort').value = '';
+    } catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
+  });
+  el('hpTable').addEventListener('click', async function (ev) {
+    var b = ev.target.closest('[data-remove]');
+    if (!b) return;
+    var port = parseInt(b.dataset.remove, 10);
+    if (!await ThowiModal.confirm({
+      title: 'Dejar de exponer puerto',
+      message: 'El puerto ' + port + '/tcp dejará de actuar como señuelo y saldrá de las estadísticas.',
+      confirmText: 'Dejar de exponer', danger: true
+    })) return;
+    paint(ThowiSim.honeypot.removePort(port));
+    ThowiModal.toast('Puerto ' + port + ' retirado del honeypot.');
+  });
+  el('hpToggle').addEventListener('click', function () {
+    var st = ThowiSim.honeypot.status();
+    paint(ThowiSim.honeypot.setEnabled(!st.enabled));
+    ThowiModal.toast(st.enabled ? 'Honeypot pausado.' : 'Honeypot activo.');
+  });
+  paint(ThowiSim.honeypot.status());
+  setInterval(function () {
+    if (document.hidden) return;
+    var fresh = ThowiSim.honeypot.tick();
+    if (fresh.length) paint(ThowiSim.honeypot.status());
+  }, 2600);
+})();
+</script>
+{{end}}

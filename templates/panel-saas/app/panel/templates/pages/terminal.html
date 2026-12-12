@@ -1,0 +1,81 @@
+{{define "content"}}
+<link href="/kit/assets/xterm.css?v=0.2.2" rel="stylesheet">
+
+<section class="tk-term-shell" id="tkTermShell" aria-label="Terminal del servidor">
+  <div class="tk-term-bar">
+    <span class="tk-term-dots" aria-hidden="true"><span class="r"></span><span class="y"></span><span class="g"></span></span>
+    <span class="tk-term-title">terminal · {{.AppName}}</span>
+    <span class="tk-chip" id="tkTermStatus"><span class="tk-dot"></span> conectando…</span>
+    <div class="tk-term-actions">
+      <button class="tk-icon-btn" type="button" id="tkTermFull" title="Pantalla completa" aria-label="Pantalla completa"><i class="bi bi-arrows-fullscreen"></i></button>
+      <div class="tk-term-menu">
+        <button class="tk-icon-btn" type="button" id="tkTermMenuBtn" title="Más acciones" aria-label="Más acciones" aria-haspopup="menu" aria-expanded="false"><i class="bi bi-three-dots-vertical"></i></button>
+        <div class="tk-menu" id="tkTermMenu" role="menu" hidden>
+          <button type="button" role="menuitem" id="tkTermClear"><i class="bi bi-eraser"></i> Limpiar pantalla</button>
+          <button type="button" role="menuitem" id="tkTermNew"><i class="bi bi-plus-lg"></i> Nueva sesión</button>
+          <button type="button" role="menuitem" class="danger" id="tkTermClose"><i class="bi bi-x-lg"></i> Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tk-term-skel" id="tkTermSkel" aria-hidden="true"><span class="tk-skel" style="width:46%"></span><span class="tk-skel" style="width:68%"></span><span class="tk-skel" style="width:34%"></span><span class="tk-skel" style="width:58%"></span><span class="tk-skel" style="width:26%"></span></div>
+  <div class="tk-term-body" id="tkTerm"></div>
+</section>
+
+<script src="/kit/assets/xterm.js?v=0.2.2"></script>
+<script src="/kit/assets/addon-fit.js?v=0.2.2"></script>
+<script src="/kit/assets/terminal.js?v=0.2.2"></script>
+<script>
+  (function () {
+    var shell = document.getElementById('tkTermShell');
+    var chip = document.getElementById('tkTermStatus');
+    var labels = {
+      conectando: ['conectando…', ''],
+      conectada: ['conectada', 'ok'],
+      reconectando: ['reconectando…', 'warn'],
+      cerrada: ['sesión cerrada', 'warn'],
+      error: ['sin conexión', 'warn']
+    };
+    var t = ThowiTerminal.mount(document.getElementById('tkTerm'), {
+      base: '/terminal',
+      csrf: '{{.CSRFToken}}',
+      onStatus: function (estado) {
+        var l = labels[estado] || [estado, ''];
+        chip.className = 'tk-chip ' + l[1];
+        chip.innerHTML = '<span class="tk-dot"></span> ' + l[0];
+        if (estado !== 'conectando') { var sk = document.getElementById('tkTermSkel'); if (sk) sk.remove(); }
+      }
+    });
+
+    var menu = document.getElementById('tkTermMenu');
+    var menuBtn = document.getElementById('tkTermMenuBtn');
+    function closeMenu() { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); }
+    menuBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      menu.hidden = !menu.hidden;
+      menuBtn.setAttribute('aria-expanded', String(!menu.hidden));
+    });
+    document.addEventListener('click', function (e) {
+      if (!menu.hidden && !menu.contains(e.target)) closeMenu();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+
+    document.getElementById('tkTermClear').addEventListener('click', function () { closeMenu(); t.limpiar(); t.enfocar(); });
+    document.getElementById('tkTermNew').addEventListener('click', function () { closeMenu(); t.nueva(); });
+    document.getElementById('tkTermClose').addEventListener('click', function () { closeMenu(); t.cerrar(); });
+
+    var fullBtn = document.getElementById('tkTermFull');
+    fullBtn.addEventListener('click', function () {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (shell.requestFullscreen) shell.requestFullscreen();
+    });
+    document.addEventListener('fullscreenchange', function () {
+      var full = !!document.fullscreenElement;
+      fullBtn.innerHTML = '<i class="bi ' + (full ? 'bi-fullscreen-exit' : 'bi-arrows-fullscreen') + '"></i>';
+      fullBtn.title = full ? 'Salir de pantalla completa' : 'Pantalla completa';
+      fullBtn.setAttribute('aria-label', fullBtn.title);
+      t.enfocar();
+    });
+  })();
+</script>
+{{end}}

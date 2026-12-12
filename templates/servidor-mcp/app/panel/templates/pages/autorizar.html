@@ -1,0 +1,38 @@
+{{define "content"}}
+<div class="row g-4 align-items-center justify-content-center auth-grid">
+  <div class="col-lg-6">
+    <section class="surface-card auth-card" aria-label="Autorizar acceso">
+      <p class="eyebrow mb-1">Autorización</p>
+      <h1 class="h3">¿Autorizas a {{.OAuthClientName}}?</h1>
+      <p class="text-secondary">Quiere conectarse a {{.AppName}} para trabajar con tu cuenta por MCP, con los permisos que marques. Podrás revocar el acceso cuando quieras desde Tokens MCP.</p>
+      {{with .Error}}<div class="alert alert-danger" role="alert">{{.}}</div>{{end}}
+      <form id="oauthForm" method="post" action="/oauth/authorize">
+        <input type="hidden" name="_token" value="{{.CSRFToken}}">
+        <input type="hidden" name="client_id" value="{{.OAuthClientID}}">
+        <input type="hidden" name="redirect_uri" value="{{.OAuthRedirect}}">
+        <input type="hidden" name="state" value="{{.OAuthState}}">
+        <input type="hidden" name="code_challenge" value="{{.OAuthChallenge}}">
+        
+        <fieldset class="mb-3">
+          <legend class="form-label">Permisos</legend>
+          <div class="row g-2">
+            {{range .OAuthScopeOpts}}
+            <div class="col-md-6">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="scope-{{.Value}}" name="scopes" value="{{.Value}}" {{if .Checked}}checked{{end}}>
+                <label class="form-check-label" for="scope-{{.Value}}">{{.Label}}</label>
+              </div>
+            </div>
+            {{end}}
+          </div>
+        </fieldset>
+        <div class="d-flex gap-2 justify-content-end">
+          <button class="btn btn-ghost" type="submit" name="decision" value="cancel">Cancelar</button>
+          <button class="btn btn-primary" type="submit" name="decision" value="allow" id="btnAuthorize">Autorizar</button>
+        </div>
+      </form>
+
+    </section>
+  </div>
+</div>
+{{end}}

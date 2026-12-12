@@ -1,0 +1,8 @@
+.env
+mcpbase
+mcpbase-dist
+storage/*.sqlite
+storage/*.sqlite-*
+node_modules/
+public/build/
+tests/feature/storage/

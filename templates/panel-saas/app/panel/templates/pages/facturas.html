@@ -1,0 +1,34 @@
+{{define "content"}}
+{{template "page_header" .}}
+<section class="tk-card" aria-label="Facturas">
+  <div class="tk-card-head"><h2 class="tk-card-title">Facturas</h2><span class="tk-chip info">simulado en JS</span></div>
+  <div id="facturasTable"><div class="tk-skel-lines"><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:74%"></span></div></div>
+</section>
+<script src="/kit/assets/tables.js?v=0.2.2"></script>
+<script>
+(function () {
+  var rows = [];
+  var meses = ['dic', 'nov', 'oct', 'sep', 'ago', 'jul', 'jun', 'may'];
+  meses.forEach(function (m, i) {
+    rows.push({ folio: 'F-2026-' + (120 - i), fecha: '1 ' + m + ' 2026', concepto: 'Plan Pro mensual', total: 199, estado: i === 0 ? 'pendiente' : 'pagada' });
+  });
+  ThowiTable.mount(document.getElementById('facturasTable'), {
+    pageSize: 5, pageSizes: [5, 10, 25], search: true, searchKeys: ['folio', 'concepto', 'estado'],
+    searchPlaceholder: 'Buscar factura…', emptyText: 'Sin facturas.',
+    columns: [
+      { key: 'folio', label: 'Folio', sortable: true, className: 'tk-mono' },
+      { key: 'fecha', label: 'Fecha', sortable: true },
+      { key: 'concepto', label: 'Concepto' },
+      { key: 'total', label: 'Total', sortable: true, className: 'tk-mono', render: function (f) { return '$' + f.total.toLocaleString('es') + ' MXN'; } },
+      { key: 'estado', label: 'Estado', render: function (f) { return '<span class="tk-chip ' + (f.estado === 'pagada' ? 'ok' : 'warn') + '">' + f.estado + '</span>'; } },
+      { key: 'acciones', label: '', className: 'text-end', render: function (f) {
+          return '<button class="tk-icon-btn" data-pdf="' + f.folio + '" title="Descargar PDF" aria-label="Descargar ' + f.folio + '"><i class="bi bi-filetype-pdf"></i></button>'; } }
+    ], rows: rows
+  });
+  document.getElementById('facturasTable').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-pdf]');
+    if (b) ThowiModal.toast('Descargando ' + b.dataset.pdf + '.pdf (simulado).');
+  });
+})();
+</script>
+{{end}}

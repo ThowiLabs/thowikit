@@ -1,0 +1,56 @@
+{{define "content"}}
+{{template "page_header" .}}
+<section class="tk-card mb-3" aria-label="Invitar al equipo">
+  <div class="tk-card-head"><h2 class="tk-card-title">Invitar a tu equipo</h2><span class="tk-chip info">simulado en JS</span></div>
+  <form id="inviteForm" data-tk-form class="row g-3">
+    <div class="col-md-6"><label class="form-label" for="inviteEmail">Correo</label>
+      <input class="form-control" id="inviteEmail" type="email" placeholder="persona@empresa.com" required></div>
+    <div class="col-md-3"><label class="form-label" for="inviteRole">Rol</label>
+      <select class="form-select" id="inviteRole"><option>Miembro</option><option>Administrador</option><option>Solo lectura</option></select></div>
+    <div class="col-md-3 d-flex align-items-end"><button class="btn btn-solid w-100" type="submit">Enviar invitación</button></div>
+  </form>
+</section>
+<section class="tk-card" aria-label="Equipo">
+  <div class="tk-card-head"><h2 class="tk-card-title">Equipo</h2></div>
+  <div id="equipoTable"><div class="tk-skel-lines"><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:74%"></span></div></div>
+</section>
+<script src="/kit/assets/tables.js?v=0.2.2"></script>
+<script>
+(function () {
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>\"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var rows = [
+    { name: 'Siete', email: 'siete@ejemplo.com', role: 'Propietario', state: 'activo' },
+    { name: 'Ana López', email: 'ana@ejemplo.com', role: 'Administrador', state: 'activo' },
+    { name: 'Luis Pérez', email: 'luis@ejemplo.com', role: 'Miembro', state: 'activo' },
+    { name: 'María Ruiz', email: 'maria@ejemplo.com', role: 'Solo lectura', state: 'invitación pendiente' }
+  ];
+  var tabla = ThowiTable.mount(document.getElementById('equipoTable'), {
+    pageSize: 5, pageSizes: [5, 10, 25], search: true, searchKeys: ['name', 'email', 'role'],
+    searchPlaceholder: 'Buscar miembro…', emptyText: 'Sin miembros.',
+    columns: [
+      { key: 'name', label: 'Persona', sortable: true, render: function (m) { return '<strong>' + esc(m.name) + '</strong><br><span class="tk-muted">' + esc(m.email) + '</span>'; } },
+      { key: 'role', label: 'Rol', sortable: true },
+      { key: 'state', label: 'Estado', render: function (m) { return '<span class="tk-chip ' + (m.state === 'activo' ? 'ok' : 'warn') + '">' + esc(m.state) + '</span>'; } },
+      { key: 'acciones', label: '', className: 'text-end', render: function (m) {
+          return m.role === 'Propietario' ? '' : '<button class="tk-icon-btn" data-remove="' + esc(m.email) + '" title="Quitar del equipo" aria-label="Quitar a ' + esc(m.name) + '"><i class="bi bi-person-dash"></i></button>'; } }
+    ], rows: rows
+  });
+  document.getElementById('inviteForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var email = document.getElementById('inviteEmail').value.trim();
+    rows.push({ name: email.split('@')[0], email: email, role: document.getElementById('inviteRole').value, state: 'invitación pendiente' });
+    tabla.setRows(rows);
+    ThowiModal.toast('Invitación enviada a ' + email + ' (simulado).');
+    document.getElementById('inviteEmail').value = '';
+  });
+  document.getElementById('equipoTable').addEventListener('click', async function (ev) {
+    var b = ev.target.closest('[data-remove]');
+    if (!b) return;
+    if (!await ThowiModal.confirm({ title: 'Quitar del equipo', message: b.dataset.remove + ' perderá el acceso de inmediato.', confirmText: 'Quitar', danger: true })) return;
+    rows = rows.filter(function (m) { return m.email !== b.dataset.remove; });
+    tabla.setRows(rows);
+    ThowiModal.toast('Miembro eliminado del equipo.');
+  });
+})();
+</script>
+{{end}}

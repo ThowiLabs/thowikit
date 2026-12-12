@@ -1,0 +1,52 @@
+{{define "content"}}
+{{template "page_header" .}}
+
+<section class="tk-card mb-3" aria-label="Cómo funciona el kit">
+  <p class="tk-kicker mb-1">ThowiKit · tres capas</p>
+  <h2 class="h4 mb-2">Un diseño, componentes importables y plantillas listas. <span class="tk-accent">Sin rehacer nada en cada proyecto.</span></h2>
+  <div class="tk-grid tk-grid-3 mt-3">
+    <div>
+      <h3 class="tk-card-title">1 · Sistema de diseño</h3>
+      <p class="tk-card-sub mb-0">Tu estilo estándar Apple dark como paquete: cada proyecto nace viéndose igual, sin diseño nuevo.</p>
+    </div>
+    <div>
+      <h3 class="tk-card-title">2 · Componentes</h3>
+      <p class="tk-card-sub mb-0">Terminal, servidor, gráficas, auth, OAuth+MCP… módulos chicos que se importan solo si el proyecto los necesita.</p>
+    </div>
+    <div>
+      <h3 class="tk-card-title">3 · Plantillas</h3>
+      <p class="tk-card-sub mb-0">Proyectos completos con las capas anteriores ya conectadas. Copiar, ajustar el <span class="tk-mono">.env</span> y arrancar.</p>
+    </div>
+  </div>
+  <p class="tk-small tk-muted mt-3 mb-0">Regla del kit: lo genérico entra aquí; la ventaja comercial de cada producto se queda en el producto. Así el código abierto no regala el negocio, y un arreglo de seguridad se propaga subiendo la versión del kit.</p>
+</section>
+
+<section class="tk-grid tk-grid-2" aria-label="Plantillas del kit">
+  {{range .KitTemplates}}
+  <article class="tk-card tk-template-card">
+    <div class="d-flex align-items-start justify-content-between gap-3">
+      <div>
+        <p class="tk-kicker mb-1">templates/{{.Key}}</p>
+        <h3>{{.Name}}</h3>
+      </div>
+      <span class="tk-chip {{if eq .Status "lista"}}ok{{else if eq .Status "en curso"}}info{{else}}warn{{end}}"><span class="tk-dot"></span> {{.StatusLabel}}</span>
+    </div>
+    <p><strong style="color:var(--tk-text)">{{.Tagline}}</strong></p>
+    <p>{{.Description}}</p>
+    <div class="tk-tags">
+      {{range .Components}}<span class="tk-tag">{{.}}</span>{{end}}
+    </div>
+    <pre class="tk-code">{{.Use}}</pre>
+    <div class="tk-card-foot">
+      {{if eq .Key "servidor-admin"}}
+      <span class="tk-chip ok"><span class="tk-live-dot"></span> Estás usando esta plantilla ahora</span>
+      <a class="btn btn-ghost btn-sm" href="/servidor">Ver servidor</a>
+      <a class="btn btn-ghost btn-sm" href="/terminal">Abrir terminal</a>
+      {{else}}
+      <span class="tk-small tk-muted">Se extrae cuando un proyecto real la pida por segunda vez.</span>
+      {{end}}
+    </div>
+  </article>
+  {{end}}
+</section>
+{{end}}

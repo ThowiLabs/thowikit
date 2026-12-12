@@ -1,0 +1,78 @@
+{{define "content"}}
+{{with .Error}}<div class="alert alert-danger" role="alert">{{.}}</div>{{end}}{{with .Notice}}<div class="alert alert-info" role="alert">{{.}}</div>{{end}}
+{{template "page_header" .}}
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <section class="surface-card mb-3" aria-label="Instalación">
+      <h2 class="h5">Instalación</h2>
+      <div class="setting-row">
+        <div><p class="fw-semibold mb-0">Nombre</p><p class="text-secondary small mb-0">Se muestra en el panel, en el título y al conectar clientes MCP</p></div>
+        <form method="post" action="/admin/sistema/appname" class="d-flex gap-2 align-items-center"><input type="hidden" name="_token" value="{{.CSRFToken}}">
+          <input class="form-control" id="appName" name="app_name" type="text" value="{{.System.AppName}}" maxlength="60" aria-label="Nombre de la instalación">
+          <button class="btn btn-ghost btn-sm" type="submit">Guardar</button>
+        </form>
+      </div>
+      <div class="setting-row">
+        <div><p class="fw-semibold mb-0">URL del MCP</p><p class="text-secondary small mb-0 mono">{{.MCPURL}}</p></div>
+        <button class="btn btn-ghost btn-sm btn-icon-only" type="button" data-copy="{{.MCPURL}}" data-bs-toggle="tooltip" data-bs-placement="top" title="Copiar" aria-label="Copiar URL del MCP"><i class="bi bi-clipboard"></i></button>
+      </div>
+      <div class="setting-row">
+        <div><p class="fw-semibold mb-0">Versión</p><p class="text-secondary small mb-0">{{.System.Version}}</p></div>
+      </div>
+      <div class="setting-row">
+        <div><p class="fw-semibold mb-0">Cuentas / tokens activos</p><p class="text-secondary small mb-0">{{.System.Accounts}} cuentas · {{.System.Tokens}} tokens MCP activos</p></div>
+      </div>
+    </section>
+
+    <section class="surface-card" aria-label="Seguridad de acceso">
+      <h2 class="h5">Seguridad de acceso</h2>
+      <div class="setting-row">
+        <div><p class="fw-semibold mb-0">Rate limit por IP</p><p class="text-secondary small mb-0">Intentos fallidos de login, /setup, 2FA y recuperación por hora</p></div>
+        <form method="post" action="/admin/sistema/ratelimit" class="d-flex gap-2 align-items-center"><input type="hidden" name="_token" value="{{.CSRFToken}}">
+          <input class="form-control w-auto mono" id="rateLimitN" name="per_hour" type="number" min="1" max="60" value="{{.System.RateLimitN}}" aria-label="Intentos por hora por IP">
+          <button class="btn btn-ghost btn-sm" type="submit">Guardar</button>
+        </form>
+      </div>
+      <div class="setting-row">
+        <div><p class="fw-semibold mb-0">/setup inicial</p><p class="text-secondary small mb-0">{{.System.SetupStatus}}</p></div>
+        {{template "status_pill" (dict "Class" "success" "Text" "Seguro")}}
+      </div>
+      <p class="form-text mb-0">El PIN de /setup vive en <span class="mono">.env</span> como <span class="mono">PIN=</span> y nunca se muestra en el panel. Las cuentas las crea el administrador desde Admin · Cuentas.</p>
+    </section>
+  </div>
+
+  <div class="col-lg-6">
+    <section class="surface-card mb-3" aria-label="Servicio">
+      <h2 class="h5">Servicio</h2>
+      <div class="setting-row">
+        <div><p class="fw-semibold mb-0">Sistema de servicios</p><p class="text-secondary small mb-0">{{.System.Init}} · servicio <span class="mono">{{.System.Service}}</span> · reinicio automático ante fallos</p></div>
+        {{template "status_pill" (dict "Class" "success" "Text" "Activo")}}
+      </div>
+      <p class="text-secondary small mb-0">Un solo binario con SQLite: pensado para servidores pequeños (1 CPU · 1 GB). Ponlo tras tu proxy inverso favorito con TLS y define <span class="mono">APP_URL</span> en el <span class="mono">.env</span> con la URL pública; el descubrimiento OAuth anunciará ese origen.</p>
+    </section>
+
+    <section class="surface-card" aria-label="Respaldos">
+      <h2 class="h5">Respaldos</h2>
+      <div class="setting-row">
+        <div><p class="fw-semibold mb-0">Respaldos de la base de datos</p><p class="text-secondary small mb-0">{{.System.Backup}} · diario 03:30 · retención 7 días</p></div>
+        <form method="post" action="/admin/sistema/backup"><input type="hidden" name="_token" value="{{.CSRFToken}}"><button class="btn btn-solid btn-sm" type="submit">Respaldar ahora</button></form>
+      </div>
+      {{if .System.Backups}}<div class="table-responsive"><table class="table data-table mb-0"><thead><tr><th>Respaldo</th><th>Tamaño</th><th>Fecha</th><th class="text-end">Acciones</th></tr></thead><tbody>{{range .System.Backups}}<tr><td class="mono small">{{.Name}}</td><td>{{.Size}}</td><td class="text-nowrap">{{.Date}}</td><td class="text-end"><a class="btn btn-ghost btn-sm btn-icon-only" href="/admin/sistema/backup/{{.Name}}" data-bs-toggle="tooltip" data-bs-placement="top" title="Descargar respaldo" aria-label="Descargar respaldo"><i class="bi bi-download"></i></a><button class="btn btn-ghost btn-sm btn-icon-only" type="button" data-restore-backup="{{.Name}}" data-bs-toggle="tooltip" data-bs-placement="top" title="Restaurar respaldo" aria-label="Restaurar respaldo"><i class="bi bi-arrow-counterclockwise"></i></button></td></tr>{{end}}</tbody></table></div>{{end}}
+    </section>
+  </div>
+</div>
+
+<div class="modal fade" id="restoreModal" tabindex="-1" aria-labelledby="restoreModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content surface-card">
+    <form method="post" id="restoreForm"><input type="hidden" name="_token" value="{{.CSRFToken}}">
+      <div class="modal-header"><h2 class="modal-title h5 mb-0" id="restoreModalLabel">Restaurar respaldo</h2><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+      <div class="modal-body">
+        <p class="mb-2">Vas a restaurar <strong class="mono" id="restoreName"></strong>.</p>
+        <p class="small text-secondary mb-0">Se crea primero un respaldo de seguridad del estado actual. Al terminar, el servicio se reinicia unos segundos. Todo lo creado después de ese respaldo se perderá.</p>
+      </div>
+      <div class="modal-footer"><button class="btn btn-ghost" type="button" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-solid" type="submit">Restaurar</button></div>
+    </form>
+  </div></div>
+</div>
+{{end}}

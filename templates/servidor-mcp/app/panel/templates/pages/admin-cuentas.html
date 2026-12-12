@@ -1,0 +1,91 @@
+{{define "content"}}
+{{with .Error}}<div class="alert alert-danger" role="alert">{{.}}</div>{{end}}{{with .Notice}}<div class="alert alert-info" role="alert">{{.}}</div>{{end}}
+{{template "page_header" .}}
+
+{{with .RecoveryLink}}<section class="surface-card mb-4" aria-label="Enlace de recuperación"><h2 class="h5">Enlace de recuperación</h2><p class="text-secondary">Pásaselo a la persona por un canal seguro. Vence en 24 horas y sirve una sola vez; al usarlo, su verificación en dos pasos queda desactivada hasta que la reactive.</p><div class="input-group"><input class="form-control mono" id="recoveryLinkValue" type="text" readonly value="{{.}}"><button class="btn btn-ghost" type="button" data-copy-from="recoveryLinkValue" aria-label="Copiar enlace"><i class="bi bi-clipboard"></i></button></div></section>{{end}}
+
+<section class="surface-card mb-4" aria-label="Crear cuenta">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div>
+      <h2 class="h5 mb-1">Crear cuenta</h2>
+      <p class="text-secondary small mb-0">Alta directa con contraseña temporal. Comunícasela a la persona por un canal seguro; podrá cambiarla desde su perfil.</p>
+    </div>
+    <button class="btn btn-solid btn-sm" type="button" id="btnCreateUser" data-bs-toggle="modal" data-bs-target="#createUserModal"><i class="bi bi-person-plus me-1"></i> Nueva cuenta</button>
+  </div>
+  <div class="modal fade" id="createUserModal" tabindex="-1" aria-labelledby="createUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content surface-modal">
+        <form id="createUserForm" method="post" action="/admin/cuentas"><input type="hidden" name="_token" value="{{.CSRFToken}}">
+          <div class="modal-header"><h2 class="modal-title h5" id="createUserModalLabel">Crear cuenta</h2><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label" for="cuName">Nombre</label>
+              <input class="form-control" id="cuName" name="name" type="text" required placeholder="Nombre de la persona">
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="cuEmail">Correo</label>
+              <input class="form-control" id="cuEmail" name="email" type="email" required placeholder="persona@correo.example">
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="cuPassword">Contraseña temporal</label>
+              <input class="form-control" id="cuPassword" name="password" type="text" minlength="10" maxlength="72" required placeholder="Mínimo 10 caracteres">
+              <div class="form-text">Se la comunicas por un canal seguro. Como alternativa, genera después un enlace de recuperación.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="cuRole">Rol</label>
+              <select class="form-select" id="cuRole" name="role"><option value="account" selected>Cuenta</option><option value="admin">Administrador</option></select>
+            </div>
+          </div>
+          <div class="modal-footer"><button class="btn btn-ghost" type="button" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-solid" type="submit"><i class="bi bi-person-plus me-1"></i> Crear cuenta</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="surface-card p-0 overflow-hidden" aria-label="Cuentas">
+  <div class="card-head">
+    <h2 class="h5 mb-1">Cuentas</h2>
+    <p class="text-secondary small mb-0">Cada cuenta tiene sus tokens MCP y su auditoría. Suspender una cuenta cierra sus sesiones y revoca sus tokens.</p>
+  </div>
+  <div class="table-responsive">
+    <table class="table data-table mb-0" id="accountsTable">
+      <thead><tr><th>Cuenta</th><th>Rol</th><th>Tokens activos</th><th>2FA</th><th>Alta</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+      <tbody>
+        {{range .Accounts}}
+        <tr data-account-row>
+          <td><strong>{{.Name}}</strong><br><span class="text-secondary small">{{.Email}}</span></td>
+          <td>{{if .IsAdmin}}Administrador{{else}}Cuenta{{end}}</td>
+          <td>{{.Tokens}}</td>
+          <td>{{if .TotpEnabled}}{{template "status_pill" (dict "Class" "success" "Text" "Activa")}}{{else}}{{template "status_pill" (dict "Class" "secondary" "Text" "Inactiva")}}{{end}}</td>
+          <td class="text-secondary text-nowrap">{{.Joined}}</td>
+          <td>{{template "status_pill" (dict "Class" .StatusClass "Text" .Status)}}</td>
+          <td class="text-end text-nowrap">
+            <button class="btn btn-ghost btn-sm btn-icon-only" type="button" data-passreset data-account-id="{{.ID}}" data-account-name="{{.Name}} ({{.Email}})" data-bs-toggle="tooltip" data-bs-placement="top" title="Restablecer contraseña" aria-label="Restablecer contraseña"><i class="bi bi-key"></i></button>
+            <form method="post" action="/admin/cuentas/{{.ID}}/recuperar" class="d-inline"><input type="hidden" name="_token" value="{{$.CSRFToken}}"><button class="btn btn-ghost btn-sm btn-icon-only" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" title="Generar enlace de recuperación" aria-label="Generar enlace de recuperación"><i class="bi bi-link-45deg"></i></button></form>
+            {{if .TotpEnabled}}<form method="post" action="/admin/cuentas/{{.ID}}/2fa/desactivar" class="d-inline" data-tk-confirm="La cuenta podrá entrar solo con contraseña hasta que reactive la verificación." data-tk-confirm-title="Desactivar verificación en dos pasos" data-tk-confirm-text="Desactivar" data-tk-confirm-danger><input type="hidden" name="_token" value="{{$.CSRFToken}}"><button class="btn btn-ghost btn-sm btn-icon-only" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" title="Desactivar verificación en dos pasos" aria-label="Desactivar verificación en dos pasos"><i class="bi bi-shield-slash"></i></button></form>{{end}}
+            {{if eq .Status "Suspendida"}}<form method="post" action="/admin/cuentas/{{.ID}}/activar" class="d-inline"><input type="hidden" name="_token" value="{{$.CSRFToken}}"><button class="btn btn-ghost btn-sm btn-icon-only" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" title="Activar" aria-label="Activar"><i class="bi bi-play-circle"></i></button></form>{{else}}<form method="post" action="/admin/cuentas/{{.ID}}/suspender" class="d-inline" data-tk-confirm="Suspender cierra sus sesiones y revoca sus tokens." data-tk-confirm-title="Suspender cuenta" data-tk-confirm-text="Suspender" data-tk-confirm-danger><input type="hidden" name="_token" value="{{$.CSRFToken}}"><button class="btn btn-ghost btn-sm btn-icon-only" type="submit" data-bs-toggle="tooltip" data-bs-placement="top" title="Suspender" aria-label="Suspender"><i class="bi bi-pause-circle"></i></button></form>{{end}}
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="modal fade" id="passModal" tabindex="-1" aria-labelledby="passModalLabel" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title h5 mb-0" id="passModalLabel">Restablecer contraseña</h2><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+    <form method="post" id="passForm">
+      <input type="hidden" name="_token" value="{{.CSRFToken}}">
+      <div class="modal-body">
+        <p class="text-secondary">Cuenta: <strong id="passAccountName"></strong></p>
+        <label class="form-label" for="passNew">Contraseña temporal</label>
+        <input class="form-control" id="passNew" name="password" type="text" minlength="10" maxlength="72" required placeholder="Mínimo 10 caracteres">
+        <p class="form-text mb-0">Comunícasela a la persona por un canal seguro. Al restablecer también se apaga su verificación en dos pasos.</p>
+      </div>
+      <div class="modal-footer"><button class="btn btn-ghost" type="button" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-solid" type="submit">Restablecer</button></div>
+    </form>
+  </div></div>
+</div>
+{{end}}

@@ -1,0 +1,76 @@
+{{define "brand"}}
+<a class="brand" href="/dashboard" aria-label="{{.AppName}}">
+  <span class="brand-mark"><img src="/logo.svg" alt="" width="26" height="26"></span>
+  <span class="brand-name">{{.AppName}}</span>
+</a>
+{{end}}
+
+{{define "sidebar_nav"}}
+{{if .IsAdminArea}}
+<nav class="sidebar-nav admin-nav" aria-label="Navegación de administración">
+  <p class="nav-section">Administración</p>
+  <a class="nav-link {{if eq .Active "admin"}}active{{end}}" href="/admin"><i class="bi bi-speedometer2"></i><span>Panel de administración</span></a>
+  <a class="nav-link {{if eq .Active "admin-cuentas"}}active{{end}}" href="/admin/cuentas"><i class="bi bi-people"></i><span>Cuentas</span></a>
+  <a class="nav-link {{if eq .Active "admin-tokens"}}active{{end}}" href="/admin/tokens"><i class="bi bi-key"></i><span>Tokens de administración</span></a>
+  <a class="nav-link {{if eq .Active "admin-sistema"}}active{{end}}" href="/admin/sistema"><i class="bi bi-hdd-network"></i><span>Sistema</span></a>
+</nav>
+{{else}}
+<nav class="sidebar-nav" aria-label="Navegación principal">
+  <p class="nav-section">Tu cuenta</p>
+  <a class="nav-link {{if eq .Active "dashboard"}}active{{end}}" href="/dashboard"><i class="bi bi-speedometer2"></i><span>Resumen</span></a>
+  <a class="nav-link {{if eq .Active "conectar"}}active{{end}}" href="/conectar"><i class="bi bi-plug"></i><span>Conecta tu agente</span></a>
+  <a class="nav-link {{if eq .Active "tokens"}}active{{end}}" href="/tokens"><i class="bi bi-key"></i><span>Tokens MCP</span></a>
+  <a class="nav-link {{if eq .Active "ajustes"}}active{{end}}" href="/ajustes"><i class="bi bi-gear"></i><span>Ajustes</span></a>
+  <a class="nav-link {{if eq .Active "perfil"}}active{{end}}" href="/perfil"><i class="bi bi-person-circle"></i><span>Perfil</span></a>
+  <a class="nav-link {{if eq .Active "guia"}}active{{end}}" href="/guia"><i class="bi bi-book"></i><span>Guía de conexión</span></a>
+  {{if .IsAdmin}}
+  <p class="nav-section">Servidor</p>
+  <a class="nav-link {{if eq .Active "servidor"}}active{{end}}" href="/servidor"><i class="bi bi-hdd-network"></i><span>Servidor</span></a>
+  <a class="nav-link {{if eq .Active "firewall"}}active{{end}}" href="/firewall"><i class="bi bi-shield-lock"></i><span>Firewall</span></a>
+  <a class="nav-link {{if eq .Active "procesos"}}active{{end}}" href="/procesos"><i class="bi bi-list-task"></i><span>Procesos</span></a>
+  <a class="nav-link {{if eq .Active "honeypot"}}active{{end}}" href="/honeypot"><i class="bi bi-bug"></i><span>Honeypot</span></a>
+  <a class="nav-link {{if eq .Active "logs"}}active{{end}}" href="/logs"><i class="bi bi-journal-text"></i><span>Logs</span></a>
+  <a class="nav-link {{if eq .Active "cron"}}active{{end}}" href="/cron"><i class="bi bi-clock-history"></i><span>Tareas programadas</span></a>
+  <a class="nav-link {{if eq .Active "archivos"}}active{{end}}" href="/archivos"><i class="bi bi-folder"></i><span>Archivos</span></a>
+  <a class="nav-link {{if eq .Active "copias"}}active{{end}}" href="/copias"><i class="bi bi-archive"></i><span>Copias de seguridad</span></a>
+  <a class="nav-link {{if eq .Active "uptime"}}active{{end}}" href="/uptime"><i class="bi bi-activity"></i><span>Uptime</span></a>
+  <a class="nav-link {{if eq .Active "dominios"}}active{{end}}" href="/dominios"><i class="bi bi-globe"></i><span>Dominios y SSL</span></a>
+  <a class="nav-link {{if eq .Active "terminal"}}active{{end}}" href="/terminal"><i class="bi bi-terminal"></i><span>Terminal</span></a>
+  <p class="nav-section">ThowiKit</p>
+  <a class="nav-link {{if eq .Active "plantillas"}}active{{end}}" href="/plantillas"><i class="bi bi-layout-text-window-reverse"></i><span>Plantillas</span></a>
+  <a class="nav-link {{if eq .Active "componentes"}}active{{end}}" href="/componentes"><i class="bi bi-boxes"></i><span>Componentes</span></a>
+  {{end}}
+</nav>
+{{end}}
+{{end}}
+
+{{define "sidebar_bottom"}}
+<div class="sidebar-bottom mt-auto">
+  {{if .IsAdminArea}}
+  <a class="btn btn-ghost w-100 back-to-panel" href="/dashboard"><i class="bi bi-arrow-left"></i> Volver a mi panel</a>
+  {{else if .IsAdmin}}
+  <a class="btn btn-ghost w-100 back-to-panel" href="/admin"><i class="bi bi-shield-lock"></i> Administración</a>
+  {{end}}
+</div>
+{{end}}
+
+{{define "sidebar"}}
+<aside class="sidebar d-none d-lg-flex flex-column" id="appSidebar">
+  <div class="sidebar-brand">{{template "brand" .}}</div>
+  {{template "sidebar_nav" .}}
+  {{template "sidebar_bottom" .}}
+</aside>
+{{end}}
+
+{{define "offcanvas"}}
+<div class="offcanvas offcanvas-start sidebar-offcanvas" tabindex="-1" id="sidebarOffcanvas" aria-labelledby="sidebarOffcanvasLabel">
+  <div class="offcanvas-header">
+    {{template "brand" .}}
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column">
+    {{template "sidebar_nav" .}}
+    {{template "sidebar_bottom" .}}
+  </div>
+</div>
+{{end}}

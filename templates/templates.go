@@ -46,19 +46,19 @@ func All() []Template {
 			Description: "La forma de Musite sin su dominio: cuentas con invitaciones, " +
 				"planes con límites, cuota de almacenamiento, moderación que avisa sin " +
 				"bloquear y paridad web–MCP. Se extrae cuando el segundo producto la pida.",
-			Status: "planeada", StatusLabel: "Planeada",
-			Components: []string{"design", "charts", "auth + 2FA", "OAuth 2.1 + MCP", "planes y cuota", "moderación"},
-			Use:        "Pendiente de extracción (regla del kit: extraer al segundo uso real).",
+			Status: "lista", StatusLabel: "Lista",
+			Components: []string{"design", "charts", "tables", "modals", "forms", "palette", "auth + 2FA", "OAuth 2.1 + MCP", "planes y cuota"},
+			Use:        "cp -r templates/panel-saas mi-proyecto\ncd mi-proyecto/app && cp .env.example .env\ngo build -o panel-saas . && ./panel-saas",
 		},
 		{
 			Key: "servidor-mcp", Name: "Servidor MCP",
 			Tagline: "Servidor MCP modular con panel, listo para agregar herramientas.",
 			Description: "La base pelona como plantilla: núcleo Laravel Go que no conoce " +
-				"módulos, transporte MCP, tokens con scopes, «Conecta tu IA» y ALTCHA. " +
+				"módulos, transporte MCP, tokens con scopes, «Conecta tu agente» y ALTCHA. " +
 				"Es la base de Open ThowiLabs MCP.",
-			Status: "en curso", StatusLabel: "En curso",
+			Status: "lista", StatusLabel: "Lista",
 			Components: []string{"design", "auth + 2FA", "OAuth 2.1 + MCP", "ALTCHA", "backup"},
-			Use:        "Hoy vive como base pelona (openthowilabs-mcp-base); pasa a plantilla del kit al cerrar su porte.",
+			Use:        "cp -r templates/servidor-mcp mi-proyecto\ncd mi-proyecto/app && cp .env.example .env\ngo build -o servidor-mcp . && ./servidor-mcp",
 		},
 		{
 			Key: "landing", Name: "Landing",
@@ -66,9 +66,9 @@ func All() []Template {
 			Description: "Hero con kicker y titular con frase en azul, tarjetas, precios " +
 				"con interruptor mensual/anual, FAQ y video. Para productos que aún no " +
 				"necesitan cuentas.",
-			Status: "planeada", StatusLabel: "Planeada",
-			Components: []string{"design", "charts"},
-			Use:        "Pendiente de extracción (regla del kit: extraer al segundo uso real).",
+			Status: "lista", StatusLabel: "Lista",
+			Components: []string{"design"},
+			Use:        "cp -r templates/landing mi-landing  # un solo index.html",
 		},
 	}
 }

@@ -1,0 +1,141 @@
+{{define "content"}}
+{{template "page_header" .}}
+
+<div class="d-flex flex-wrap gap-2 mb-3" aria-label="Estado del firewall">
+  <span class="tk-chip info" id="fwBackend"><span class="tk-skel tk-skel-text" style="width:90px"></span></span>
+  <span class="tk-chip" id="fwPolicy" hidden></span>
+  <button class="btn btn-solid btn-sm ms-auto" type="button" id="fwNew"><i class="bi bi-plus-lg"></i> Nueva regla</button>
+</div>
+
+
+<section class="tk-card mb-3" id="fwFormCard" hidden aria-label="Regla de firewall">
+  <div class="tk-card-head"><h2 class="tk-card-title" id="fwFormTitle">Nueva regla</h2></div>
+  <form id="fwForm" data-tk-form class="row g-3">
+    <input type="hidden" id="fwId">
+    <div class="col-md-2">
+      <label class="form-label" for="fwAction">Acción</label>
+      <select class="form-select" id="fwAction">
+        <option value="allow">Permitir</option>
+        <option value="deny">Denegar</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label" for="fwProto">Protocolo</label>
+      <select class="form-select" id="fwProto">
+        <option value="tcp">TCP</option>
+        <option value="udp">UDP</option>
+        <option value="any">Cualquiera</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label" for="fwPort">Puerto</label>
+      <input class="form-control" id="fwPort" inputmode="numeric" placeholder="8080 o 8000:8010" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="fwSource">Origen (opcional)</label>
+      <input class="form-control" id="fwSource" placeholder="Cualquiera · IP o CIDR">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="fwComment">Comentario</label>
+      <input class="form-control" id="fwComment" maxlength="80" placeholder="Para qué es">
+    </div>
+    <div class="col-12 d-flex gap-2">
+      <button class="btn btn-solid" type="submit" id="fwSave">Guardar regla</button>
+      <button class="btn btn-ghost" type="button" id="fwCancel">Cancelar</button>
+    </div>
+  </form>
+</section>
+
+<section class="tk-card" aria-label="Reglas de puertos">
+  <div class="tk-card-head"><h2 class="tk-card-title">Reglas de entrada</h2><span class="tk-chip" id="fwCount">—</span></div>
+  <div id="fwTable"><div class="tk-skel-lines"><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:74%"></span><span class="tk-skel" style="width:82%"></span><span class="tk-skel" style="width:64%"></span></div></div>
+  <p class="tk-card-sub mt-2">Datos simulados en el navegador: crear, editar y eliminar solo cambia esta demo, no toca ningún servidor.</p>
+</section>
+
+<script src="/kit/assets/simulator.js?v=0.2.2"></script>
+<script src="/kit/assets/tables.js?v=0.2.2"></script>
+<script>
+(function () {
+  function el(id) { return document.getElementById(id); }
+  function show(id, text) { var n = el(id); n.textContent = text; n.hidden = !text; }
+  function esc(t) {
+    return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  var byId = {};
+  var tabla = ThowiTable.mount(el('fwTable'), {
+    pageSize: 5, pageSizes: [5, 10, 25],
+    searchPlaceholder: 'Buscar puerto, origen o comentario',
+    searchKeys: ['port', 'proto', 'source', 'comment', 'action'],
+    emptyText: 'Sin reglas de puertos.',
+    columns: [
+      { key: 'id', label: '#', className: 'tk-mono' },
+      { key: 'action', label: 'Acción', sortable: true, render: function (r) {
+          return r.action === 'allow' ? '<span class="tk-chip ok">Permitir</span>' : '<span class="tk-chip warn">Denegar</span>';
+        } },
+      { key: 'port', label: 'Puerto', sortable: true, render: function (r) {
+          return '<span class="tk-mono">' + esc(r.port || '—') + '/' + esc(r.proto) + '</span>';
+        } },
+      { key: 'source', label: 'Origen', sortable: true, render: function (r) {
+          return r.source ? '<span class="tk-mono">' + esc(r.source) + '</span>' : 'Cualquiera';
+        } },
+      { key: 'comment', label: 'Comentario', sortable: true, render: function (r) { return esc(r.comment || '—'); } },
+      { key: 'acciones', label: 'Acciones', className: 'text-end', render: function (r) {
+          return '<button class="tk-icon-btn" data-act="edit" data-id="' + r.id + '" title="Editar regla" aria-label="Editar regla ' + r.id + '"><i class="bi bi-pencil"></i></button>' +
+            '<button class="tk-icon-btn" data-act="del" data-id="' + r.id + '" title="Eliminar regla" aria-label="Eliminar regla ' + r.id + '"><i class="bi bi-trash"></i></button>';
+        } }
+    ],
+    rows: []
+  });
+  function paint(st) {
+    byId = {};
+    (st.rules || []).forEach(function (r) { byId[r.id] = r; });
+    el('fwBackend').textContent = 'Backend: ' + st.backend + (st.active ? ' · activo' : ' · inactivo');
+    el('fwBackend').className = 'tk-chip ' + (st.active ? 'ok' : 'warn');
+    if (st.policy) { el('fwPolicy').hidden = false; el('fwPolicy').textContent = 'Política INPUT: ' + st.policy; }
+    el('fwCount').textContent = st.rules.length + (st.rules.length === 1 ? ' regla' : ' reglas');
+    tabla.setRows(st.rules);
+  }
+  function openForm(r) {
+    el('fwFormCard').hidden = false;
+    el('fwFormTitle').textContent = r ? ('Editar regla ' + r.id) : 'Nueva regla';
+    el('fwId').value = r ? r.id : '';
+    el('fwAction').value = r ? r.action : 'allow';
+    el('fwProto').value = r ? r.proto : 'tcp';
+    el('fwPort').value = r ? r.port : '';
+    el('fwSource').value = r ? r.source : '';
+    el('fwComment').value = r ? r.comment : '';
+    el('fwPort').focus();
+  }
+  el('fwTable').addEventListener('click', async function (ev) {
+    var b = ev.target.closest('[data-act]');
+    if (!b) return;
+    var r = byId[b.dataset.id];
+    if (!r) return;
+    if (b.dataset.act === 'edit') { openForm(r); return; }
+    if (!await ThowiModal.confirm({ title: 'Eliminar regla', message: '¿Eliminar la regla ' + r.id + ' (' + r.port + '/' + r.proto + ')?', confirmText: 'Eliminar', danger: true })) return;
+    try {
+      paint(ThowiSim.firewall.remove(r.id));
+      ThowiModal.toast( 'Regla eliminada.');
+    } catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
+  });
+  el('fwNew').addEventListener('click', function () { openForm(null); });
+  el('fwCancel').addEventListener('click', function () { el('fwFormCard').hidden = true; });
+  el('fwForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var body = {
+      id: el('fwId').value, action: el('fwAction').value, proto: el('fwProto').value,
+      port: el('fwPort').value.trim(), source: el('fwSource').value.trim(), comment: el('fwComment').value.trim()
+    };
+    try {
+      paint(body.id ? ThowiSim.firewall.edit(body) : ThowiSim.firewall.create(body));
+      el('fwFormCard').hidden = true;
+      ThowiModal.toast( body.id ? 'Regla actualizada.' : 'Regla creada.');
+      
+    } catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
+  });
+  paint(ThowiSim.firewall.status());
+})();
+</script>
+{{end}}

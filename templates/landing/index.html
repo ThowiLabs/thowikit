@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Tu producto — Landing ThowiKit</title>
+<meta name="description" content="Plantilla landing con el estándar visual de ThowiKit.">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#000; --panel:#131316; --panel2:#1d1d20; --border:#2e2e33; --text:#f5f5f7; --muted:#a1a1a6; --blue:#2997ff; --solid:#0071e3; --green:#30d158; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Roboto,system-ui,sans-serif; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+  header { display:flex; align-items:center; justify-content:space-between; padding:22px 0; }
+  .brand { font-weight:700; font-size:19px; }
+  nav a { color:var(--muted); text-decoration:none; margin-left:26px; font-size:15px; }
+  nav a:hover { color:var(--text); }
+  .btn { display:inline-block; background:var(--solid); color:#fff; border:0; border-radius:999px;
+         padding:13px 28px; font-size:16px; font-weight:500; text-decoration:none; cursor:pointer; }
+  .btn.ghost { background:none; color:var(--blue); }
+  .hero { text-align:center; padding:96px 0 72px; }
+  .kicker { text-transform:uppercase; letter-spacing:.22em; font-size:13px; font-weight:700; color:var(--blue); }
+  h1 { font-size:clamp(42px,7vw,76px); line-height:1.05; letter-spacing:-.02em; margin:18px 0; }
+  h1 .blue { color:var(--blue); }
+  .lead { color:var(--muted); font-size:clamp(18px,2.4vw,22px); line-height:1.55; max-width:720px; margin:0 auto 34px; }
+  .chips { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:34px; }
+  .chip { border:1px solid var(--border); background:var(--panel); border-radius:999px; padding:7px 16px; font-size:14px; color:var(--muted); }
+  section { padding:72px 0; }
+  h2 { font-size:clamp(30px,4.5vw,44px); letter-spacing:-.02em; text-align:center; margin:0 0 14px; }
+  .sub { color:var(--muted); text-align:center; max-width:640px; margin:0 auto 44px; line-height:1.6; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:18px; padding:28px; }
+  .card h3 { margin:0 0 10px; font-size:20px; }
+  .card p { color:var(--muted); line-height:1.6; margin:0; }
+  .price { font-size:42px; font-weight:700; margin:14px 0 4px; }
+  .price span { font-size:16px; color:var(--muted); font-weight:400; }
+  ul { list-style:none; padding:0; margin:20px 0 26px; display:grid; gap:11px; color:var(--muted); }
+  ul li::before { content:'✓ '; color:var(--green); font-weight:700; }
+  .switch { display:flex; align-items:center; gap:12px; justify-content:center; margin-bottom:36px; color:var(--muted); }
+  details { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px 22px; margin-bottom:12px; }
+  summary { cursor:pointer; font-weight:500; font-size:17px; }
+  details p { color:var(--muted); line-height:1.6; }
+  footer { border-top:1px solid var(--border); padding:36px 0; color:var(--muted); font-size:14px;
+           display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="brand">Tu producto</span>
+    <nav><a href="#funciones">Funciones</a><a href="#precios">Precios</a><a href="#faq">Preguntas</a><a href="#empezar">Empezar</a></nav>
+  </header>
+
+  <div class="hero">
+    <p class="kicker">Nuevo</p>
+    <h1>Tu idea, en línea.<br><span class="blue">Sin pelear con la técnica.</span></h1>
+    <p class="lead">Conecta tu agente, describe lo que necesitas y tu producto queda publicado con tu dominio, tu diseño y tus reglas.</p>
+    <a class="btn" href="#empezar">Empezar ahora</a>
+    <a class="btn ghost" href="#funciones">Conocer más ›</a>
+    <div class="chips"><span class="chip">Sin tarjeta</span><span class="chip">Tu dominio</span><span class="chip">Cancela cuando quieras</span></div>
+  </div>
+
+  <section id="funciones">
+    <h2>Todo lo que necesitas, <span style="color:var(--blue)">ya conectado</span></h2>
+    <p class="sub">Panel, cuentas, planes y administración con el mismo estándar visual en cada pantalla.</p>
+    <div class="grid">
+      <article class="card"><h3>Tu agente trabaja por ti</h3><p>ChatGPT, Muse o cualquier cliente MCP conectado a tu cuenta, con los permisos que tú decides.</p></article>
+      <article class="card"><h3>Datos reales, siempre</h3><p>Estadísticas y uso medidos de verdad. Nada de cifras de adorno para simular funcionalidad.</p></article>
+      <article class="card"><h3>Seguro por defecto</h3><p>Verificación en dos pasos, tokens revocables y registro protegido contra bots.</p></article>
+    </div>
+  </section>
+
+  <section id="precios">
+    <h2>Precios claros</h2>
+    <p class="sub">Sin sorpresas: el anual cuesta 10 meses, no 12.</p>
+    <label class="switch"><input type="checkbox" id="anual"> Pago anual (2 meses gratis)</label>
+    <div class="grid" id="planes"></div>
+  </section>
+
+  <section id="faq">
+    <h2>Preguntas frecuentes</h2>
+    <p class="sub">Lo que más nos preguntan antes de empezar.</p>
+    <details><summary>¿Necesito saber programar?</summary><p>No. Tu agente hace el trabajo técnico; tú describes el resultado y apruebas los cambios.</p></details>
+    <details><summary>¿Puedo usar mi dominio?</summary><p>Sí. Añades el dominio, creas un registro DNS y el certificado SSL se emite solo.</p></details>
+    <details><summary>¿Puedo cancelar cuando quiera?</summary><p>Sí, sin permanencia. Tus datos se pueden exportar antes de cerrar la cuenta.</p></details>
+  </section>
+
+  <section id="empezar" style="text-align:center">
+    <h2>Empieza hoy</h2>
+    <p class="sub">Crea tu cuenta y conecta tu agente en menos de un minuto.</p>
+    <a class="btn" href="#">Crear mi cuenta</a>
+  </section>
+
+  <footer><span>© 2026 Tu producto</span><span>Hecho con ThowiKit</span></footer>
+</div>
+<script>
+  var planes = [
+    { name: 'Inicio', mensual: 99, features: ['1 proyecto', '2 GB de almacenamiento', '1 asiento'] },
+    { name: 'Pro', mensual: 199, features: ['10 proyectos', '10 GB de almacenamiento', '10 asientos', 'Dominios personalizados'] },
+    { name: 'Negocio', mensual: 399, features: ['Proyectos ilimitados', '100 GB de almacenamiento', 'Asientos ilimitados', 'Soporte prioritario'] }
+  ];
+  function paint() {
+    var anual = document.getElementById('anual').checked;
+    document.getElementById('planes').innerHTML = planes.map(function (p) {
+      return '<article class="card"><p class="kicker">' + p.name + '</p>' +
+        '<p class="price">$' + (anual ? p.mensual * 10 : p.mensual).toLocaleString('es') +
+        '<span> /' + (anual ? 'año' : 'mes') + '</span></p><ul>' +
+        p.features.map(function (f) { return '<li>' + f + '</li>'; }).join('') +
+        '</ul><a class="btn" href="#empezar">Elegir ' + p.name + '</a></article>';
+    }).join('');
+  }
+  document.getElementById('anual').addEventListener('change', paint);
+  paint();
+</script>
+</body>
+</html>

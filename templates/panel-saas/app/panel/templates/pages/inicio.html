@@ -1,0 +1,22 @@
+{{define "content"}}
+<div class="row g-4 align-items-center justify-content-center auth-grid">
+  <div class="col-lg-7">
+    <p class="tk-kicker">ThowiKit · Plantilla servidor-admin</p>
+    <h1 class="display-5 fw-semibold">Tu servidor, <span class="tk-accent">bajo control.</span></h1>
+    <p class="text-secondary fs-5">Terminal real, CPU, memoria, disco, red y procesos en vivo — con el diseño estándar del kit y tu agente conectado por MCP.</p>
+    <div class="d-flex flex-wrap gap-2 my-4">
+      <span class="tk-chip">Terminal PTY</span>
+      <span class="tk-chip">Gráficas en vivo</span>
+      <span class="tk-chip">Donuts y gauges</span>
+      <span class="tk-chip">Plantillas y componentes</span>
+      <span class="tk-chip">OAuth + MCP</span>
+    </div>
+    {{if .NeedsSetup}}
+    <a class="btn btn-solid btn-lg" href="/setup">Crear la cuenta de administrador</a>
+    <p class="text-secondary mt-3 mb-0">Primera vez aquí: necesitarás el PIN de instalación de tu archivo <code>.env</code>.</p>
+    {{else}}
+    <a class="btn btn-solid btn-lg" href="/login">Entrar al panel</a>
+    {{end}}
+  </div>
+</div>
+{{end}}
