@@ -142,6 +142,26 @@ func Components() []Component {
 			Import:      "github.com/ThowiLabs/thowikit/wizard", Status: "lista", StatusLabel: "Listo",
 		},
 		{
+			Key: "kanban", Name: "Kanban",
+			Description: "Tablero de columnas con tarjetas arrastrables entre estados.",
+			Import:      "github.com/ThowiLabs/thowikit/kanban", Status: "lista", StatusLabel: "Listo",
+		},
+		{
+			Key: "gallery", Name: "Galería y lightbox",
+			Description: "Rejilla de imágenes con visor a pantalla completa y flechas.",
+			Import:      "github.com/ThowiLabs/thowikit/gallery", Status: "lista", StatusLabel: "Listo",
+		},
+		{
+			Key: "mapview", Name: "Mapa",
+			Description: "Mapa ligero con marcadores seleccionables, sin librerías.",
+			Import:      "github.com/ThowiLabs/thowikit/mapview", Status: "lista", StatusLabel: "Listo",
+		},
+		{
+			Key: "signature", Name: "Firma digital",
+			Description: "Lienzo para firmar con dedo o mouse y exportar PNG.",
+			Import:      "github.com/ThowiLabs/thowikit/signature", Status: "lista", StatusLabel: "Listo",
+		},
+		{
 			Key: "templates", Name: "Catálogo de plantillas",
 			Description: "Plantillas y componentes en código como única fuente de verdad para el apartado Plantillas del panel.",
 			Import:      "github.com/ThowiLabs/thowikit/templates", Status: "lista", StatusLabel: "Listo",

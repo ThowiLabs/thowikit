@@ -30,10 +30,14 @@ import (
 	"github.com/ThowiLabs/thowikit/design"
 	"github.com/ThowiLabs/thowikit/editor"
 	"github.com/ThowiLabs/thowikit/forms"
+	"github.com/ThowiLabs/thowikit/gallery"
+	"github.com/ThowiLabs/thowikit/kanban"
+	"github.com/ThowiLabs/thowikit/mapview"
 	"github.com/ThowiLabs/thowikit/modals"
 	"github.com/ThowiLabs/thowikit/palette"
 	"github.com/ThowiLabs/thowikit/selector"
 	"github.com/ThowiLabs/thowikit/serveradmin"
+	"github.com/ThowiLabs/thowikit/signature"
 	"github.com/ThowiLabs/thowikit/tables"
 	"github.com/ThowiLabs/thowikit/templates/servidor-mcp/app/models"
 	"github.com/ThowiLabs/thowikit/terminal"
@@ -93,6 +97,10 @@ var (
 	KitFormsJS       = serveAsset(forms.JS(), "text/javascript; charset=utf-8")
 	KitPaletteJS     = serveAsset(palette.JS(), "text/javascript; charset=utf-8")
 	KitEditorJS      = serveAsset(editor.JS(), "text/javascript; charset=utf-8")
+	KitSignatureJS   = serveAsset(signature.JS(), "text/javascript; charset=utf-8")
+	KitMapviewJS     = serveAsset(mapview.JS(), "text/javascript; charset=utf-8")
+	KitGalleryJS     = serveAsset(gallery.JS(), "text/javascript; charset=utf-8")
+	KitKanbanJS      = serveAsset(kanban.JS(), "text/javascript; charset=utf-8")
 	KitWizardJS      = serveAsset(wizard.JS(), "text/javascript; charset=utf-8")
 	KitSelectJS      = serveAsset(selector.JS(), "text/javascript; charset=utf-8")
 	KitAvatarJS      = serveAsset(avatar.JS(), "text/javascript; charset=utf-8")

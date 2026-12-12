@@ -79,12 +79,58 @@
   </div>
 </section>
 
-<script src="/kit/assets/simulator.js?v=0.3.0"></script>
-<script src="/kit/assets/serveradmin.js?v=0.3.0"></script>
+
+<section class="tk-card mt-3" aria-label="Kanban del kit">
+  <div class="tk-card-head"><h2 class="tk-card-title">Kanban</h2><span class="tk-chip info">kanban</span></div>
+  <p class="tk-card-sub">Arrastra las tarjetas entre columnas.</p>
+  <div id="demoKanban"></div>
+</section>
+<section class="tk-card mt-3" aria-label="Galería, mapa y firma">
+  <div class="tk-card-head"><h2 class="tk-card-title">Galería, mapa y firma</h2><span class="tk-chip info">gallery · mapview · signature</span></div>
+  <div id="demoGallery" class="mb-3"></div>
+  <div class="tk-grid tk-grid-2">
+    <div id="demoMap"></div>
+    <div id="demoSignature"></div>
+  </div>
+</section>
+
+<script src="/kit/assets/simulator.js?v=0.3.1"></script>
+<script src="/kit/assets/serveradmin.js?v=0.3.1"></script>
 <script>
   (function () {
     ThowiForms.dropzone(document.getElementById('demoDrop'), { maxMB: 50 });
     ThowiDate.mount(document.getElementById('demoRange'), { range: true });
+    ThowiKanban.mount(document.getElementById('demoKanban'), {
+      columns: [
+        { id: 'todo', title: 'Por hacer', cards: [{ id: 1, title: 'Diseñar la landing', tag: 'diseño' }, { id: 2, title: 'Escribir la guía', tag: 'docs' }] },
+        { id: 'doing', title: 'En curso', cards: [{ id: 3, title: 'Panel de administración', tag: 'código' }] },
+        { id: 'done', title: 'Hecho', cards: [{ id: 4, title: 'Terminal web', tag: 'código' }] }
+      ],
+      onMove: function (card, from, to) { ThowiModal.toast(card.title + ' → ' + to.title); }
+    });
+    function grad(a, b, text) {
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400">' +
+        '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs>' +
+        '<rect width="600" height="400" fill="url(#g)"/>' +
+        '<text x="300" y="210" font-family="Roboto" font-size="34" fill="white" text-anchor="middle">' + text + '</text></svg>';
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+    ThowiGallery.mount(document.getElementById('demoGallery'), { images: [
+      { src: grad('#0071e3', '#2997ff', 'Azul'), alt: 'Azul', caption: 'Gradiente azul del kit' },
+      { src: grad('#30d158', '#64d2ff', 'Verde'), alt: 'Verde', caption: 'Gradiente verde' },
+      { src: grad('#bf5af2', '#ff375f', 'Rosa'), alt: 'Rosa', caption: 'Gradiente rosa' },
+      { src: grad('#ff9f0a', '#ffd60a', 'Naranja'), alt: 'Naranja', caption: 'Gradiente naranja' }
+    ] });
+    ThowiMap.mount(document.getElementById('demoMap'), { markers: [
+      { lat: 19.43, lng: -99.13, title: 'CDMX', hint: 'Servidor principal' },
+      { lat: 20.67, lng: -103.35, title: 'Guadalajara', hint: 'Respaldo' },
+      { lat: 25.69, lng: -100.32, title: 'Monterrey', hint: 'Caché' },
+      { lat: 21.16, lng: -86.85, title: 'Cancún', hint: 'CDN' }
+    ] });
+    ThowiSignature.mount(document.getElementById('demoSignature'), {
+      onSave: function () { ThowiModal.toast('Firma guardada.'); }
+    });
     ThowiSelect.mount(document.getElementById('demoSelect'), {
       placeholder: 'Elige un país',
       options: [
