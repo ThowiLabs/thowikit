@@ -1,0 +1,27 @@
+{{define "content"}}
+{{if .Error}}<div class="alert alert-danger" role="alert">{{.Error}}</div>{{end}}{{if .Notice}}<div class="alert alert-success" role="alert">{{.Notice}}</div>{{end}}
+{{template "page_header" .}}
+
+<div class="row g-3 mb-4 align-items-start">
+  <div class="col-lg-5">{{template "connect_card" .}}</div>
+  <div class="col-lg-7">
+    <section class="surface-card" aria-label="Herramientas MCP">
+      <h2 class="h5">Qué puede hacer tu agente</h2>
+      <p class="text-secondary">Estas son las herramientas que tu agente descubre al conectar. Cada token lleva solo los permisos que marques al crearlo.</p>
+      {{if .Tools}}<ul class="check-list">
+        {{range .Tools}}<li><span class="mono">{{.Name}}</span> <span class="badge scope-badge mono">{{.Scope}}</span><br><span class="text-secondary small">{{.Description}}</span></li>{{end}}
+      </ul>{{end}}
+    </section>
+  </div>
+</div>
+
+{{if .NewToken}}{{template "token_alert" (dict "Token" .NewToken "InputID" "tokenValue" "MCPURL" .MCPURL "Note" "")}}{{end}}
+
+{{template "token_table" (dict "Title" "Tokens de tu cuenta" "Subtitle" "Cada token trabaja en toda tu cuenta con los permisos que le diste. Revócalo si se filtra." "TableID" "tokensTable" "Tokens" .Tokens "CSRFToken" .CSRFToken "Base" "/tokens" "Rotate" true "EmptyText" "Sin tokens todavía. Crea el primero abajo y conecta tu agente.")}}
+
+<section class="surface-card" aria-label="Nuevo token">
+  <h2 class="h5">Crear token</h2>
+  <button class="btn btn-solid" type="button" id="showTokenForm" data-bs-toggle="modal" data-bs-target="#tokenModal"><i class="bi bi-key"></i> Generar token</button>
+  {{template "token_modal" (dict "ModalID" "tokenModal" "FormID" "newTokenForm" "Action" "/tokens" "CSRFToken" .CSRFToken "Title" "Generar token" "NameID" "tokenName" "Scopes" .TokenScopes)}}
+</section>
+{{end}}

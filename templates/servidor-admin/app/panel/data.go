@@ -1,0 +1,233 @@
+package panel
+
+import (
+	"fmt"
+	"html/template"
+	"time"
+
+	kittemplates "github.com/ThowiLabs/thowikit/templates"
+)
+
+// Datos del panel de la base MCP. Los valores por defecto son neutros
+// (vacíos): los handlers los sustituyen por datos reales de la base de
+// datos en cada petición. Nunca se muestran datos de ejemplo.
+
+type User struct {
+	Name          string
+	Email         string
+	Initials      string
+	MemberSince   string
+	Bio           string
+	Timezone      string
+	TotpEnabled   bool
+	TotpHasSecret bool
+	NotifyTokens  bool
+	IsAdmin       bool
+}
+
+type KPI struct {
+	Label      string
+	Value      string
+	Delta      string
+	DeltaClass string
+	Icon       string
+	Accent     string
+}
+
+type Notification struct {
+	Icon string
+	Text string
+	Href string
+}
+
+type ScopeOption struct {
+	Value   string
+	Label   string
+	Checked bool
+}
+
+type Token struct {
+	ID          int64
+	Name        string
+	Masked      string
+	Scopes      []string
+	Created     string
+	LastUsed    string
+	Status      string
+	StatusClass string
+}
+
+type Activity struct {
+	Icon   string
+	Text   string
+	Time   string
+	Accent string
+}
+
+// Account es una fila de Admin · Cuentas.
+type Account struct {
+	ID          int64
+	Name        string
+	Email       string
+	Status      string
+	StatusClass string
+	Joined      string
+	Tokens      int
+	TotpEnabled bool
+	IsAdmin     bool
+}
+
+type BackupView struct {
+	Name string
+	Size string
+	Date string
+}
+
+type SystemInfo struct {
+	AppName     string
+	Version     string
+	Init        string
+	Service     string
+	SetupStatus string
+	RateLimit   string
+	RateLimitN  int
+	Backup      string
+	Backups     []BackupView
+	Accounts    int
+	Tokens      int
+}
+
+// ToolView describe una herramienta MCP en la guía y en Ajustes.
+type ToolView struct {
+	Name        string
+	Description string
+	Scope       string
+}
+
+type PageData struct {
+	Title          string
+	Active         string
+	Breadcrumb     string
+	Eyebrow        string
+	Heading        string
+	Subheading     string
+	AppName        string
+	User           User
+	KPIs           []KPI
+	AdminKPIs      []KPI
+	Tokens         []Token
+	AdminTokens    []Token
+	TokenScopes    []ScopeOption
+	Activity       []Activity
+	AdminActivity  []Activity
+	Accounts       []Account
+	System         SystemInfo
+	Tools          []ToolView
+	AdminTools     []ToolView
+	Connected      bool
+	MCPURL         string
+	DiscoveryURL   string
+	Year           int
+	CSRFToken      string
+	Error          string
+	Notice         string
+	OldName        string
+	OldEmail       string
+	NewToken       string
+	NewAdminToken  string
+	TotpSecret     string
+	TotpURL        string
+	TotpQR         template.URL
+	RecoveryLink   string
+	AssetVersion   string
+	IsAdmin        bool
+	IsAdminArea    bool
+	Notifications  []Notification
+	OAuthClientName string
+	OAuthClientID   string
+	OAuthRedirect   string
+	OAuthState      string
+	OAuthChallenge  string
+	OAuthScopeOpts  []ScopeOption
+	// ThowiKit: catálogo de plantillas y componentes (apartados del kit).
+	KitTemplates  []kittemplates.Template
+	KitComponents []kittemplates.Component
+}
+
+// ---------- Páginas: cada una genera su propio HTML ----------
+
+type PageDef struct {
+	Key        string
+	File       string
+	Title      string
+	Active     string
+	Breadcrumb string
+	Eyebrow    string
+	Heading    string
+	Subheading string
+	Auth       bool
+}
+
+var pageList = []PageDef{
+	{Key: "dashboard", File: "dashboard.html", Title: "Resumen", Active: "dashboard", Breadcrumb: "Resumen", Eyebrow: "Tu cuenta", Heading: "Resumen", Subheading: "Tu cuenta, tus tokens MCP y la actividad reciente de un vistazo."},
+	{Key: "conectar", File: "conectar.html", Title: "Conectar tu IA", Active: "conectar", Breadcrumb: "Conectar tu IA", Eyebrow: "Conexión guiada", Heading: "Conecta tu IA", Subheading: "En menos de un minuto, sin crear tokens a mano."},
+	{Key: "tokens", File: "tokens.html", Title: "Tokens MCP", Active: "tokens", Breadcrumb: "Tokens MCP", Eyebrow: "Conexión", Heading: "Tokens y conexión MCP", Subheading: "Conecta tu agente y controla qué puede hacer con tu cuenta."},
+	{Key: "ajustes", File: "ajustes.html", Title: "Ajustes", Active: "ajustes", Breadcrumb: "Ajustes", Eyebrow: "Tu cuenta", Heading: "Ajustes", Subheading: "Datos de conexión de tu cuenta y zona de peligro."},
+	{Key: "perfil", File: "perfil.html", Title: "Perfil", Active: "perfil", Breadcrumb: "Perfil", Eyebrow: "Tu cuenta", Heading: "Tu perfil", Subheading: "Datos personales, seguridad y notificaciones."},
+	{Key: "guia", File: "guia.html", Title: "Guía de conexión", Active: "guia", Auth: true},
+	{Key: "admin", File: "admin.html", Title: "Administración", Active: "admin", Breadcrumb: "Administración", Eyebrow: "Admin", Heading: "Administración", Subheading: "Cuentas, tokens y estado del sistema."},
+	{Key: "admin-cuentas", File: "admin-cuentas.html", Title: "Cuentas", Active: "admin-cuentas", Breadcrumb: "Admin · Cuentas", Eyebrow: "Admin", Heading: "Cuentas", Subheading: "Crea cuentas directamente y controla su acceso."},
+	{Key: "admin-tokens", File: "admin-tokens.html", Title: "Tokens de administración", Active: "admin-tokens", Breadcrumb: "Admin · Tokens", Eyebrow: "Admin", Heading: "Tokens de administración", Subheading: "Conecta tu agente como administrador: cuentas y sistema por MCP."},
+	{Key: "admin-sistema", File: "admin-sistema.html", Title: "Sistema", Active: "admin-sistema", Breadcrumb: "Admin · Sistema", Eyebrow: "Admin", Heading: "Sistema", Subheading: "Nombre de la instalación, servicio, límite de intentos y respaldos."},
+	{Key: "login", File: "login.html", Title: "Iniciar sesión", Active: "login", Auth: true},
+	{Key: "login-2fa", File: "login-2fa.html", Title: "Verificación en dos pasos", Active: "login", Auth: true},
+	{Key: "recuperar", File: "recuperar.html", Title: "Recuperar acceso", Active: "login", Auth: true},
+	{Key: "autorizar", File: "autorizar.html", Title: "Autorizar acceso", Active: "autorizar", Auth: true},
+	{Key: "setup", File: "setup.html", Title: "Configuración inicial", Active: "setup", Auth: true},
+	{Key: "servidor", File: "servidor.html", Title: "Servidor", Active: "servidor", Breadcrumb: "Servidor", Eyebrow: "Administración del servidor", Heading: "Servidor", Subheading: "CPU, memoria, disco, red y procesos en vivo, con datos reales de esta máquina."},
+	{Key: "terminal", File: "terminal.html", Title: "Terminal", Active: "terminal", Breadcrumb: "Terminal", Eyebrow: "Administración del servidor", Heading: "Terminal", Subheading: "Shell real en el servidor. Solo administradores; la sesión se reanuda si recargas."},
+	{Key: "plantillas", File: "plantillas.html", Title: "Plantillas", Active: "plantillas", Breadcrumb: "Kit · Plantillas", Eyebrow: "ThowiKit", Heading: "Plantillas de proyecto", Subheading: "Proyectos completos listos para copiar: diseño y componentes ya conectados, sin rehacer nada."},
+	{Key: "componentes", File: "componentes.html", Title: "Componentes", Active: "componentes", Breadcrumb: "Kit · Componentes", Eyebrow: "ThowiKit", Heading: "Componentes reutilizables", Subheading: "Piezas importables por separado: importa solo lo que tu proyecto necesita."},
+}
+
+func SampleData(p PageDef) PageData {
+	return PageData{
+		Title:      p.Title,
+		Active:     p.Active,
+		Breadcrumb: p.Breadcrumb,
+		Eyebrow:    p.Eyebrow,
+		Heading:    p.Heading,
+		Subheading: p.Subheading,
+		User: User{
+			Initials: "?",
+			Timezone: "America/Mexico_City (GMT-6)",
+		},
+		Year: time.Now().Year(),
+	}
+}
+
+// ---------- Motor: layout + partials + página ----------
+
+func dict(values ...any) (map[string]any, error) {
+	if len(values)%2 != 0 {
+		return nil, fmt.Errorf("dict: número impar de argumentos")
+	}
+	m := make(map[string]any, len(values)/2)
+	for i := 0; i < len(values); i += 2 {
+		key, ok := values[i].(string)
+		if !ok {
+			return nil, fmt.Errorf("dict: la clave debe ser texto")
+		}
+		m[key] = values[i+1]
+	}
+	return m, nil
+}
+
+// Pages indexa las páginas del panel por su clave.
+var Pages = func() map[string]PageDef {
+	m := make(map[string]PageDef, len(pageList))
+	for _, p := range pageList {
+		m[p.Key] = p
+	}
+	return m
+}()

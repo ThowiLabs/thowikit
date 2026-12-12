@@ -1,0 +1,46 @@
+{{define "content"}}
+<div class="row justify-content-center auth-grid">
+  <div class="col-lg-6">
+    <section class="surface-card auth-card" aria-label="Configuración inicial">
+      <p class="eyebrow mb-1">Configuración inicial</p>
+      <h1 class="h3">Crea la cuenta de administrador</h1>
+      <p class="text-secondary">Esta página solo existe mientras la instalación no tiene administrador. Escribe el PIN definido en el archivo <span class="mono">.env</span> del servidor (<span class="mono">PIN=</span>) y los datos del primer admin. Al terminar, entrarás al panel y <span class="mono">/setup</span> se deshabilitará.</p>
+      <form id="setupForm" method="post" action="/setup">
+        <input type="hidden" name="_token" value="{{.CSRFToken}}">
+        {{with .Error}}<div class="alert alert-danger" role="alert">{{.}}</div>{{end}}
+        <div class="mb-3">
+          <label class="form-label" for="setupPin">PIN de instalación</label>
+          <input class="form-control mono" id="setupPin" name="pin" type="password" autocomplete="off" required placeholder="El PIN de tu .env">
+          <div class="invalid-feedback">Escribe el PIN de instalación.</div>
+          <div class="form-text">El PIN nunca se guarda en la base de datos ni se muestra en el panel. Intentos limitados por IP.</div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="setupName">Nombre del admin</label>
+            <input class="form-control" id="setupName" name="name" type="text" value="{{.OldName}}" autocomplete="name" required placeholder="Tu nombre">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="setupEmail">Correo</label>
+            <input class="form-control" id="setupEmail" name="email" type="email" value="{{.OldEmail}}" autocomplete="email" required placeholder="admin@tu-dominio.example">
+          </div>
+        </div>
+        <div class="mb-3 mt-3">
+          <label class="form-label" for="setupPass">Contraseña</label>
+          <div class="input-group">
+            <input class="form-control" id="setupPass" name="password" type="password" autocomplete="new-password" required minlength="10" placeholder="Mínimo 10 caracteres">
+            <button class="btn btn-ghost" type="button" data-toggle-pass="setupPass" aria-label="Mostrar u ocultar contraseña"><i class="bi bi-eye"></i></button>
+          </div>
+        </div>
+        <button class="btn btn-solid w-100" type="submit">Crear administrador y entrar</button>
+        <p class="form-text mt-2 mb-0">Al crear el administrador, esta página se desactiva.</p>
+      </form>
+      <hr class="soft-hr">
+      <ul class="check-list mb-0">
+        <li>Después crearás las demás cuentas desde Admin · Cuentas</li>
+        <li>Conecta tu agente desde «Conecta tu IA» en tu panel</li>
+        <li>Si ya existe un admin, esta página responde 404</li>
+      </ul>
+    </section>
+  </div>
+</div>
+{{end}}

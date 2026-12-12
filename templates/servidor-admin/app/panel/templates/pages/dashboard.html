@@ -1,0 +1,30 @@
+{{define "content"}}
+{{template "page_header" .}}
+
+<section class="row g-3 mb-4" aria-label="Indicadores">
+  {{range .KPIs}}<div class="col-6 col-xl-3">{{template "kpi_card" .}}</div>{{end}}
+</section>
+
+{{template "connect_ia_card" .}}
+
+<div class="row g-3 align-items-start">
+  <div class="col-lg-5">{{template "connect_card" .}}</div>
+  <div class="col-lg-7">
+    <article class="surface-card">
+      <h2 class="h5 mb-3">Actividad reciente</h2>
+      {{if not .Activity}}<p class="text-secondary small mb-0">Todavía no hay actividad. Cuando tu agente trabaje con tu cuenta, aparecerá aquí.</p>{{end}}
+      <ul class="activity-list">
+        {{range .Activity}}
+        <li>
+          <span class="activity-icon accent-{{.Accent}}" aria-hidden="true"><i class="bi {{.Icon}}"></i></span>
+          <div>
+            <p class="mb-0">{{.Text}}</p>
+            <small class="text-secondary">{{.Time}}</small>
+          </div>
+        </li>
+        {{end}}
+      </ul>
+    </article>
+  </div>
+</div>
+{{end}}

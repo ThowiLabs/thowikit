@@ -1,0 +1,105 @@
+// Package templates es el catálogo de ThowiKit: las plantillas de
+// proyecto y los componentes, en código, como única fuente de verdad.
+// El apartado Plantillas/Componentes del panel lee de aquí, así que lo
+// que se ve en pantalla es lo que el kit realmente trae.
+package templates
+
+// Template es una plantilla de proyecto del kit.
+type Template struct {
+	Key         string // carpeta en templates/<key>
+	Name        string
+	Tagline     string // una línea: para qué sirve
+	Description string
+	Status      string // "lista" | "en curso" | "planeada"
+	StatusLabel string
+	Components  []string // componentes que ya trae conectados
+	Use         string   // cómo arrancarla (comandos)
+}
+
+// Component es una pieza importable del kit.
+type Component struct {
+	Key         string // paquete Go
+	Name        string
+	Description string
+	Import      string
+	Status      string
+	StatusLabel string
+}
+
+// All devuelve las plantillas del kit, listas primero.
+func All() []Template {
+	return []Template{
+		{
+			Key: "servidor-admin", Name: "Servidor admin",
+			Tagline: "Panel de administración de servidor con terminal y gráficas en vivo.",
+			Description: "Base pelona (cuentas, 2FA, OAuth 2.1, MCP, panel Apple dark) " +
+				"con el diseño del kit y los componentes terminal, serveradmin y charts " +
+				"ya conectados. Es la demo viva del kit y el punto de partida para " +
+				"paneles de servidor, productos internos y herramientas open source.",
+			Status: "lista", StatusLabel: "Lista",
+			Components: []string{"design", "charts", "terminal", "serveradmin", "auth + 2FA", "OAuth 2.1 + MCP"},
+			Use:        "cp -r templates/servidor-admin mi-proyecto\ncd mi-proyecto/app && cp .env.example .env  # APP_KEY y PIN\ngo build -o servidor-admin . && ./servidor-admin migrate --force\n./servidor-admin  # abre /setup y crea el admin con el PIN",
+		},
+		{
+			Key: "panel-saas", Name: "Panel SaaS",
+			Tagline: "Producto con cuentas, planes y panel de cliente + administración.",
+			Description: "La forma de Musite sin su dominio: cuentas con invitaciones, " +
+				"planes con límites, cuota de almacenamiento, moderación que avisa sin " +
+				"bloquear y paridad web–MCP. Se extrae cuando el segundo producto la pida.",
+			Status: "planeada", StatusLabel: "Planeada",
+			Components: []string{"design", "charts", "auth + 2FA", "OAuth 2.1 + MCP", "planes y cuota", "moderación"},
+			Use:        "Pendiente de extracción (regla del kit: extraer al segundo uso real).",
+		},
+		{
+			Key: "servidor-mcp", Name: "Servidor MCP",
+			Tagline: "Servidor MCP modular con panel, listo para agregar herramientas.",
+			Description: "La base pelona como plantilla: núcleo Laravel Go que no conoce " +
+				"módulos, transporte MCP, tokens con scopes, «Conecta tu IA» y ALTCHA. " +
+				"Es la base de Open ThowiLabs MCP.",
+			Status: "en curso", StatusLabel: "En curso",
+			Components: []string{"design", "auth + 2FA", "OAuth 2.1 + MCP", "ALTCHA", "backup"},
+			Use:        "Hoy vive como base pelona (openthowilabs-mcp-base); pasa a plantilla del kit al cerrar su porte.",
+		},
+		{
+			Key: "landing", Name: "Landing",
+			Tagline: "Página pública con el estándar visual, sin panel.",
+			Description: "Hero con kicker y titular con frase en azul, tarjetas, precios " +
+				"con interruptor mensual/anual, FAQ y video. Para productos que aún no " +
+				"necesitan cuentas.",
+			Status: "planeada", StatusLabel: "Planeada",
+			Components: []string{"design", "charts"},
+			Use:        "Pendiente de extracción (regla del kit: extraer al segundo uso real).",
+		},
+	}
+}
+
+// Components devuelve los componentes importables del kit.
+func Components() []Component {
+	return []Component{
+		{
+			Key: "design", Name: "Sistema de diseño",
+			Description: "Estilo estándar Apple dark: tokens, Roboto, azul #2997ff, paneles y radios grandes. Un CSS que remapea el panel base y aporta los estilos tk-*.",
+			Import:      "github.com/ThowiLabs/thowikit/design", Status: "lista", StatusLabel: "Listo",
+		},
+		{
+			Key: "charts", Name: "Gráficas interactivas",
+			Description: "Donut con leyenda conmutable, gauge, líneas en vivo con crosshair y barras. SVG puro, sin librerías, con tooltip y actualización en vivo.",
+			Import:      "github.com/ThowiLabs/thowikit/charts", Status: "lista", StatusLabel: "Listo",
+		},
+		{
+			Key: "terminal", Name: "Terminal web",
+			Description: "Shell real sobre PTY de Linux con xterm.js autoalojado. Sesiones reanudables con replay, resize, límite e inactividad. Solo administradores.",
+			Import:      "github.com/ThowiLabs/thowikit/terminal", Status: "lista", StatusLabel: "Listo",
+		},
+		{
+			Key: "serveradmin", Name: "Administración de servidor",
+			Description: "Métricas reales de /proc: CPU, RAM, swap, disco, carga, red y procesos, con historial para gráficas en vivo. Datos reales, nunca de ejemplo.",
+			Import:      "github.com/ThowiLabs/thowikit/serveradmin", Status: "lista", StatusLabel: "Listo",
+		},
+		{
+			Key: "templates", Name: "Catálogo de plantillas",
+			Description: "Plantillas y componentes en código como única fuente de verdad para el apartado Plantillas del panel.",
+			Import:      "github.com/ThowiLabs/thowikit/templates", Status: "lista", StatusLabel: "Listo",
+		},
+	}
+}

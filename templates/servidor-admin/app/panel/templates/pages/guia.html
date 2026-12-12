@@ -1,0 +1,60 @@
+{{define "content"}}
+<section class="mx-auto pricing-hero">
+  <p class="eyebrow mb-1">Guía</p>
+  <h1 class="display-6 auth-headline">Conecta tu IA</h1>
+  <p class="lead text-secondary">En menos de cinco minutos tu agente podrá trabajar con tu cuenta por MCP. Solo necesitas tu cuenta: con OAuth ni siquiera pegas tokens.</p>
+</section>
+
+<section class="surface-card mb-3" aria-label="Paso 1">
+  <h2 class="h5">1 · Tu cuenta</h2>
+  <p class="text-secondary mb-0">Las cuentas las crea el administrador de la instalación. Si ya tienes la tuya, entra al panel con tu correo y contraseña; si es tu primer acceso, tu administrador te dará una contraseña temporal o un enlace de recuperación.</p>
+</section>
+
+<section class="surface-card mb-3" aria-label="Paso 2">
+  <h2 class="h5">2 · Conecta con OAuth (recomendado)</h2>
+  <p class="text-secondary">En tu agente (ChatGPT, Muse…), agrega un servidor MCP con la URL de esta instalación. El agente descubre solo el servidor de autorización, te manda a iniciar sesión aquí y tú apruebas los permisos en la pantalla de autorización. Sin pegar tokens.</p>
+  <ul class="check-list">
+    <li>URL del MCP: <span class="mono">{{.MCPURL}}</span></li>
+    <li>Descubrimiento: <span class="mono">{{.DiscoveryURL}}</span></li>
+  </ul>
+  <p class="text-secondary mb-0">El acceso aparece en <strong>Tokens MCP</strong> como cualquier otro token y puedes revocarlo cuando quieras.</p>
+</section>
+
+<section class="surface-card mb-3" aria-label="Paso 3">
+  <h2 class="h5">3 · O conecta con un token</h2>
+  <p class="text-secondary">En tu panel, <strong>Conecta tu IA</strong> genera un token temporal guiado, o crea uno manual en <strong>Tokens MCP</strong> con los permisos que necesites:</p>
+  {{if .Tools}}<ul class="check-list">
+    {{range .Tools}}<li><span class="mono">{{.Scope}}</span> — {{.Description}}</li>{{end}}
+  </ul>{{end}}
+  <p class="text-secondary mb-0">El token se muestra una sola vez: cópialo en ese momento. Puedes revocarlo o rotarlo cuando quieras.</p>
+</section>
+
+<section class="surface-card mb-3" aria-label="Paso 4">
+  <h2 class="h5">4 · Pídele que trabaje</h2>
+  <p class="text-secondary">Ejemplos de lo que puedes pedirle:</p>
+  <ul class="check-list">
+    <li>«Revisa mi cuenta y dime qué tokens tengo activos»</li>
+    <li>«Actualiza mi nombre visible»</li>
+    <li>«¿Cuándo fue el último acceso MCP a mi cuenta?»</li>
+  </ul>
+  <p class="text-secondary mb-0">Todo lo que haga queda registrado en la actividad de tu panel.</p>
+</section>
+
+<section class="surface-card" aria-label="Preguntas">
+  <h2 class="h5">Preguntas frecuentes</h2>
+  <div class="accordion faq" id="guiaFaq">
+    <div class="accordion-item">
+      <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#g1">¿Qué pasa si un token se filtra?</button></h3>
+      <div class="accordion-collapse collapse" id="g1" data-bs-parent="#guiaFaq"><div class="accordion-body">Revócalo desde Tokens MCP: deja de funcionar al instante. En Ajustes puedes revocar todos tus tokens de una vez.</div></div>
+    </div>
+    <div class="accordion-item">
+      <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#g2">¿Mi agente puede hacer cosas sin mi permiso?</button></h3>
+      <div class="accordion-collapse collapse" id="g2" data-bs-parent="#guiaFaq"><div class="accordion-body">Solo puede usar las herramientas que su token permita (permisos <span class="mono">account.read</span> y <span class="mono">account.write</span>). Sin el permiso de escritura no puede cambiar nada de tu cuenta.</div></div>
+    </div>
+    <div class="accordion-item">
+      <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#g3">¿Cómo recupero mi acceso si pierdo la contraseña?</button></h3>
+      <div class="accordion-collapse collapse" id="g3" data-bs-parent="#guiaFaq"><div class="accordion-body">Tu administrador puede restablecerla o generarte un enlace único de recuperación válido por 24 horas.</div></div>
+    </div>
+  </div>
+</section>
+{{end}}

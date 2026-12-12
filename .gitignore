@@ -1,0 +1,23 @@
+# Secretos y datos locales: nunca al repo
+.env
+**/.env
+**/storage/*.sqlite
+**/storage/*.sqlite-*
+**/storage/backups/
+
+# Binarios y dependencias
+/servidor-admin
+templates/servidor-admin/app/servidor-admin
+mcpbase
+node_modules/
+public/build/
+tests/feature/storage/
+
+# Capturas de pruebas (las del README van en docs/screenshots/)
+/screenshots/
+tools/shots*/
+*.jpg
+*.png
+!docs/screenshots/*.png
+!**/public/*.png
+!**/public/*.ico

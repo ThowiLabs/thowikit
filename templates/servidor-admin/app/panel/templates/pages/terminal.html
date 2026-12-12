@@ -1,0 +1,62 @@
+{{define "content"}}
+{{template "page_header" .}}
+
+<link href="/kit/assets/xterm.css?v=0.1.0" rel="stylesheet">
+
+<section class="tk-term-shell" aria-label="Terminal del servidor">
+  <div class="tk-term-bar">
+    <span class="tk-term-dots" aria-hidden="true"><span class="r"></span><span class="y"></span><span class="g"></span></span>
+    <span class="tk-term-title">terminal · {{.AppName}}</span>
+    <span class="tk-chip" id="tkTermStatus"><span class="tk-dot"></span> conectando…</span>
+    <div class="tk-term-actions">
+      <button class="tk-icon-btn" type="button" id="tkTermClear" title="Limpiar pantalla" aria-label="Limpiar pantalla"><i class="bi bi-eraser"></i></button>
+      <button class="tk-icon-btn" type="button" id="tkTermNew" title="Nueva sesión" aria-label="Nueva sesión"><i class="bi bi-plus-lg"></i></button>
+      <button class="tk-icon-btn" type="button" id="tkTermClose" title="Cerrar sesión" aria-label="Cerrar sesión"><i class="bi bi-x-lg"></i></button>
+    </div>
+  </div>
+  <div class="tk-term-body" id="tkTerm"></div>
+</section>
+
+<div class="tk-grid tk-grid-3 mt-3">
+  <article class="tk-card">
+    <h2 class="tk-card-title mb-2"><i class="bi bi-shield-lock tk-accent"></i> Solo administradores</h2>
+    <p class="tk-card-sub mb-0">La terminal es acceso total al servidor: exige sesión de admin y CSRF, cada apertura queda en la actividad de tu cuenta y el shell no hereda secretos del proceso (PIN, claves ni tokens).</p>
+  </article>
+  <article class="tk-card">
+    <h2 class="tk-card-title mb-2"><i class="bi bi-arrow-repeat tk-accent"></i> Sesión que se reanuda</h2>
+    <p class="tk-card-sub mb-0">Si recargas la página, vuelves al mismo shell con su salida reciente. La sesión se cierra sola tras 30 minutos sin actividad.</p>
+  </article>
+  <article class="tk-card">
+    <h2 class="tk-card-title mb-2"><i class="bi bi-gear tk-accent"></i> Configuración</h2>
+    <p class="tk-card-sub mb-0">En el <span class="tk-mono">.env</span>: <span class="tk-mono">KIT_TERMINAL_SHELL</span>, <span class="tk-mono">KIT_TERMINAL_CWD</span> y <span class="tk-mono">KIT_TERMINAL_ENABLED=false</span> para apagarla.</p>
+  </article>
+</div>
+
+<script src="/kit/assets/xterm.js?v=0.1.0"></script>
+<script src="/kit/assets/addon-fit.js?v=0.1.0"></script>
+<script src="/kit/assets/terminal.js?v=0.1.0"></script>
+<script>
+  (function () {
+    var chip = document.getElementById('tkTermStatus');
+    var labels = {
+      conectando: ['conectando…', ''],
+      conectada: ['conectada', 'ok'],
+      reconectando: ['reconectando…', 'warn'],
+      cerrada: ['sesión cerrada', 'warn'],
+      error: ['sin conexión', 'warn']
+    };
+    var t = ThowiTerminal.mount(document.getElementById('tkTerm'), {
+      base: '/terminal',
+      csrf: '{{.CSRFToken}}',
+      onStatus: function (estado) {
+        var l = labels[estado] || [estado, ''];
+        chip.className = 'tk-chip ' + l[1];
+        chip.innerHTML = '<span class="tk-dot"></span> ' + l[0];
+      }
+    });
+    document.getElementById('tkTermClear').addEventListener('click', function () { t.limpiar(); });
+    document.getElementById('tkTermNew').addEventListener('click', function () { t.nueva(); });
+    document.getElementById('tkTermClose').addEventListener('click', function () { t.cerrar(); });
+  })();
+</script>
+{{end}}
