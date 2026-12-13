@@ -576,3 +576,8 @@ body.tk-modal-open { overflow: hidden; }
 .nav-dropdown>summary::-webkit-details-marker{display:none}
 .nav-dropdown>summary .bi-chevron-down{transition:transform .2s;font-size:12px}
 .nav-dropdown[open]>summary .bi-chevron-down{transform:rotate(180deg)}
+/* Editor CMS: todo el ancho del contenido, sin el límite de 1180px */
+.main-wrap main:has(> .cmsed-top) {
+  max-width: none; width: 100%; margin-inline: 0;
+  padding: 1.25rem 1.5rem 2rem !important;
+}
