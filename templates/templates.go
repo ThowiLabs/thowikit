@@ -191,6 +191,11 @@ func Components() []Component {
 			Import:      "github.com/ThowiLabs/thowikit/signature", Status: "lista", StatusLabel: "Listo",
 		},
 		{
+			Key: "speedtest", Name: "Prueba de velocidad",
+			Description: "Ventana tipo Speedtest en un solo archivo: ping, velocímetro animado de bajada y subida, resultados con IP y proveedor; simulada o con endpoints reales.",
+			Import:      "github.com/ThowiLabs/thowikit/speedtest", Status: "lista", StatusLabel: "Listo",
+		},
+		{
 			Key: "templates", Name: "Catálogo de plantillas",
 			Description: "Plantillas y componentes en código como única fuente de verdad para el apartado Plantillas del panel.",
 			Import:      "github.com/ThowiLabs/thowikit/templates", Status: "lista", StatusLabel: "Listo",

@@ -29,6 +29,7 @@ import (
 	"github.com/ThowiLabs/thowikit/datepicker"
 	"github.com/ThowiLabs/thowikit/design"
 	"github.com/ThowiLabs/thowikit/drive"
+	"github.com/ThowiLabs/thowikit/speedtest"
 	"github.com/ThowiLabs/thowikit/editor"
 	"github.com/ThowiLabs/thowikit/forms"
 	"github.com/ThowiLabs/thowikit/gallery"
@@ -101,6 +102,7 @@ var (
 	KitEditorJS      = serveAsset(editor.JS(), "text/javascript; charset=utf-8")
 	KitMediaJS       = serveAsset(media.JS(), "text/javascript; charset=utf-8")
 	KitDriveJS       = serveAsset(drive.JS(), "text/javascript; charset=utf-8")
+	KitSpeedJS       = serveAsset(speedtest.JS(), "text/javascript; charset=utf-8")
 	KitSignatureJS   = serveAsset(signature.JS(), "text/javascript; charset=utf-8")
 	KitMapviewJS     = serveAsset(mapview.JS(), "text/javascript; charset=utf-8")
 	KitGalleryJS     = serveAsset(gallery.JS(), "text/javascript; charset=utf-8")

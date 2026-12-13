@@ -6,8 +6,9 @@
   <div id="netTable"><div class="tk-skel-lines"><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:74%"></span></div></div>
   <div class="d-flex flex-wrap gap-2 mt-3" id="speedResult"></div>
 </section>
-<script src="/kit/assets/simulator.js?v=0.3.24"></script>
-<script src="/kit/assets/tables.js?v=0.3.24"></script>
+<script src="/kit/assets/simulator.js?v=0.3.25"></script>
+<script src="/kit/assets/tables.js?v=0.3.25"></script>
+<script src="/kit/assets/speedtest.js?v=0.3.25"></script>
 <script>
 (function () {
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>\"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -24,15 +25,14 @@
   });
   setInterval(function () { if (!document.hidden) tabla.setRows(ThowiSim.network.list()); }, 3000);
   document.getElementById('speedBtn').addEventListener('click', function () {
-    var box = document.getElementById('speedResult');
-    box.innerHTML = '<span class="tk-skel tk-skel-text" style="width:260px"></span>';
-    setTimeout(function () {
-      var r = ThowiSim.network.speedTest();
-      box.innerHTML = '<span class="tk-chip ok">Descarga ' + r.down + ' Mbps</span>' +
-        '<span class="tk-chip info">Subida ' + r.up + ' Mbps</span>' +
-        '<span class="tk-chip">Ping ' + r.ping + ' ms</span>';
-      ThowiModal.toast('Prueba de velocidad terminada (simulada).');
-    }, 900);
+    ThowiSpeed.open({
+      onResult: function (r) {
+        document.getElementById('speedResult').innerHTML =
+          '<span class="tk-chip ok">Descarga ' + Math.round(r.down) + ' Mbps</span>' +
+          '<span class="tk-chip info">Subida ' + Math.round(r.up) + ' Mbps</span>' +
+          '<span class="tk-chip">Ping ' + r.ping + ' ms</span>';
+      }
+    });
   });
 })();
 </script>

@@ -55,7 +55,8 @@ test('cada página carga los JS de los Thowi* que usa', () => {
     ThowiDate: 'datepicker.js', ThowiAvatar: 'avatar.js', ThowiSelect: 'select.js',
     ThowiWizard: 'wizard.js', ThowiKanban: 'kanban.js', ThowiGallery: 'gallery.js',
     ThowiMap: 'mapview.js', ThowiSignature: 'signature.js', ThowiSim: 'simulator.js',
-    ThowiTerminal: 'terminal.js'
+    ThowiTerminal: 'terminal.js', ThowiSpeed: 'speedtest.js',
+    ThowiDrive: 'drive.js', ThowiMedia: 'media.js'
   };
   for (const tpl of ['servidor-admin', 'panel-saas', 'servidor-mcp', 'blog', 'analitica']) {
     const base = root + 'templates/' + tpl + '/app/panel/templates/';

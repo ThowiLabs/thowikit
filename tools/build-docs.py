@@ -13,7 +13,7 @@ COMPONENTS = [
     ('modals', 'Modales y toasts'), ('forms', 'Formularios'), ('palette', 'Paleta Ctrl+K'),
     ('editor', 'Editor de código'), ('datepicker', 'Fecha y rango'), ('avatar', 'Avatar'),
     ('selector', 'Selector con búsqueda'), ('wizard', 'Wizard'), ('kanban', 'Kanban'),
-    ('gallery', 'Galería'), ('media', 'Imágenes y video'), ('drive', 'Explorador Drive'), ('mapview', 'Mapa'), ('signature', 'Firma digital'),
+    ('gallery', 'Galería'), ('media', 'Imágenes y video'), ('drive', 'Explorador Drive'), ('mapview', 'Mapa'), ('speedtest', 'Prueba de velocidad'), ('signature', 'Firma digital'),
     ('terminal', 'Terminal web'), ('serveradmin', 'Admin de servidor'),
 ]
 TEMPLATES = [
