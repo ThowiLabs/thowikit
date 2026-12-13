@@ -1,55 +1,59 @@
-/* ThowiMedia: visualizador de imágenes y reproductor de video del
-   kit, sin librerías y en UN solo archivo (incluye su CSS): cópialo
-   a cualquier proyecto y úsalo. Sirve para archivos propios o de CDN:
-   solo necesita la URL.
+/* ThowiMedia: visor de imágenes y video estilo Google Photos, sin
+   librerías y en UN solo archivo (incluye su CSS): cópialo a
+   cualquier proyecto. Imagen y video viven en el MISMO visor a
+   pantalla completa, con navegación entre elementos.
 
    <script src="media.js"></script>
-   ThowiMedia.openImage({ src: url, title: 'foto.png' });
-   ThowiMedia.openVideo({ src: url, title: 'clip.mp4', poster: url2 });
-   ThowiMedia.mountVideo(el, { src: url, title: 'clip.mp4' }); // incrustado
+   ThowiMedia.open({ src: url, filename: 'foto.png' });
+   ThowiMedia.open({ items: [{src, filename, title}, ...], index: 0,
+                     onDelete: function (item) {} });
+   ThowiMedia.openImage({ src, title });  ThowiMedia.openVideo({ src, title });
+   ThowiMedia.mountVideo(el, { src });    // reproductor incrustado
    ThowiMedia.kindFor('foto.PNG') -> 'image' | 'video' | null
 
-   Imagen: zoom con rueda/botones, arrastrar para mover, girar,
-   pantalla completa y descargar. Video: controles propios (play,
-   barra con buffer, volumen, velocidad, PiP, pantalla completa),
-   espacio pausa, flechas adelantan/atrasan 5 s. Esc cierra. */
+   Sirve con URL propia o de CDN. Imagen: zoom con rueda, pellizco
+   de touchpad y dos dedos en Android, arrastrar, girar. Video:
+   controles overlay (play, progreso, volumen, velocidad, PiP,
+   pantalla completa). Flechas ‹ › y deslizar navegan; Esc cierra;
+   las barras se ocultan solas. */
 (function () {
   'use strict';
 
   var CSS = [
-    '.tk-media-back{position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(4px);z-index:1210;display:flex;align-items:center;justify-content:center;padding:18px}',
-    '.tk-media-back.max{padding:0}',
-    '.tk-media-win.max{width:100%;height:100dvh;max-height:none;border:0;border-radius:0}',
-    '.tk-media-body{display:flex;flex-direction:column;flex:1;min-height:0}',
-    '.tk-media-win.max .tk-img-stage{flex:1}',
-    '.tk-media-win.max .tk-img-stage img{max-height:100%}',
-    '.tk-media-win.max .tk-video{flex:1;display:flex;align-items:center}',
-    '.tk-media-win.max .tk-video video{max-height:calc(100dvh - 118px)}',
-    '.tk-media-win{width:min(1060px,100%);max-height:92vh;display:flex;flex-direction:column;background:#0b0b0d;border:1px solid #34343b;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.65);color:#f5f5f7}',
-    '.tk-media-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#131316;border-bottom:1px solid #232328;font-size:14px}',
-    '.tk-media-title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    '.tk-media-meta{color:#a1a1a6;font-size:12.5px;white-space:nowrap}',
-    '.tk-media-btn{margin-left:auto;background:#1d1d20;color:#f5f5f7;border:1px solid #34343b;border-radius:9px;padding:6px 11px;cursor:pointer;font-size:13px;text-decoration:none}',
-    '.tk-media-btn:hover{border-color:#2997ff}',
-    '.tk-media-btn+.tk-media-btn{margin-left:0}',
-    '.tk-img-stage{position:relative;overflow:hidden;background:#000;min-height:300px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none}',
-    '.tk-img-stage:active{cursor:grabbing}',
-    '.tk-img-stage img{max-width:100%;max-height:76vh;user-select:none;-webkit-user-drag:none;transition:transform .12s ease}',
-    '.tk-video{position:relative;background:#000;line-height:0}',
-    '.tk-video video{width:100%;max-height:76vh;display:block}',
-    '.tk-video-big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25);cursor:pointer;border:0}',
-    '.tk-video-big span{width:74px;height:74px;border-radius:50%;background:rgba(0,113,227,.92);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;padding-left:5px}',
-    '.tk-video-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#131316;line-height:1.4}',
-    '.tk-video-btn{background:none;border:0;color:#f5f5f7;cursor:pointer;font-size:17px;padding:4px 6px}',
-    '.tk-video-btn:hover{color:#2997ff}',
-    '.tk-video-seek{flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;background:#34343b;outline:none;cursor:pointer}',
-    '.tk-video-seek::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#2997ff;cursor:pointer}',
-    '.tk-video-seek::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:#2997ff;cursor:pointer}',
-    '.tk-video-time{color:#a1a1a6;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}',
-    '.tk-video-vol{width:74px;-webkit-appearance:none;appearance:none;height:5px;border-radius:99px;background:#34343b;outline:none;cursor:pointer}',
-    '.tk-video-vol::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#f5f5f7;cursor:pointer}',
-    '.tk-video-vol::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#f5f5f7;cursor:pointer}',
-    '.tk-video-speed{background:#1d1d20;color:#f5f5f7;border:1px solid #34343b;border-radius:8px;padding:4px 6px;font-size:12.5px;cursor:pointer}'
+    '.tk-media-back{position:fixed;inset:0;background:#000;z-index:1210;color:#fff;font-family:inherit}',
+    '.tk-media-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}',
+    '.tk-media-stage img{max-width:100%;max-height:100%;user-select:none;-webkit-user-drag:none}',
+    '.tk-media-stage video{width:100%;height:100%;object-fit:contain;background:#000}',
+    '.tk-media-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:6px;padding:14px 18px;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);transition:opacity .25s;z-index:3}',
+    '.tk-media-title{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:8px;text-shadow:0 1px 4px rgba(0,0,0,.6)}',
+    '.tk-media-meta{color:rgba(255,255,255,.75);font-size:13px;white-space:nowrap}',
+    '.tk-media-icon{margin-left:auto;background:none;border:0;color:#fff;cursor:pointer;font-size:21px;line-height:1;padding:9px;border-radius:50%;text-decoration:none;text-shadow:0 1px 4px rgba(0,0,0,.6)}',
+    '.tk-media-icon:hover{background:rgba(255,255,255,.14)}',
+    '.tk-media-icon+.tk-media-icon{margin-left:0}',
+    '.tk-media-nav{position:absolute;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:44px;line-height:1;padding:18px 14px;cursor:pointer;z-index:3;text-shadow:0 1px 6px rgba(0,0,0,.7);transition:opacity .25s}',
+    '.tk-media-nav:hover{background:rgba(255,255,255,.1);border-radius:50%}',
+    '.tk-media-nav.prev{left:8px}.tk-media-nav.next{right:8px}',
+    '.tk-media-back.idle .tk-media-top,.tk-media-back.idle .tk-media-nav,.tk-media-back.idle .tk-vcontrols{opacity:0;pointer-events:none}',
+    '.tk-media-info{position:absolute;top:64px;right:18px;background:rgba(19,19,22,.92);border:1px solid #34343b;border-radius:14px;padding:14px 16px;font-size:13.5px;z-index:4;max-width:min(340px,86vw)}',
+    '.tk-media-info b{display:block;margin-bottom:6px;word-break:break-all}',
+    '.tk-media-info span{color:#a1a1a6;display:block;line-height:1.7}',
+    '.tk-vcontrols{position:absolute;left:0;right:0;bottom:0;padding:26px 22px 16px;background:linear-gradient(0deg,rgba(0,0,0,.65),transparent);transition:opacity .25s;z-index:3}',
+    '.tk-vseek{width:100%;-webkit-appearance:none;appearance:none;height:4px;border-radius:99px;background:rgba(255,255,255,.35);outline:none;cursor:pointer;display:block;margin-bottom:12px}',
+    '.tk-vseek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#ff3b30;cursor:pointer}',
+    '.tk-vseek::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#ff3b30;cursor:pointer}',
+    '.tk-vrow{display:flex;align-items:center;gap:8px}',
+    '.tk-vbtn{background:rgba(0,0,0,.45);border:0;color:#fff;cursor:pointer;font-size:17px;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center}',
+    '.tk-vbtn:hover{background:rgba(255,255,255,.18)}',
+    '.tk-vtime{background:rgba(0,0,0,.45);border-radius:99px;padding:9px 14px;font-size:13.5px;font-variant-numeric:tabular-nums}',
+    '.tk-vvol{width:74px;-webkit-appearance:none;appearance:none;height:4px;border-radius:99px;background:rgba(255,255,255,.4);outline:none;cursor:pointer}',
+    '.tk-vvol::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;cursor:pointer}',
+    '.tk-vvol::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff;cursor:pointer}',
+    '.tk-vspeed{background:rgba(0,0,0,.45);color:#fff;border:0;border-radius:99px;padding:9px 10px;font-size:13px;cursor:pointer;margin-left:auto}',
+    '.tk-video-embed{position:relative;background:#000;border-radius:14px;overflow:hidden;line-height:0}',
+    '.tk-video-embed video{width:100%;max-height:76vh;display:block}',
+    '.tk-video-embed .tk-vcontrols{padding:20px 16px 12px}',
+    '.tk-vbig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:none;border:0;cursor:pointer;z-index:2}',
+    '.tk-vbig span{width:72px;height:72px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;padding-left:5px}'
   ].join('\n');
 
   function injectCSS() {
@@ -72,238 +76,315 @@
     if (VID[ext]) return 'video';
     return null;
   }
-
-  function openShell(title, meta) {
-    injectCSS();
-    var back = document.createElement('div');
-    back.className = 'tk-media-back';
-    back.innerHTML =
-      '<div class="tk-media-win" role="dialog" aria-modal="true">' +
-        '<div class="tk-media-head">' +
-          '<span class="tk-media-title"></span><span class="tk-media-meta"></span>' +
-        '</div><div class="tk-media-body"></div>' +
-      '</div>';
-    back.querySelector('.tk-media-title').textContent = title || '';
-    back.querySelector('.tk-media-meta').textContent = meta || '';
-    document.body.appendChild(back);
-    var head = back.querySelector('.tk-media-head');
-    function addBtn(label, title2, fn, href) {
-      var b = document.createElement(href ? 'a' : 'button');
-      b.className = 'tk-media-btn'; b.textContent = label; b.title = title2;
-      if (href) { b.href = href; b.setAttribute('download', ''); }
-      else { b.type = 'button'; b.addEventListener('click', fn); }
-      head.appendChild(b);
-      return b;
-    }
-    function close() {
-      document.removeEventListener('keydown', onKey);
-      back.remove();
-    }
-    addBtn('⛶', 'Extender a toda la pantalla', function () {
-      back.classList.toggle('max');
-      back.querySelector('.tk-media-win').classList.toggle('max');
-    });
-    function onKey(ev) { if (ev.key === 'Escape') close(); }
-    document.addEventListener('keydown', onKey);
-    back.addEventListener('mousedown', function (ev) { if (ev.target === back) close(); });
-    return { back: back, head: head, body: back.querySelector('.tk-media-body'),
-             meta: back.querySelector('.tk-media-meta'), addBtn: addBtn, close: close };
-  }
-
-  function openImage(opts) {
-    opts = opts || {};
-    var sh = openShell(opts.title || 'Imagen');
-    sh.body.innerHTML = '<div class="tk-img-stage"><img alt=""></div>';
-    var stage = sh.body.querySelector('.tk-img-stage');
-    var img = stage.querySelector('img');
-    img.alt = opts.title || '';
-    img.src = opts.src;
-    var scale = 1, rot = 0, tx = 0, ty = 0;
-    function paint() {
-      img.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ') rotate(' + rot + 'deg)';
-      sh.meta.textContent = Math.round(scale * 100) + '%';
-    }
-    img.addEventListener('load', function () {
-      sh.meta.textContent = img.naturalWidth + ' × ' + img.naturalHeight + ' · 100%';
-    });
-    img.addEventListener('error', function () {
-      sh.meta.textContent = 'No se pudo cargar la imagen.';
-    });
-    function zoom(f) { scale = Math.min(8, Math.max(0.1, scale * f)); paint(); }
-    sh.addBtn('−', 'Alejar', function () { zoom(1 / 1.25); });
-    sh.addBtn('+', 'Acercar', function () { zoom(1.25); });
-    sh.addBtn('⟳', 'Girar', function () { rot = (rot + 90) % 360; paint(); });
-    if (opts.download !== false) sh.addBtn('⬇', 'Descargar', null, opts.src);
-    sh.addBtn('✕', 'Cerrar', sh.close);
-    stage.addEventListener('wheel', function (ev) {
-      ev.preventDefault();
-      var f = Math.exp(-ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0016));
-      var r = stage.getBoundingClientRect();
-      var cx = ev.clientX - r.left - r.width / 2;
-      var cy = ev.clientY - r.top - r.height / 2;
-      var next = Math.min(8, Math.max(0.1, scale * f));
-      var k = next / scale;
-      tx = cx - (cx - tx) * k;
-      ty = cy - (cy - ty) * k;
-      scale = next;
-      paint();
-    }, { passive: false });
-    stage.addEventListener('dblclick', function () {
-      scale = scale > 1 ? 1 : 2; tx = ty = 0; paint();
-    });
-    var pointers = new Map();
-    var drag = null, pinch = null;
-    stage.addEventListener('pointerdown', function (ev) {
-      pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-      stage.setPointerCapture(ev.pointerId);
-      if (pointers.size === 1) drag = { x: ev.clientX - tx, y: ev.clientY - ty };
-      if (pointers.size === 2) {
-        var pts = Array.from(pointers.values());
-        pinch = { d: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), scale: scale, tx: tx, ty: ty,
-                  mx: (pts[0].x + pts[1].x) / 2, my: (pts[0].y + pts[1].y) / 2 };
-        drag = null;
-      }
-    });
-    stage.addEventListener('pointermove', function (ev) {
-      if (!pointers.has(ev.pointerId)) return;
-      pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-      if (pinch && pointers.size === 2) {
-        var pts = Array.from(pointers.values());
-        var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        var mx = (pts[0].x + pts[1].x) / 2, my = (pts[0].y + pts[1].y) / 2;
-        var r = stage.getBoundingClientRect();
-        var cx = pinch.mx - r.left - r.width / 2;
-        var cy = pinch.my - r.top - r.height / 2;
-        scale = Math.min(8, Math.max(0.1, pinch.scale * d / pinch.d));
-        var k = scale / pinch.scale;
-        tx = cx - (cx - pinch.tx) * k + (mx - pinch.mx);
-        ty = cy - (cy - pinch.ty) * k + (my - pinch.my);
-        paint();
-      } else if (drag) {
-        tx = ev.clientX - drag.x; ty = ev.clientY - drag.y; paint();
-      }
-    });
-    function endPointer(ev) {
-      pointers.delete(ev.pointerId);
-      if (pointers.size < 2) pinch = null;
-      if (pointers.size === 1) {
-        var pt = Array.from(pointers.values())[0];
-        drag = { x: pt.x - tx, y: pt.y - ty };
-      } else drag = null;
-    }
-    stage.addEventListener('pointerup', endPointer);
-    stage.addEventListener('pointercancel', endPointer);
-    paint();
-    return { close: sh.close };
-  }
-
   function fmtTime(s) {
     if (!isFinite(s)) return '0:00';
     s = Math.max(0, Math.floor(s));
     var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
-    var mm = h ? String(m).padStart(2, '0') : String(m);
-    return (h ? h + ':' : '') + mm + ':' + String(ss).padStart(2, '0');
+    return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(ss).padStart(2, '0');
   }
 
-  function mountVideo(el, opts) {
-    opts = opts || {};
-    injectCSS();
-    el.innerHTML =
-      '<div class="tk-video">' +
-        '<video preload="metadata" playsinline' + (opts.poster ? ' poster="' + esc(opts.poster) + '"' : '') + '></video>' +
-        '<button type="button" class="tk-video-big" aria-label="Reproducir"><span>▶</span></button>' +
-      '</div>' +
-      '<div class="tk-video-bar">' +
-        '<button type="button" class="tk-video-btn play" aria-label="Reproducir o pausar">▶</button>' +
-        '<span class="tk-video-time cur">0:00</span>' +
-        '<input type="range" class="tk-video-seek" min="0" max="1000" value="0" aria-label="Posición">' +
-        '<span class="tk-video-time dur">0:00</span>' +
-        '<button type="button" class="tk-video-btn mute" aria-label="Silenciar">🔊</button>' +
-        '<input type="range" class="tk-video-vol" min="0" max="100" value="100" aria-label="Volumen">' +
-        '<select class="tk-video-speed" aria-label="Velocidad">' +
+  // Controles de video overlay, compartidos por visor e incrustado.
+  function videoControls(box, video) {
+    var bar = document.createElement('div');
+    bar.className = 'tk-vcontrols';
+    bar.innerHTML =
+      '<input type="range" class="tk-vseek" min="0" max="1000" value="0" aria-label="Posición">' +
+      '<div class="tk-vrow">' +
+        '<button type="button" class="tk-vbtn play" aria-label="Reproducir o pausar">▶</button>' +
+        '<button type="button" class="tk-vbtn mute" aria-label="Silenciar">🔊</button>' +
+        '<input type="range" class="tk-vvol" min="0" max="100" value="100" aria-label="Volumen">' +
+        '<span class="tk-vtime">0:00 / 0:00</span>' +
+        '<select class="tk-vspeed" aria-label="Velocidad">' +
           '<option value="0.5">0.5×</option><option value="1" selected>1×</option>' +
           '<option value="1.5">1.5×</option><option value="2">2×</option></select>' +
-        '<button type="button" class="tk-video-btn pip" aria-label="Miniatura flotante">🗔</button>' +
-        '<button type="button" class="tk-video-btn full" aria-label="Pantalla completa">⛶</button>' +
+        '<button type="button" class="tk-vbtn pip" aria-label="Miniatura flotante">🗔</button>' +
+        '<button type="button" class="tk-vbtn full" aria-label="Pantalla completa">⛶</button>' +
       '</div>';
-    var box = el.querySelector('.tk-video');
-    var video = el.querySelector('video');
-    var big = el.querySelector('.tk-video-big');
-    var playBtn = el.querySelector('.play');
-    var seek = el.querySelector('.tk-video-seek');
-    var cur = el.querySelector('.cur'), dur = el.querySelector('.dur');
-    var muteBtn = el.querySelector('.mute'), vol = el.querySelector('.tk-video-vol');
-    video.src = opts.src;
+    box.appendChild(bar);
+    var play = bar.querySelector('.play'), seek = bar.querySelector('.tk-vseek');
+    var time = bar.querySelector('.tk-vtime'), mute = bar.querySelector('.mute');
+    var vol = bar.querySelector('.tk-vvol');
     function toggle() { if (video.paused) video.play(); else video.pause(); }
-    big.addEventListener('click', toggle);
-    video.addEventListener('click', toggle);
-    playBtn.addEventListener('click', toggle);
-    video.addEventListener('play', function () { big.style.display = 'none'; playBtn.textContent = '⏸'; });
-    video.addEventListener('pause', function () { big.style.display = 'flex'; playBtn.textContent = '▶'; });
-    video.addEventListener('loadedmetadata', function () { dur.textContent = fmtTime(video.duration); });
-    video.addEventListener('error', function () { dur.textContent = 'sin soporte'; }, true);
+    play.addEventListener('click', toggle);
+    video.addEventListener('play', function () { play.textContent = '⏸'; });
+    video.addEventListener('pause', function () { play.textContent = '▶'; });
     var seeking = false;
-    video.addEventListener('timeupdate', function () {
-      cur.textContent = fmtTime(video.currentTime);
-      if (!seeking && video.duration) {
-        var p = video.currentTime / video.duration * 100;
-        seek.value = Math.round(p * 10);
-        seek.style.background = 'linear-gradient(90deg,#2997ff ' + p + '%,#34343b ' + p + '%)';
-      }
-    });
+    function paintSeek() {
+      var p = video.duration ? video.currentTime / video.duration * 100 : 0;
+      if (!seeking) seek.value = Math.round(p * 10);
+      seek.style.background = 'linear-gradient(90deg,#ff3b30 ' + p + '%,rgba(255,255,255,.35) ' + p + '%)';
+      time.textContent = fmtTime(video.currentTime) + ' / ' + fmtTime(video.duration);
+    }
+    video.addEventListener('timeupdate', paintSeek);
+    video.addEventListener('loadedmetadata', paintSeek);
     seek.addEventListener('input', function () {
       seeking = true;
-      if (video.duration) cur.textContent = fmtTime(seek.value / 1000 * video.duration);
+      if (video.duration) time.textContent = fmtTime(seek.value / 1000 * video.duration) + ' / ' + fmtTime(video.duration);
     });
     seek.addEventListener('change', function () {
       if (video.duration) video.currentTime = seek.value / 1000 * video.duration;
       seeking = false;
     });
-    muteBtn.addEventListener('click', function () {
+    mute.addEventListener('click', function () {
       video.muted = !video.muted;
-      muteBtn.textContent = video.muted ? '🔇' : '🔊';
+      mute.textContent = video.muted ? '🔇' : '🔊';
     });
     vol.addEventListener('input', function () {
       video.volume = vol.value / 100;
       video.muted = video.volume === 0;
-      muteBtn.textContent = video.muted ? '🔇' : '🔊';
+      mute.textContent = video.muted ? '🔇' : '🔊';
     });
-    el.querySelector('.tk-video-speed').addEventListener('change', function (ev) {
+    bar.querySelector('.tk-vspeed').addEventListener('change', function (ev) {
       video.playbackRate = parseFloat(ev.target.value);
     });
-    el.querySelector('.pip').addEventListener('click', function () {
+    bar.querySelector('.pip').addEventListener('click', function () {
       if (document.pictureInPictureElement) document.exitPictureInPicture();
       else if (video.requestPictureInPicture) video.requestPictureInPicture();
     });
-    el.querySelector('.full').addEventListener('click', function () {
-      if (box.requestFullscreen) box.requestFullscreen();
+    bar.querySelector('.full').addEventListener('click', function () {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (box.requestFullscreen) box.requestFullscreen();
     });
-    el.tabIndex = 0;
-    el.addEventListener('keydown', function (ev) {
-      if (ev.key === ' ') { ev.preventDefault(); toggle(); }
-      if (ev.key === 'ArrowRight') video.currentTime += 5;
-      if (ev.key === 'ArrowLeft') video.currentTime -= 5;
-    });
-    if (opts.autoplay) video.play().catch(function () {});
-    return { video: video, toggle: toggle };
+    return { toggle: toggle, bar: bar };
   }
 
-  function openVideo(opts) {
+  function mountVideo(el, opts) {
     opts = opts || {};
-    var sh = openShell(opts.title || 'Video');
-    if (opts.download !== false) sh.addBtn('⬇', 'Descargar', null, opts.src);
-    sh.addBtn('✕', 'Cerrar', sh.close);
-    var player = mountVideo(sh.body, opts);
-    return { close: sh.close, video: player.video };
+    injectCSS();
+    el.innerHTML = '<div class="tk-video-embed"><video preload="metadata" playsinline' +
+      (opts.poster ? ' poster="' + esc(opts.poster) + '"' : '') + '></video>' +
+      '<button type="button" class="tk-vbig" aria-label="Reproducir"><span>▶</span></button></div>';
+    var box = el.querySelector('.tk-video-embed');
+    var video = el.querySelector('video');
+    var big = el.querySelector('.tk-vbig');
+    video.src = opts.src;
+    var ctl = videoControls(box, video);
+    big.addEventListener('click', ctl.toggle);
+    video.addEventListener('click', ctl.toggle);
+    video.addEventListener('play', function () { big.style.display = 'none'; });
+    video.addEventListener('pause', function () { big.style.display = 'flex'; });
+    if (opts.autoplay) video.play().catch(function () {});
+    return { video: video, toggle: ctl.toggle };
   }
 
+  // Visor único imagen/video a pantalla completa.
   function open(opts) {
-    var kind = kindFor(opts && (opts.filename || opts.src || opts.title));
-    if (kind === 'image') return openImage(opts);
-    if (kind === 'video') return openVideo(opts);
-    return null;
+    opts = opts || {};
+    injectCSS();
+    var items = opts.items && opts.items.length ? opts.items.slice()
+      : [{ src: opts.src, filename: opts.filename, title: opts.title, poster: opts.poster }];
+    var index = Math.min(Math.max(opts.index || 0, 0), items.length - 1);
+    var back = document.createElement('div');
+    back.className = 'tk-media-back';
+    back.innerHTML =
+      '<div class="tk-media-stage"></div>' +
+      '<div class="tk-media-top">' +
+        '<button type="button" class="tk-media-icon back" aria-label="Volver" style="margin-left:0">←</button>' +
+        '<span class="tk-media-title"></span><span class="tk-media-meta"></span>' +
+      '</div>' +
+      '<button type="button" class="tk-media-nav prev" aria-label="Anterior">‹</button>' +
+      '<button type="button" class="tk-media-nav next" aria-label="Siguiente">›</button>';
+    document.body.appendChild(back);
+    var stage = back.querySelector('.tk-media-stage');
+    var top = back.querySelector('.tk-media-top');
+    var titleEl = back.querySelector('.tk-media-title');
+    var metaEl = back.querySelector('.tk-media-meta');
+    var prevBtn = back.querySelector('.prev'), nextBtn = back.querySelector('.next');
+    var video = null, idleTimer = 0;
+
+    function wake() {
+      back.classList.remove('idle');
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(function () { back.classList.add('idle'); }, 3000);
+    }
+    back.addEventListener('mousemove', wake);
+    back.addEventListener('touchstart', wake, { passive: true });
+
+    function icon(label, title, fn, href) {
+      var b = document.createElement(href ? 'a' : 'button');
+      b.className = 'tk-media-icon'; b.textContent = label; b.title = title;
+      if (href) { b.href = href; b.setAttribute('download', ''); }
+      else { b.type = 'button'; b.addEventListener('click', fn); }
+      top.appendChild(b);
+      return b;
+    }
+    function close() {
+      document.removeEventListener('keydown', onKey);
+      clearTimeout(idleTimer);
+      if (video) video.pause();
+      back.remove();
+      if (opts.onClose) opts.onClose();
+    }
+    back.querySelector('.back').addEventListener('click', close);
+
+    function show(i) {
+      index = Math.min(Math.max(i, 0), items.length - 1);
+      var item = items[index];
+      var kind = kindFor(item.filename || item.src);
+      titleEl.textContent = item.title || item.filename || '';
+      metaEl.textContent = items.length > 1 ? (index + 1) + ' de ' + items.length : '';
+      prevBtn.style.display = index > 0 ? '' : 'none';
+      nextBtn.style.display = index < items.length - 1 ? '' : 'none';
+      // reconstruir iconos según tipo
+      Array.from(top.querySelectorAll('.tk-media-icon:not(.back)')).forEach(function (b) { b.remove(); });
+      var info = back.querySelector('.tk-media-info');
+      if (info) info.remove();
+      video = null;
+      stage.innerHTML = '';
+      if (kind === 'video') showVideo(item); else showImage(item);
+      icon('ⓘ', 'Información', function () { toggleInfo(item, kind); });
+      if (opts.share !== false) icon('↗', 'Compartir', function () { share(item); });
+      if (opts.download !== false) icon('⬇', 'Descargar', null, item.src);
+      if (opts.onDelete) icon('🗑', 'Eliminar', function () {
+        var r = opts.onDelete(item);
+        var done = function () {
+          items.splice(index, 1);
+          if (!items.length) close(); else show(Math.min(index, items.length - 1));
+        };
+        if (r && r.then) r.then(done); else done();
+      });
+      wake();
+    }
+    function toggleInfo(item, kind) {
+      var old = back.querySelector('.tk-media-info');
+      if (old) { old.remove(); return; }
+      var box = document.createElement('div');
+      box.className = 'tk-media-info';
+      var extra = '';
+      var img = stage.querySelector('img');
+      if (img && img.naturalWidth) extra = '<span>' + img.naturalWidth + ' × ' + img.naturalHeight + ' px</span>';
+      if (video && video.duration) extra = '<span>Duración ' + fmtTime(video.duration) + '</span>' +
+        (video.videoWidth ? '<span>' + video.videoWidth + ' × ' + video.videoHeight + ' px</span>' : '');
+      box.innerHTML = '<b>' + esc(item.title || item.filename || '') + '</b>' +
+        '<span>' + (kind === 'video' ? 'Video' : 'Imagen') + '</span>' + extra;
+      back.appendChild(box);
+    }
+    function share(item) {
+      var url = new URL(item.src, location.href).href;
+      if (navigator.share) navigator.share({ title: item.title || '', url: url }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(url);
+    }
+
+    function showImage(item) {
+      var img = document.createElement('img');
+      img.alt = item.title || '';
+      img.src = item.src;
+      stage.appendChild(img);
+      var scale = 1, rot = 0, tx = 0, ty = 0;
+      function paint() {
+        img.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ') rotate(' + rot + 'deg)';
+      }
+      icon('−', 'Alejar', function () { scale = Math.max(0.1, scale / 1.25); paint(); });
+      icon('+', 'Acercar', function () { scale = Math.min(8, scale * 1.25); paint(); });
+      icon('⟳', 'Girar', function () { rot = (rot + 90) % 360; paint(); });
+      stage.onwheel = function (ev) {
+        ev.preventDefault();
+        var f = Math.exp(-ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0016));
+        var r = stage.getBoundingClientRect();
+        var cx = ev.clientX - r.left - r.width / 2;
+        var cy = ev.clientY - r.top - r.height / 2;
+        var next = Math.min(8, Math.max(0.1, scale * f));
+        var k = next / scale;
+        tx = cx - (cx - tx) * k; ty = cy - (cy - ty) * k;
+        scale = next; paint(); wake();
+      };
+      stage.ondblclick = function () {
+        scale = scale > 1 ? 1 : 2; tx = ty = 0; paint();
+      };
+      var pointers = new Map(), drag = null, pinch = null, swipeX = null;
+      stage.onpointerdown = function (ev) {
+        pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+        stage.setPointerCapture(ev.pointerId);
+        if (pointers.size === 1) { drag = { x: ev.clientX - tx, y: ev.clientY - ty }; swipeX = ev.clientX; }
+        if (pointers.size === 2) {
+          var pts = Array.from(pointers.values());
+          pinch = { d: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), scale: scale, tx: tx, ty: ty,
+                    mx: (pts[0].x + pts[1].x) / 2, my: (pts[0].y + pts[1].y) / 2 };
+          drag = null; swipeX = null;
+        }
+      };
+      stage.onpointermove = function (ev) {
+        if (!pointers.has(ev.pointerId)) return;
+        pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+        if (pinch && pointers.size === 2) {
+          var pts = Array.from(pointers.values());
+          var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          var mx = (pts[0].x + pts[1].x) / 2, my = (pts[0].y + pts[1].y) / 2;
+          var r = stage.getBoundingClientRect();
+          var cx = pinch.mx - r.left - r.width / 2;
+          var cy = pinch.my - r.top - r.height / 2;
+          scale = Math.min(8, Math.max(0.1, pinch.scale * d / pinch.d));
+          var k = scale / pinch.scale;
+          tx = cx - (cx - pinch.tx) * k + (mx - pinch.mx);
+          ty = cy - (cy - pinch.ty) * k + (my - pinch.my);
+          paint();
+        } else if (drag && scale > 1) {
+          tx = ev.clientX - drag.x; ty = ev.clientY - drag.y; paint();
+        }
+      };
+      function endPointer(ev) {
+        var wasSwipe = swipeX != null && scale <= 1 && pointers.size === 1;
+        var dx = wasSwipe ? ev.clientX - swipeX : 0;
+        pointers.delete(ev.pointerId);
+        if (pointers.size < 2) pinch = null;
+        if (pointers.size === 1) {
+          var pt = Array.from(pointers.values())[0];
+          drag = { x: pt.x - tx, y: pt.y - ty };
+        } else drag = null;
+        swipeX = null;
+        if (dx < -60 && index < items.length - 1) show(index + 1);
+        else if (dx > 60 && index > 0) show(index - 1);
+      }
+      stage.onpointerup = endPointer;
+      stage.onpointercancel = endPointer;
+      paint();
+    }
+
+    function showVideo(item) {
+      video = document.createElement('video');
+      video.preload = 'metadata';
+      video.playsInline = true;
+      if (item.poster) video.poster = item.poster;
+      video.src = item.src;
+      stage.appendChild(video);
+      var ctl = videoControls(back, video);
+      var big = document.createElement('button');
+      big.type = 'button'; big.className = 'tk-vbig'; big.setAttribute('aria-label', 'Reproducir');
+      big.innerHTML = '<span>▶</span>';
+      back.appendChild(big);
+      big.addEventListener('click', ctl.toggle);
+      video.addEventListener('click', ctl.toggle);
+      video.addEventListener('play', function () { big.style.display = 'none'; wake(); });
+      video.addEventListener('pause', function () { big.style.display = 'flex'; wake(); });
+      stage.onwheel = null; stage.ondblclick = null;
+      stage.onpointerdown = stage.onpointermove = stage.onpointerup = stage.onpointercancel = null;
+      // limpiar controles al cambiar de elemento
+      var cleanup = function () { ctl.bar.remove(); big.remove(); };
+      back.addEventListener('tk-media-cleanup', cleanup, { once: true });
+    }
+
+    var origShow = show;
+    show = function (i) {
+      back.dispatchEvent(new Event('tk-media-cleanup'));
+      origShow(i);
+    };
+    prevBtn.addEventListener('click', function () { show(index - 1); });
+    nextBtn.addEventListener('click', function () { show(index + 1); });
+    function onKey(ev) {
+      if (ev.key === 'Escape') close();
+      if (ev.key === 'ArrowRight' && index < items.length - 1) show(index + 1);
+      if (ev.key === 'ArrowLeft' && index > 0) show(index - 1);
+      if (ev.key === ' ' && video) { ev.preventDefault(); if (video.paused) video.play(); else video.pause(); }
+      wake();
+    }
+    document.addEventListener('keydown', onKey);
+    show(index);
+    return { close: close, show: show };
   }
 
-  window.ThowiMedia = { openImage: openImage, openVideo: openVideo,
-    mountVideo: mountVideo, open: open, kindFor: kindFor };
+  function openImage(opts) { return open(opts); }
+  function openVideo(opts) { return open(opts); }
+
+  window.ThowiMedia = { open: open, openImage: openImage, openVideo: openVideo,
+    mountVideo: mountVideo, kindFor: kindFor };
 })();

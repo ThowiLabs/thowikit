@@ -128,10 +128,10 @@
   var img = 'https://picsum.photos/seed/thowikit/1400/900';
   var vid = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
   document.getElementById('demoMediaImg').addEventListener('click', function () {
-    ThowiMedia.openImage({ src: img, title: 'paisaje.jpg (CDN)' });
+    ThowiMedia.open({ items: [{ src: img, filename: 'paisaje.jpg', title: 'paisaje.jpg (CDN)' }, { src: vid, filename: 'flor.mp4', title: 'flor.mp4 (CDN)' }], index: 0 });
   });
   document.getElementById('demoMediaVid').addEventListener('click', function () {
-    ThowiMedia.openVideo({ src: vid, title: 'flor.mp4 (CDN)' });
+    ThowiMedia.open({ items: [{ src: img, filename: 'paisaje.jpg', title: 'paisaje.jpg (CDN)' }, { src: vid, filename: 'flor.mp4', title: 'flor.mp4 (CDN)' }], index: 1 });
   });
   ThowiMedia.mountVideo(document.getElementById('demoMediaPlayer'), { src: vid, title: 'flor.mp4' });
 })();
@@ -150,8 +150,8 @@
   </div>
 </section>
 
-<script src="/kit/assets/simulator.js?v=0.3.12"></script>
-<script src="/kit/assets/serveradmin.js?v=0.3.12"></script>
+<script src="/kit/assets/simulator.js?v=0.3.13"></script>
+<script src="/kit/assets/serveradmin.js?v=0.3.13"></script>
 <script>
   (function () {
     ThowiForms.dropzone(document.getElementById('demoDrop'), { maxMB: 50 });

@@ -95,8 +95,9 @@ Reglas de componentes:
   pasa `filename` para que detecte el lenguaje por extensión.
   Editar abre **ventana flotante** (`ThowiEditor.openWindow`), no una
   tarjeta pegada a la página. `media` (`ThowiMedia`) sigue el mismo
-  patrón copiable: visualizador de imágenes con zoom y reproductor
-  de video con controles propios desde cualquier URL o CDN; en
+  patrón copiable: visor único imagen/video estilo Google Photos a pantalla
+  completa (barras overlay, navegación entre elementos, zoom con
+  gestos, controles de video overlay) desde cualquier URL o CDN; en
   Archivos, imagen/video se abren con vista previa (ojo o nombre). Global único por componente: `ThowiCharts`,
   `ThowiTable`, `ThowiModal`, `ThowiTerminal`, `ThowiServerAdmin`, `ThowiForms`, `ThowiPalette`,
   `ThowiEditor`, `ThowiDate`, `ThowiAvatar`, `ThowiSelect`, `ThowiWizard`,

@@ -18,4 +18,4 @@ func CSS() []byte { return css }
 
 // Version del sistema de diseño; súbela al cambiar tokens o componentes
 // para invalidar cachés (úsala como query ?v= al enlazar el CSS).
-const Version = "0.3.12"
+const Version = "0.3.13"

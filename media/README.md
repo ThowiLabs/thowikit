@@ -1,6 +1,8 @@
 # media
 
-Visualizador de imágenes y reproductor de video sin librerías, en
+Visor único de imágenes y video estilo Google Photos (pantalla
+completa, barras overlay que se ocultan, navegación ‹ › entre
+elementos), sin librerías, en
 **un solo archivo** (`assets/media.js`, incluye su CSS). Solo
 necesita la URL: archivo propio, subido por el usuario o servido
 desde un CDN.
@@ -10,7 +12,7 @@ desde un CDN.
 <script>
   ThowiMedia.openImage({ src: 'https://cdn.ejemplo.com/foto.png', title: 'foto.png' });
   ThowiMedia.openVideo({ src: 'https://cdn.ejemplo.com/clip.mp4', title: 'clip.mp4' });
-  ThowiMedia.open({ src: url, filename: nombre }); // detecta imagen o video
+  ThowiMedia.open({ items: [{src, filename, title}], index: 0, onDelete: fn });
   ThowiMedia.mountVideo(el, { src: url });         // reproductor incrustado
   ThowiMedia.kindFor('foto.PNG'); // 'image' · 'video' · null
 </script>
