@@ -3,7 +3,7 @@
 <script src="/kit/assets/richeditor.js?v=0.3.30"></script>
 <style>
   .cmsed-top{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
-  .cmsed-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;width:100%}
+  .cmsed-layout{width:100%}
   @media (max-width:900px){.cmsed-layout{grid-template-columns:1fr}}
   .cmsed-canvas{width:100%;min-height:70vh;padding:10px 6px}
   @media (max-width:640px){.cmsed-canvas{padding:6px 0}}
@@ -30,25 +30,6 @@
     <div id="cmsEditor"></div>
     <p class="cmsed-hint">Escribe <strong>/</strong> en un párrafo vacío para insertar un bloque, usa el <strong>+</strong> entre bloques, o cambia el tipo de bloque con ⇄ al pasar el mouse.</p>
   </main>
-  <aside class="cmsed-side" aria-label="Ajustes">
-    <h3>Ajustes</h3>
-    <label for="cmsStatus">Estado</label>
-    <select class="form-select" id="cmsStatus">
-      <option value="borrador">Borrador</option>
-      <option value="publicado">Publicado</option>
-    </select>
-    <div id="cmsCatWrap">
-      <label for="cmsCategory">Categoría</label>
-      <select class="form-select" id="cmsCategory"></select>
-    </div>
-    <label for="cmsSlug">Enlace permanente</label>
-    <input class="form-control" id="cmsSlug" placeholder="mi-entrada">
-    <label for="cmsExcerpt">Extracto</label>
-    <textarea class="form-control" id="cmsExcerpt" rows="3" placeholder="Resumen corto para listados y buscadores"></textarea>
-    <label>Imagen destacada</label>
-    <div id="cmsCover"></div>
-    <button class="btn btn-ghost btn-sm mt-2" type="button" id="cmsCoverBtn">Elegir imagen</button>
-  </aside>
 </div>
 <script>
 (function () {
@@ -61,21 +42,7 @@
   function el(i) { return document.getElementById(i); }
   el('cmsBack').href = type === 'pages' ? '/cms/paginas' : '/cms/entradas';
   el('cmsTitle').value = item.title || '';
-  el('cmsStatus').value = item.status || 'borrador';
-  el('cmsSlug').value = item.slug || '';
-  el('cmsExcerpt').value = item.excerpt || '';
-  if (type === 'pages') el('cmsCatWrap').style.display = 'none';
-  el('cmsCategory').innerHTML = ThowiSim.cms.categories.list().map(function (c) {
-    return '<option' + (item.category === c.name ? ' selected' : '') + '>' +
-      c.name.replace(/</g, '&lt;') + '</option>';
-  }).join('');
-  function paintCover() {
-    el('cmsCover').innerHTML = item.cover
-      ? '<img src="' + item.cover + '" alt="Imagen destacada" style="width:100%;border-radius:12px;display:block">'
-      : '<div class="tk-skel" style="height:110px;border-radius:12px"></div>';
-  }
-  paintCover();
-  el('cmsCoverBtn').addEventListener('click', function () {
+  function pickCover() {
     var input = document.createElement('input');
     input.type = 'file'; input.accept = 'image/*';
     input.addEventListener('change', function () {
@@ -86,25 +53,57 @@
       reader.readAsDataURL(file);
     });
     input.click();
-  });
-  var editor = ThowiRich.mount(el('cmsEditor'), { html: item.body || '' });
+  }
+  function paintCover() {
+    if (!el('cmsCover')) return;
+    el('cmsCover').innerHTML = item.cover
+      ? '<img src="' + item.cover + '" alt="Imagen destacada" style="width:100%;border-radius:12px;display:block">'
+      : '<div class="tk-skel" style="height:110px;border-radius:12px"></div>';
+  }
+  var documentHTML =
+      '<h5>' + (type === 'pages' ? 'Página' : 'Entrada') + '</h5>' +
+      '<label>Estado</label><select id="cmsStatus">' +
+        '<option value="borrador">Borrador</option><option value="publicado">Publicado</option></select>' +
+      (type === 'pages' ? '' : '<label>Categoría</label><select id="cmsCategory"></select>') +
+      '<label>Enlace permanente</label><input id="cmsSlug" placeholder="mi-entrada">' +
+      '<label>Extracto</label><input id="cmsExcerpt" placeholder="Resumen corto">' +
+      '<label>Imagen destacada</label><div id="cmsCover"></div>' +
+      '<button class="btn btn-ghost btn-sm mt-2" type="button" id="cmsCoverBtn">Elegir imagen</button>';
+    var editor = ThowiRich.mount(el('cmsEditor'), { html: item.body || '', documentHTML: documentHTML });
+    function bindDocument() {
+      if (!el('cmsStatus')) return;
+      el('cmsStatus').value = item.status || 'borrador';
+      el('cmsSlug').value = item.slug || '';
+      el('cmsExcerpt').value = item.excerpt || '';
+      if (el('cmsCategory')) {
+        el('cmsCategory').innerHTML = ThowiSim.cms.categories.list().map(function (c) {
+          return '<option' + (item.category === c.name ? ' selected' : '') + '>' +
+            c.name.replace(/</g, '&lt;') + '</option>';
+        }).join('');
+      }
+      paintCover();
+      el('cmsCoverBtn').addEventListener('click', pickCover);
+    }
+    document.addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-tab="documento"]')) setTimeout(bindDocument, 0);
+    });
   function save(status) {
     var title = el('cmsTitle').value.trim();
     if (!title) { ThowiModal.message({ kind: 'error', message: 'Ponle un título antes de guardar.' }); return; }
     item = Object.assign({}, item, {
       title: title,
-      slug: el('cmsSlug').value.trim() || undefined,
-      status: status || el('cmsStatus').value,
-      category: el('cmsCategory').value,
-      excerpt: el('cmsExcerpt').value,
+      slug: el('cmsSlug') ? el('cmsSlug').value.trim() || undefined : item.slug,
+      status: status || (el('cmsStatus') ? el('cmsStatus').value : item.status),
+      category: el('cmsCategory') ? el('cmsCategory').value : item.category,
+      excerpt: el('cmsExcerpt') ? el('cmsExcerpt').value : item.excerpt,
       body: editor.html()
     });
     if (!item.slug) delete item.slug;
     store.save(item);
     var saved = store.list().find(function (x) { return x.title === title; });
     if (saved) item = saved;
-    el('cmsStatus').value = item.status;
-    el('cmsSlug').value = item.slug || '';
+    if (el('cmsStatus')) el('cmsStatus').value = item.status;
+    if (el('cmsSlug')) el('cmsSlug').value = item.slug || '';
     el('cmsSaved').textContent = 'Guardado ' + new Date().toLocaleTimeString('es-MX');
     ThowiModal.toast(item.status === 'publicado' ? 'Publicado.' : 'Borrador guardado.');
   }

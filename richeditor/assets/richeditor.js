@@ -1,53 +1,91 @@
-/* ThowiRich — editor visual por bloques tipo WordPress.
+/* ThowiRich — editor de bloques estilo WordPress (Gutenberg).
    Un solo archivo autocontenido: CSS e iconos incluidos.
-   ThowiRich.openWindow({ title, html, onSave })  ventana completa
-   ThowiRich.mount(el, { html }) -> { html(), setHTML() } */
+   Conceptos WP: insertador de bloques con buscador y categorías,
+   barra de herramientas del bloque seleccionado, ajustes de
+   Bloque/Documento, vista de lista, deshacer/rehacer, slash (/),
+   + entre bloques, transformar, duplicar, mover y eliminar.
+   ThowiRich.mount(el, { html, documentHTML }) -> { html(), setHTML() }
+   ThowiRich.openWindow({ title, html, onSave }) */
 (function () {
   'use strict';
   var CSS = [
-    '.tk-rich{font-family:Roboto,system-ui,sans-serif;color:#f5f5f7}',
-    '.tk-rich-bar{position:sticky;top:0;z-index:5;display:flex;gap:4px;flex-wrap:wrap;background:#17171a;border:1px solid #2b2b31;border-radius:14px;padding:8px;margin-bottom:14px}',
-    '.tk-rich-btn{background:none;border:0;color:#f5f5f7;border-radius:9px;padding:7px 10px;cursor:pointer;font-size:13.5px;display:inline-flex;align-items:center;gap:6px}',
-    '.tk-rich-btn:hover{background:#232328}',
-    '.tk-rich-sep{width:1px;background:#2b2b31;margin:4px 4px}',
-    '.tk-rich-block{position:relative;border:1px solid transparent;border-radius:12px;padding:6px 44px 6px 12px;margin-bottom:4px}',
-    '.tk-rich-block:hover,.tk-rich-block:focus-within{border-color:#2b2b31;background:#121215}',
-    '.tk-rich-tools{position:absolute;right:6px;top:6px;display:none;flex-direction:column;gap:2px}',
-    '.tk-rich-block:hover .tk-rich-tools,.tk-rich-block:focus-within .tk-rich-tools{display:flex}',
-    '.tk-rich-tools button{background:#1d1d20;border:1px solid #2b2b31;color:#a1a1a6;border-radius:7px;width:26px;height:24px;cursor:pointer;font-size:12px;line-height:1}',
-    '.tk-rich-tools button:hover{color:#f5f5f7}',
+    '.tk-rich{font-family:Roboto,system-ui,sans-serif;color:#f5f5f7;display:flex;flex-direction:column;min-height:0}',
+    '.tk-rich-top{display:flex;align-items:center;gap:2px;background:#17171a;border:1px solid #2b2b31;border-radius:12px;padding:5px 8px;margin-bottom:12px;position:sticky;top:0;z-index:30}',
+    '.tk-rich-tbtn{background:none;border:0;color:#f5f5f7;width:36px;height:36px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}',
+    '.tk-rich-tbtn:hover{background:#232328}',
+    '.tk-rich-tbtn.on{background:#0071e3;color:#fff}',
+    '.tk-rich-tbtn:disabled{opacity:.35;cursor:default}',
+    '.tk-rich-top .sp{flex:1}',
+    '.tk-rich-main{display:flex;gap:14px;align-items:flex-start;min-height:0}',
+    '.tk-rich-inserter{width:300px;flex:none;background:#141417;border:1px solid #2b2b31;border-radius:14px;padding:14px;position:sticky;top:58px;max-height:calc(100vh - 150px);overflow:auto}',
+    '.tk-rich-inserter h4{margin:16px 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#a1a1a6}',
+    '.tk-rich-inserter h4:first-of-type{margin-top:12px}',
+    '.tk-rich-search{width:100%;background:#1d1d20;border:1px solid #34343b;border-radius:9px;color:#f5f5f7;padding:9px 12px;outline:none}',
+    '.tk-rich-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}',
+    '.tk-rich-item{background:none;border:1px solid transparent;border-radius:10px;color:#f5f5f7;padding:12px 4px 9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;text-align:center}',
+    '.tk-rich-item:hover{border-color:#34343b;background:#1d1d20}',
+    '.tk-rich-item svg{color:#c7c7cc}',
+    '.tk-rich-canvas{flex:1;min-width:0}',
+    '.tk-rich-block{position:relative;border:1px solid transparent;border-radius:4px;padding:4px 8px;margin:0 -8px}',
+    '.tk-rich-block:hover{border-color:#34343b}',
+    '.tk-rich-block.sel{border-color:#0071e3;box-shadow:0 0 0 1px #0071e3}',
+    '.tk-rich-blockbar{position:absolute;left:-8px;top:-46px;z-index:25;display:none;align-items:center;gap:1px;background:#1d1d20;border:1px solid #34343b;border-radius:9px;padding:3px;box-shadow:0 10px 28px rgba(0,0,0,.5)}',
+    '.tk-rich-block.sel>.tk-rich-blockbar{display:flex}',
+    '.tk-rich-bbtn{background:none;border:0;color:#f5f5f7;min-width:32px;height:32px;border-radius:7px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;font-size:13px}',
+    '.tk-rich-bbtn:hover{background:#2a2a30}',
+    '.tk-rich-bbtn.on{background:#0071e3;color:#fff}',
+    '.tk-rich-bsep{width:1px;height:20px;background:#34343b;margin:0 3px}',
     '.tk-rich [contenteditable]{outline:none;min-height:1.4em}',
-    '.tk-rich h1{font-size:34px;font-weight:800;line-height:1.15;margin:8px 0}',
-    '.tk-rich h2{font-size:26px;font-weight:750;line-height:1.2;margin:8px 0}',
-    '.tk-rich h3{font-size:20px;font-weight:700;line-height:1.25;margin:6px 0}',
-    '.tk-rich p{font-size:16.5px;line-height:1.65;margin:6px 0;color:#e8e8ea}',
-    '.tk-rich blockquote{border-left:3px solid #2997ff;margin:10px 0;padding:4px 0 4px 16px;color:#c7c7cc;font-size:17px;line-height:1.6}',
-    '.tk-rich ul,.tk-rich ol{margin:6px 0;padding-left:26px;line-height:1.65;font-size:16.5px}',
-    '.tk-rich figure{margin:10px 0;text-align:center}',
-    '.tk-rich figure img{max-width:100%;border-radius:14px;display:block;margin:0 auto}',
+    '.tk-rich h1{font-size:38px;font-weight:800;line-height:1.15;margin:10px 0}',
+    '.tk-rich h2{font-size:30px;font-weight:750;line-height:1.2;margin:10px 0}',
+    '.tk-rich h3{font-size:24px;font-weight:700;line-height:1.25;margin:8px 0}',
+    '.tk-rich h4{font-size:19px;font-weight:700;margin:8px 0}',
+    '.tk-rich p{font-size:16.5px;line-height:1.7;margin:8px 0;color:#e8e8ea}',
+    '.tk-rich blockquote{border-left:3px solid #f5f5f7;margin:12px 0;padding:4px 0 4px 18px;color:#e8e8ea;font-size:18px;line-height:1.65}',
+    '.tk-rich ul,.tk-rich ol{margin:8px 0;padding-left:28px;line-height:1.7;font-size:16.5px}',
+    '.tk-rich figure{margin:12px 0;text-align:center}',
+    '.tk-rich figure img,.tk-rich figure video{max-width:100%;border-radius:6px;display:block;margin:0 auto}',
     '.tk-rich figcaption{color:#a1a1a6;font-size:13px;margin-top:8px}',
-    '.tk-rich hr{border:0;border-top:1px solid #2b2b31;margin:18px 0}',
-    '.tk-rich pre{background:#0b0b0d;border:1px solid #232328;border-radius:12px;padding:14px;overflow:auto;font-size:13.5px;line-height:1.55}',
-    '.tk-rich .tk-rich-cta{display:inline-block;background:#0071e3;color:#fff;border-radius:99px;padding:11px 26px;font-weight:700;text-decoration:none}',
-    '.tk-rich-add{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}',
-    '.tk-rich-add button{background:#17171a;border:1px dashed #34343b;color:#a1a1a6;border-radius:99px;padding:8px 14px;cursor:pointer;font-size:13px}',
-    '.tk-rich-add button:hover{color:#f5f5f7;border-color:#2997ff}',
-    '.tk-rich-back{position:fixed;inset:0;z-index:1500;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px}',
-    '.tk-rich-win{width:min(860px,100%);max-height:92vh;display:flex;flex-direction:column;background:#101013;border:1px solid #2b2b31;border-radius:22px;color:#f5f5f7;font-family:Roboto,system-ui,sans-serif;box-shadow:0 30px 80px rgba(0,0,0,.65)}',
-    '.tk-rich-win-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid #232328}',
-    '.tk-rich-win-title{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-    '.tk-rich-win-body{overflow:auto;padding:18px 22px}',
-    '.tk-rich-save{background:#0071e3;color:#fff;border:0;border-radius:99px;padding:9px 22px;font-weight:700;cursor:pointer}',
-    '.tk-rich-save:hover{background:#2997ff}',
-    '.tk-rich-close{background:none;border:0;color:#a1a1a6;cursor:pointer;padding:6px;border-radius:10px}',
-    '.tk-rich-close:hover{background:#1d1d20;color:#f5f5f7}',
-    '.tk-rich-between{height:14px;margin:-4px 0;position:relative;z-index:2}',
-    '.tk-rich-between button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:1px solid #34343b;background:#1d1d20;color:#2997ff;font-size:17px;line-height:1;cursor:pointer;opacity:0;transition:opacity .15s}',
+    '.tk-rich hr{border:0;border-top:2px solid #34343b;margin:22px 0}',
+    '.tk-rich pre{background:#0b0b0d;border:1px solid #232328;border-radius:8px;padding:16px;overflow:auto;font-size:13.5px;line-height:1.6}',
+    '.tk-rich table{width:100%;border-collapse:collapse;margin:12px 0}',
+    '.tk-rich th,.tk-rich td{border:1px solid #34343b;padding:9px 12px;text-align:left}',
+    '.tk-rich th{background:#1d1d20}',
+    '.tk-rich .wp-block-columns{display:flex;gap:22px}',
+    '.tk-rich .wp-block-column{flex:1;min-width:0}',
+    '.tk-rich .wp-block-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}',
+    '.tk-rich .wp-block-gallery img{width:100%;height:150px;object-fit:cover;border-radius:6px}',
+    '.tk-rich .wp-block-button a{display:inline-block;background:#0071e3;color:#fff;border-radius:99px;padding:11px 28px;font-weight:700;text-decoration:none}',
+    '.tk-rich .wp-block-spacer{height:48px;background:repeating-linear-gradient(45deg,#17171a,#17171a 8px,#1d1d20 8px,#1d1d20 16px);border-radius:6px}',
+    '.tk-rich-between{height:16px;margin:-4px 0;position:relative;z-index:2}',
+    '.tk-rich-between button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:0;background:#0071e3;color:#fff;font-size:17px;line-height:1;cursor:pointer;opacity:0;transition:opacity .15s}',
     '.tk-rich-between:hover button{opacity:1}',
-    '.tk-rich-menu{position:absolute;z-index:20;background:#1d1d20;border:1px solid #34343b;border-radius:14px;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.55);min-width:210px}',
-    '.tk-rich-menu button{display:flex;width:100%;gap:10px;align-items:center;background:none;border:0;color:#f5f5f7;padding:9px 11px;border-radius:9px;cursor:pointer;font-size:14px;text-align:left}',
-    '.tk-rich-menu button:hover,.tk-rich-menu button.on{background:#2a2a30}',
-    '.tk-rich-menu .hint{color:#8a8a92;font-size:12px;margin-left:auto}'
+    '.tk-rich-menu{position:absolute;z-index:60;background:#1d1d20;border:1px solid #34343b;border-radius:12px;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.55);min-width:230px}',
+    '.tk-rich-menu button{display:flex;width:100%;gap:10px;align-items:center;background:none;border:0;color:#f5f5f7;padding:9px 11px;border-radius:8px;cursor:pointer;font-size:14px;text-align:left}',
+    '.tk-rich-menu button:hover{background:#2a2a30}',
+    '.tk-rich-menu .hint{color:#8a8a92;font-size:12px;margin-left:auto}',
+    '.tk-rich-menu .danger{color:#ff6961}',
+    '.tk-rich-settings{width:300px;flex:none;background:#141417;border:1px solid #2b2b31;border-radius:14px;position:sticky;top:58px;max-height:calc(100vh - 150px);overflow:auto}',
+    '.tk-rich-tabs{display:flex;border-bottom:1px solid #2b2b31}',
+    '.tk-rich-tabs button{flex:1;background:none;border:0;color:#a1a1a6;padding:13px 0;cursor:pointer;font-size:13.5px;font-weight:600;border-bottom:2px solid transparent}',
+    '.tk-rich-tabs button.on{color:#f5f5f7;border-bottom-color:#0071e3}',
+    '.tk-rich-panel{padding:16px}',
+    '.tk-rich-panel h5{margin:0 0 6px;font-size:13px}',
+    '.tk-rich-panel .desc{color:#a1a1a6;font-size:12.5px;line-height:1.55}',
+    '.tk-rich-panel label{font-size:12.5px;color:#a1a1a6;display:block;margin:16px 0 6px}',
+    '.tk-rich-panel select,.tk-rich-panel input{width:100%;background:#1d1d20;border:1px solid #34343b;border-radius:9px;color:#f5f5f7;padding:9px 11px;outline:none}',
+    '.tk-rich-listview{width:280px;flex:none;background:#141417;border:1px solid #2b2b31;border-radius:14px;padding:10px;position:sticky;top:58px}',
+    '.tk-rich-listview button{display:flex;gap:9px;align-items:center;width:100%;background:none;border:0;color:#f5f5f7;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13.5px;text-align:left}',
+    '.tk-rich-listview button:hover,.tk-rich-listview button.on{background:#232328}',
+    '.tk-rich-crumbs{margin-top:14px;color:#8a8a92;font-size:12.5px;display:flex;gap:6px;align-items:center}',
+    '.tk-rich-back{position:fixed;inset:0;z-index:1500;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px}',
+    '.tk-rich-win{width:min(1100px,100%);max-height:94vh;display:flex;flex-direction:column;background:#101013;border:1px solid #2b2b31;border-radius:18px;color:#f5f5f7;font-family:Roboto,system-ui,sans-serif}',
+    '.tk-rich-win-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #232328}',
+    '.tk-rich-win-title{font-weight:700;flex:1}',
+    '.tk-rich-win-body{overflow:auto;padding:16px 18px}',
+    '.tk-rich-save{background:#0071e3;color:#fff;border:0;border-radius:8px;padding:9px 20px;font-weight:700;cursor:pointer}',
+    '.tk-rich-close{background:none;border:0;color:#a1a1a6;cursor:pointer;padding:6px;border-radius:8px;font-size:17px}',
+    '@media (max-width:1100px){.tk-rich-inserter,.tk-rich-settings,.tk-rich-listview{position:fixed;z-index:70;top:70px;bottom:16px;max-height:none;box-shadow:0 24px 60px rgba(0,0,0,.6)}.tk-rich-inserter,.tk-rich-listview{left:12px}.tk-rich-settings{right:12px}}'
   ].join('\n');
   function ensureCSS() {
     if (document.getElementById('tk-rich-css')) return;
@@ -56,92 +94,210 @@
     style.textContent = CSS;
     document.head.appendChild(style);
   }
-  var BLOCKS = {
-    p: { label: 'Párrafo', html: '<p>Escribe aquí…</p>' },
-    h1: { label: 'Título 1', html: '<h1>Título grande</h1>' },
-    h2: { label: 'Título 2', html: '<h2>Título mediano</h2>' },
-    h3: { label: 'Título 3', html: '<h3>Título pequeño</h3>' },
-    image: { label: 'Imagen', html: '<figure><img src="https://picsum.photos/seed/thowikit/1200/640" alt=""><figcaption>Pie de foto</figcaption></figure>' },
-    quote: { label: 'Cita', html: '<blockquote>Una cita destacada.</blockquote>' },
-    list: { label: 'Lista', html: '<ul><li>Primer punto</li><li>Segundo punto</li></ul>' },
-    divider: { label: 'Separador', html: '<hr>' },
-    button: { label: 'Botón', html: '<p style="text-align:center"><a class="tk-rich-cta" href="#">Botón</a></p>' },
-    code: { label: 'Código', html: '<pre>código aquí</pre>' }
+  function svg(path, size) {
+    return '<svg width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+  }
+  var I = {
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+    redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/>',
+    settings: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
+    p: '<path d="M6 4h7a4 4 0 0 1 0 8H6z"/><path d="M6 4v16"/>',
+    heading: '<path d="M5 5v14M15 5v14M5 12h10"/><path d="m17 15 4-1v6"/>',
+    image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-5-5-9 9"/>',
+    gallery: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',
+    ul: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/>',
+    quote: '<path d="M5 17c-1.5-1-2-2.4-2-4.5C3 8 5.5 5 9 4l.6 1.8C7.4 6.6 6.2 8 6 10h3v7H5zm10 0c-1.5-1-2-2.4-2-4.5C13 8 15.5 5 19 4l.6 1.8c-2.2.8-3.4 2.2-3.6 4.2h3v7h-4z" fill="currentColor" stroke="none"/>',
+    code: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/>',
+    table: '<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>',
+    button: '<rect x="3" y="8" width="18" height="8" rx="4"/>',
+    columns: '<rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="4" width="8" height="16" rx="1"/>',
+    divider: '<path d="M4 12h16"/>',
+    spacer: '<path d="M12 4v16M8 7l4-3 4 3M8 17l4 3 4-3"/>',
+    video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z" fill="currentColor"/>',
+    audio: '<path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/>',
+    file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+    html: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M13 4l-2 16"/>',
+    link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/>',
+    alignLeft: '<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>',
+    alignCenter: '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>',
+    alignRight: '<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>',
+    more: '<circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/>',
+    drag: '<circle cx="9" cy="6" r="1.2" fill="currentColor"/><circle cx="15" cy="6" r="1.2" fill="currentColor"/><circle cx="9" cy="12" r="1.2" fill="currentColor"/><circle cx="15" cy="12" r="1.2" fill="currentColor"/><circle cx="9" cy="18" r="1.2" fill="currentColor"/><circle cx="15" cy="18" r="1.2" fill="currentColor"/>'
   };
+  var BLOCKS = {
+    paragraph: { label: 'Párrafo', icon: I.p, cat: 'Texto', desc: 'Empieza con el bloque básico de todo texto.', html: '<p>Escribe / para elegir un bloque</p>' },
+    heading: { label: 'Encabezado', icon: I.heading, cat: 'Texto', desc: 'Introduce nuevas secciones y organiza el contenido.', html: '<h2>Encabezado</h2>' },
+    list: { label: 'Lista', icon: I.ul, cat: 'Texto', desc: 'Crea una lista con viñetas o numerada.', html: '<ul><li>Elemento de lista</li><li>Elemento de lista</li></ul>' },
+    quote: { label: 'Cita', icon: I.quote, cat: 'Texto', desc: 'Destaca una cita textual.', html: '<blockquote>Escribe la cita…</blockquote>' },
+    code: { label: 'Código', icon: I.code, cat: 'Texto', desc: 'Muestra código conservando los espacios.', html: '<pre>// código</pre>' },
+    table: { label: 'Tabla', icon: I.table, cat: 'Texto', desc: 'Crea una tabla con filas y columnas.', html: '<table><thead><tr><th>Encabezado</th><th>Encabezado</th></tr></thead><tbody><tr><td>Celda</td><td>Celda</td></tr><tr><td>Celda</td><td>Celda</td></tr></tbody></table>' },
+    image: { label: 'Imagen', icon: I.image, cat: 'Medios', desc: 'Inserta una imagen.', html: '<figure><img src="https://picsum.photos/seed/thowikit/1200/640" alt=""><figcaption>Añade un pie de foto</figcaption></figure>' },
+    gallery: { label: 'Galería', icon: I.gallery, cat: 'Medios', desc: 'Muestra varias imágenes en una galería.', html: '<figure class="wp-block-gallery"><img src="https://picsum.photos/seed/a/600/450" alt=""><img src="https://picsum.photos/seed/b/600/450" alt=""><img src="https://picsum.photos/seed/c/600/450" alt=""></figure>' },
+    video: { label: 'Vídeo', icon: I.video, cat: 'Medios', desc: 'Incrusta un vídeo.', html: '<figure><video controls src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"></video><figcaption>Añade un pie de foto</figcaption></figure>' },
+    audio: { label: 'Audio', icon: I.audio, cat: 'Medios', desc: 'Incrusta un reproductor de audio.', html: '<figure><audio controls style="width:100%"></audio><figcaption>Añade un pie de foto</figcaption></figure>' },
+    file: { label: 'Archivo', icon: I.file, cat: 'Medios', desc: 'Añade un enlace para descargar un archivo.', html: '<p><a href="#" download>Descargar archivo</a></p>' },
+    buttons: { label: 'Botones', icon: I.button, cat: 'Diseño', desc: 'Añade un botón de llamada a la acción.', html: '<div class="wp-block-button"><a href="#">Botón</a></div>' },
+    columns: { label: 'Columnas', icon: I.columns, cat: 'Diseño', desc: 'Muestra el contenido en varias columnas.', html: '<div class="wp-block-columns"><div class="wp-block-column"><p>Columna uno</p></div><div class="wp-block-column"><p>Columna dos</p></div></div>' },
+    separator: { label: 'Separador', icon: I.divider, cat: 'Diseño', desc: 'Crea una separación entre ideas.', html: '<hr>' },
+    spacer: { label: 'Espaciador', icon: I.spacer, cat: 'Diseño', desc: 'Añade un espacio en blanco.', html: '<div class="wp-block-spacer" aria-hidden="true"></div>' },
+    html: { label: 'HTML personalizado', icon: I.html, cat: 'Diseño', desc: 'Añade código HTML propio.', html: '<div><p>HTML personalizado</p></div>' }
+  };
+  var CATS = ['Texto', 'Medios', 'Diseño'];
+  function kindOf(node) {
+    if (!node) return 'paragraph';
+    var tag = node.tagName;
+    if (tag === 'P') return 'paragraph';
+    if (/^H[1-6]$/.test(tag)) return 'heading';
+    if (tag === 'UL' || tag === 'OL') return 'list';
+    if (tag === 'BLOCKQUOTE') return 'quote';
+    if (tag === 'PRE') return 'code';
+    if (tag === 'TABLE') return 'table';
+    if (tag === 'HR') return 'separator';
+    if (node.classList && node.classList.contains('wp-block-columns')) return 'columns';
+    if (node.classList && node.classList.contains('wp-block-button')) return 'buttons';
+    if (node.classList && node.classList.contains('wp-block-spacer')) return 'spacer';
+    if (node.classList && node.classList.contains('wp-block-gallery')) return 'gallery';
+    if (tag === 'FIGURE') {
+      if (node.querySelector('video')) return 'video';
+      if (node.querySelector('audio')) return 'audio';
+      return 'image';
+    }
+    return 'html';
+  }
   function mount(el, opts) {
     opts = opts || {};
     ensureCSS();
     el.classList.add('tk-rich');
     el.innerHTML =
-      '<div class="tk-rich-bar" role="toolbar" aria-label="Formato">' +
-        '<button class="tk-rich-btn" type="button" data-cmd="bold"><strong>B</strong></button>' +
-        '<button class="tk-rich-btn" type="button" data-cmd="italic"><em>I</em></button>' +
-        '<button class="tk-rich-btn" type="button" data-cmd="underline"><u>U</u></button>' +
-        '<span class="tk-rich-sep"></span>' +
-        '<button class="tk-rich-btn" type="button" data-cmd="link">Enlace</button>' +
-        '<span class="tk-rich-sep"></span>' +
-        '<button class="tk-rich-btn" type="button" data-align="left">Izquierda</button>' +
-        '<button class="tk-rich-btn" type="button" data-align="center">Centro</button>' +
-        '<button class="tk-rich-btn" type="button" data-align="right">Derecha</button>' +
+      '<div class="tk-rich-top">' +
+        '<button class="tk-rich-tbtn" type="button" data-top="inserter" title="Insertador de bloques" aria-label="Insertador de bloques">' + svg(I.plus) + '</button>' +
+        '<button class="tk-rich-tbtn" type="button" data-top="undo" title="Deshacer" aria-label="Deshacer">' + svg(I.undo) + '</button>' +
+        '<button class="tk-rich-tbtn" type="button" data-top="redo" title="Rehacer" aria-label="Rehacer">' + svg(I.redo) + '</button>' +
+        '<button class="tk-rich-tbtn" type="button" data-top="listview" title="Vista de lista" aria-label="Vista de lista">' + svg(I.list) + '</button>' +
+        '<span class="sp"></span>' +
+        '<button class="tk-rich-tbtn on" type="button" data-top="settings" title="Ajustes" aria-label="Ajustes">' + svg(I.settings) + '</button>' +
       '</div>' +
-      '<div class="tk-rich-blocks"></div>' +
-      '<div class="tk-rich-add">' +
-        Object.keys(BLOCKS).map(function (k) {
-          return '<button type="button" data-add="' + k + '">+ ' + BLOCKS[k].label + '</button>';
-        }).join('') +
+      '<div class="tk-rich-main">' +
+        '<aside class="tk-rich-inserter" hidden></aside>' +
+        '<aside class="tk-rich-listview" hidden></aside>' +
+        '<div class="tk-rich-canvas"><div class="tk-rich-blocks"></div>' +
+        '<div class="tk-rich-crumbs"></div></div>' +
+        '<aside class="tk-rich-settings"></aside>' +
       '</div>';
     var blocksEl = el.querySelector('.tk-rich-blocks');
+    var inserterEl = el.querySelector('.tk-rich-inserter');
+    var listEl = el.querySelector('.tk-rich-listview');
+    var settingsEl = el.querySelector('.tk-rich-settings');
+    var crumbsEl = el.querySelector('.tk-rich-crumbs');
+    var selected = null;
+    var settingsTab = 'bloque';
+    var history = [], future = [];
+    function snapshot() {
+      history.push(getHTML());
+      if (history.length > 60) history.shift();
+      future = [];
+      paintHistory();
+    }
+    function paintHistory() {
+      el.querySelector('[data-top="undo"]').disabled = history.length < 2;
+      el.querySelector('[data-top="redo"]').disabled = !future.length;
+    }
+    function betweenEl() {
+      var d = document.createElement('div');
+      d.className = 'tk-rich-between';
+      d.innerHTML = '<button type="button" title="Añadir bloque" aria-label="Añadir bloque">+</button>';
+      return d;
+    }
+    function blockBar(kind) {
+      var bar = document.createElement('div');
+      bar.className = 'tk-rich-blockbar';
+      bar.setAttribute('contenteditable', 'false');
+      var textKinds = ['paragraph', 'heading', 'list', 'quote'];
+      bar.innerHTML =
+        '<button class="tk-rich-bbtn" type="button" data-bar="transform" title="Transformar a" aria-label="Transformar a">' + svg(BLOCKS[kind].icon, 18) + '</button>' +
+        '<span class="tk-rich-bsep"></span>' +
+        '<button class="tk-rich-bbtn" type="button" data-bar="up" title="Mover hacia arriba" aria-label="Mover hacia arriba">↑</button>' +
+        '<button class="tk-rich-bbtn" type="button" data-bar="drag" title="Arrastrar" aria-label="Arrastrar">' + svg(I.drag, 16) + '</button>' +
+        '<button class="tk-rich-bbtn" type="button" data-bar="down" title="Mover hacia abajo" aria-label="Mover hacia abajo">↓</button>' +
+        '<span class="tk-rich-bsep"></span>' +
+        (textKinds.indexOf(kind) >= 0
+          ? '<button class="tk-rich-bbtn" type="button" data-bar="align" title="Alinear texto" aria-label="Alinear texto">' + svg(I.alignLeft, 18) + '</button>' +
+            '<button class="tk-rich-bbtn" type="button" data-bar="bold" title="Negrita" aria-label="Negrita"><strong>B</strong></button>' +
+            '<button class="tk-rich-bbtn" type="button" data-bar="italic" title="Cursiva" aria-label="Cursiva"><em>I</em></button>' +
+            '<button class="tk-rich-bbtn" type="button" data-bar="link" title="Enlace" aria-label="Enlace">' + svg(I.link, 17) + '</button>' +
+            '<span class="tk-rich-bsep"></span>'
+          : '') +
+        '<button class="tk-rich-bbtn" type="button" data-bar="more" title="Más opciones" aria-label="Más opciones">' + svg(I.more, 18) + '</button>';
+      return bar;
+    }
     function wrapBlock(node) {
       var wrap = document.createElement('div');
       wrap.className = 'tk-rich-block';
+      wrap.dataset.kind = kindOf(node);
+      wrap.appendChild(blockBar(wrap.dataset.kind));
       wrap.appendChild(node);
-      var tools = document.createElement('div');
-      tools.className = 'tk-rich-tools';
-      tools.innerHTML =
-        '<button type="button" data-transform title="Cambiar tipo de bloque" aria-label="Cambiar tipo de bloque">⇄</button>' +
-        '<button type="button" data-up title="Subir bloque" aria-label="Subir bloque">↑</button>' +
-        '<button type="button" data-down title="Bajar bloque" aria-label="Bajar bloque">↓</button>' +
-        '<button type="button" data-remove title="Eliminar bloque" aria-label="Eliminar bloque">×</button>';
-      wrap.appendChild(tools);
-      if (node.tagName !== 'HR' && node.tagName !== 'FIGURE') {
-        node.setAttribute('contenteditable', 'true');
-      }
-      if (node.tagName === 'FIGURE') {
-        var cap = node.querySelector('figcaption');
-        if (cap) cap.setAttribute('contenteditable', 'true');
-        var img = node.querySelector('img');
-        if (img) {
-          img.title = 'Clic para cambiar la imagen';
-          img.style.cursor = 'pointer';
-          img.addEventListener('click', function () {
-            changeImage(img);
-          });
-        }
+      var editableTags = ['P', 'H1', 'H2', 'H3', 'H4', 'BLOCKQUOTE', 'PRE', 'UL', 'OL', 'TABLE'];
+      if (editableTags.indexOf(node.tagName) >= 0) node.setAttribute('contenteditable', 'true');
+      node.querySelectorAll('figcaption, .wp-block-column p, .wp-block-button a').forEach(function (n) {
+        n.setAttribute('contenteditable', 'true');
+      });
+      var img = node.tagName === 'FIGURE' ? node.querySelector('img') : null;
+      if (img && !node.classList.contains('wp-block-gallery')) {
+        img.title = 'Clic para cambiar la imagen';
+        img.style.cursor = 'pointer';
+        img.addEventListener('click', function () { changeImage(img); });
       }
       return wrap;
     }
     function changeImage(img) {
       if (opts.onPickImage) {
-        Promise.resolve(opts.onPickImage()).then(function (url) { if (url) img.src = url; });
+        Promise.resolve(opts.onPickImage()).then(function (url) { if (url) { img.src = url; snapshot(); } });
         return;
       }
       var input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*';
+      input.type = 'file'; input.accept = 'image/*';
       input.addEventListener('change', function () {
         var file = input.files && input.files[0];
         if (!file) return;
         var reader = new FileReader();
-        reader.onload = function () { img.src = reader.result; };
+        reader.onload = function () { img.src = reader.result; snapshot(); };
         reader.readAsDataURL(file);
       });
       input.click();
     }
-    function betweenEl() {
-      var d = document.createElement('div');
-      d.className = 'tk-rich-between';
-      d.innerHTML = '<button type="button" title="Añadir bloque aquí" aria-label="Añadir bloque aquí">+</button>';
-      return d;
+    function setHTML(html, keepHistory) {
+      var tmp = document.createElement('div');
+      tmp.innerHTML = html && html.trim() ? html : BLOCKS.paragraph.html;
+      blocksEl.innerHTML = '';
+      Array.prototype.slice.call(tmp.children).forEach(function (node) {
+        blocksEl.appendChild(betweenEl());
+        blocksEl.appendChild(wrapBlock(node));
+      });
+      blocksEl.appendChild(betweenEl());
+      selected = null;
+      paintSettings(); paintCrumbs(); paintList();
+      if (!keepHistory) snapshot();
+    }
+    function getHTML() {
+      return Array.prototype.filter.call(blocksEl.children, function (n) {
+        return n.classList.contains('tk-rich-block');
+      }).map(function (wrap) {
+        var clone = wrap.children[1].cloneNode(true);
+        clone.removeAttribute('contenteditable');
+        clone.querySelectorAll('[contenteditable]').forEach(function (n) { n.removeAttribute('contenteditable'); });
+        clone.querySelectorAll('img').forEach(function (img) {
+          img.removeAttribute('title'); img.removeAttribute('style');
+        });
+        return clone.outerHTML;
+      }).join('\n');
+    }
+    function select(wrap) {
+      blocksEl.querySelectorAll('.tk-rich-block.sel').forEach(function (n) { n.classList.remove('sel'); });
+      selected = wrap;
+      if (wrap) wrap.classList.add('sel');
+      paintSettings(); paintCrumbs(); paintList();
     }
     function insertBlock(kind, beforeWrap) {
       var tmp = document.createElement('div');
@@ -154,74 +310,240 @@
         blocksEl.appendChild(betweenEl());
         blocksEl.appendChild(wrap);
       }
+      select(wrap);
       var editable = wrap.querySelector('[contenteditable]');
       if (editable) { editable.focus(); document.execCommand('selectAll', false, null); }
       wrap.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      snapshot();
       return wrap;
-    }
-    function blockMenu(anchor, onPick) {
-      closeMenu();
-      var menu = document.createElement('div');
-      menu.className = 'tk-rich-menu';
-      menu.innerHTML = Object.keys(BLOCKS).map(function (k) {
-        return '<button type="button" data-kind="' + k + '">' + BLOCKS[k].label +
-          '<span class="hint">/' + k + '</span></button>';
-      }).join('');
-      document.body.appendChild(menu);
-      var r = anchor.getBoundingClientRect();
-      menu.style.left = Math.min(r.left, window.innerWidth - 230) + 'px';
-      menu.style.top = (r.bottom + window.scrollY + 6) + 'px';
-      menu.addEventListener('mousedown', function (ev) {
-        var b = ev.target.closest('[data-kind]');
-        if (!b) return;
-        ev.preventDefault();
-        closeMenu();
-        onPick(b.dataset.kind);
-      });
-      setTimeout(function () {
-        document.addEventListener('mousedown', menuOutside);
-      }, 0);
-      return menu;
-    }
-    function menuOutside(ev) {
-      if (!ev.target.closest('.tk-rich-menu')) closeMenu();
     }
     function closeMenu() {
       document.querySelectorAll('.tk-rich-menu').forEach(function (m) { m.remove(); });
       document.removeEventListener('mousedown', menuOutside);
     }
-    function setHTML(html) {
-      var tmp = document.createElement('div');
-      tmp.innerHTML = html && html.trim() ? html : BLOCKS.p.html;
-      blocksEl.innerHTML = '';
-      Array.prototype.slice.call(tmp.children).forEach(function (node) {
-        blocksEl.appendChild(betweenEl());
-        blocksEl.appendChild(wrapBlock(node));
+    function menuOutside(ev) { if (!ev.target.closest('.tk-rich-menu')) closeMenu(); }
+    function menu(anchor, items, onPick) {
+      closeMenu();
+      var box = document.createElement('div');
+      box.className = 'tk-rich-menu';
+      box.innerHTML = items.map(function (it) {
+        return '<button type="button" data-pick="' + it.key + '" class="' + (it.danger ? 'danger' : '') + '">' +
+          (it.icon ? svg(it.icon, 18) : '') + it.label +
+          (it.hint ? '<span class="hint">' + it.hint + '</span>' : '') + '</button>';
+      }).join('');
+      document.body.appendChild(box);
+      var r = anchor.getBoundingClientRect();
+      box.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 250)) + 'px';
+      box.style.top = (r.bottom + window.scrollY + 6) + 'px';
+      box.addEventListener('mousedown', function (ev) {
+        var b = ev.target.closest('[data-pick]');
+        if (!b) return;
+        ev.preventDefault(); closeMenu(); onPick(b.dataset.pick);
       });
-      blocksEl.appendChild(betweenEl());
-      if (!blocksEl.children.length) {
-        var t2 = document.createElement('div');
-        t2.innerHTML = BLOCKS.p.html;
-        blocksEl.appendChild(wrapBlock(t2.firstChild));
+      setTimeout(function () { document.addEventListener('mousedown', menuOutside); }, 0);
+    }
+    function blockItems() {
+      return Object.keys(BLOCKS).map(function (k) {
+        return { key: k, label: BLOCKS[k].label, icon: BLOCKS[k].icon, hint: '/' + k };
+      });
+    }
+    function transform(wrap, kind) {
+      var text = wrap.children[1].textContent;
+      var tmp = document.createElement('div');
+      tmp.innerHTML = BLOCKS[kind].html;
+      var node = tmp.firstChild;
+      if (/^(P|H1|H2|H3|H4|BLOCKQUOTE)$/.test(node.tagName)) node.textContent = text;
+      var fresh = wrapBlock(node);
+      blocksEl.replaceChild(fresh, wrap);
+      select(fresh);
+      var editable = fresh.querySelector('[contenteditable]');
+      if (editable) editable.focus();
+      snapshot();
+    }
+    function removeBlock(wrap) {
+      var prev = wrap.previousElementSibling;
+      wrap.remove();
+      if (prev && prev.classList.contains('tk-rich-between')) prev.remove();
+      if (!blocksEl.querySelector('.tk-rich-block')) setHTML('');
+      select(null); snapshot();
+    }
+    function paintInserter(filter) {
+      var q = (filter || '').toLowerCase();
+      inserterEl.innerHTML =
+        '<input class="tk-rich-search" type="search" placeholder="Buscar" aria-label="Buscar bloques" value="' + (filter || '') + '">' +
+        CATS.map(function (cat) {
+          var items = Object.keys(BLOCKS).filter(function (k) {
+            return BLOCKS[k].cat === cat && (!q || BLOCKS[k].label.toLowerCase().indexOf(q) >= 0);
+          });
+          if (!items.length) return '';
+          return '<h4>' + cat + '</h4><div class="tk-rich-grid">' + items.map(function (k) {
+            return '<button class="tk-rich-item" type="button" data-insert="' + k + '">' +
+              svg(BLOCKS[k].icon, 24) + BLOCKS[k].label + '</button>';
+          }).join('') + '</div>';
+        }).join('');
+      var search = inserterEl.querySelector('.tk-rich-search');
+      search.addEventListener('input', function () {
+        var value = search.value;
+        paintInserter(value);
+        var again = inserterEl.querySelector('.tk-rich-search');
+        again.focus();
+        again.setSelectionRange(value.length, value.length);
+      });
+    }
+    function paintList() {
+      if (listEl.hidden) return;
+      var wraps = blocksEl.querySelectorAll('.tk-rich-block');
+      listEl.innerHTML = '<h4 style="margin:4px 8px 10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#a1a1a6">Vista de lista</h4>' +
+        Array.prototype.map.call(wraps, function (wrap, i) {
+          var b = BLOCKS[wrap.dataset.kind];
+          return '<button type="button" data-list="' + i + '" class="' + (wrap === selected ? 'on' : '') + '">' +
+            svg(b.icon, 18) + b.label + '</button>';
+        }).join('');
+    }
+    function paintCrumbs() {
+      crumbsEl.innerHTML = selected
+        ? 'Documento <span>›</span> <strong style="color:#f5f5f7">' + BLOCKS[selected.dataset.kind].label + '</strong>'
+        : 'Documento';
+    }
+    function paintSettings() {
+      if (settingsEl.hidden) return;
+      var kind = selected ? selected.dataset.kind : null;
+      var node = selected ? selected.children[1] : null;
+      var blockPanel = '';
+      if (!selected) {
+        blockPanel = '<p class="desc">Selecciona un bloque para ver sus ajustes.</p>';
+      } else {
+        blockPanel =
+          '<h5>' + BLOCKS[kind].label + '</h5><p class="desc">' + BLOCKS[kind].desc + '</p>';
+        if (kind === 'heading') {
+          blockPanel += '<label>Nivel</label><select data-set="level">' +
+            [1, 2, 3, 4].map(function (n) {
+              return '<option value="' + n + '"' + (node.tagName === 'H' + n ? ' selected' : '') + '>H' + n + '</option>';
+            }).join('') + '</select>';
+        }
+        if (kind === 'list') {
+          blockPanel += '<label>Tipo de lista</label><select data-set="listtype">' +
+            '<option value="UL"' + (node.tagName === 'UL' ? ' selected' : '') + '>Viñetas</option>' +
+            '<option value="OL"' + (node.tagName === 'OL' ? ' selected' : '') + '>Numerada</option></select>';
+        }
+        if (['paragraph', 'heading', 'quote'].indexOf(kind) >= 0) {
+          blockPanel += '<label>Alineación</label><select data-set="align">' +
+            [['', 'Por defecto'], ['left', 'Izquierda'], ['center', 'Centro'], ['right', 'Derecha']].map(function (o) {
+              return '<option value="' + o[0] + '"' + ((node.style.textAlign || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+            }).join('') + '</select>';
+        }
+        if (kind === 'spacer') {
+          blockPanel += '<label>Altura (px)</label><input type="number" data-set="spacer" min="8" max="400" value="' +
+            (parseInt(node.style.height, 10) || 48) + '">';
+        }
+        blockPanel += '<label>Clase CSS adicional</label><input data-set="class" placeholder="mi-clase" value="' +
+          (node.className || '').replace(/wp-block-[a-z]+/g, '').trim() + '">';
       }
+      settingsEl.innerHTML =
+        '<div class="tk-rich-tabs">' +
+          '<button type="button" data-tab="documento" class="' + (settingsTab === 'documento' ? 'on' : '') + '">Documento</button>' +
+          '<button type="button" data-tab="bloque" class="' + (settingsTab === 'bloque' ? 'on' : '') + '">Bloque</button>' +
+        '</div><div class="tk-rich-panel">' +
+        (settingsTab === 'documento'
+          ? (opts.documentHTML || '<p class="desc">Ajustes del documento.</p>')
+          : blockPanel) +
+        '</div>';
     }
-    function getHTML() {
-      return Array.prototype.filter.call(blocksEl.children, function (n) { return n.classList.contains('tk-rich-block'); }).map(function (wrap) {
-        var clone = wrap.firstChild.cloneNode(true);
-        clone.removeAttribute('contenteditable');
-        clone.querySelectorAll('[contenteditable]').forEach(function (n) {
-          n.removeAttribute('contenteditable');
-        });
-        var img = clone.querySelector('img');
-        if (img) { img.removeAttribute('title'); img.removeAttribute('style'); }
-        return clone.outerHTML;
-      }).join('\n');
-    }
-    el.querySelector('.tk-rich-bar').addEventListener('mousedown', function (ev) {
-      var b = ev.target.closest('button');
+    settingsEl.addEventListener('click', function (ev) {
+      var tab = ev.target.closest('[data-tab]');
+      if (tab) { settingsTab = tab.dataset.tab; paintSettings(); }
+    });
+    settingsEl.addEventListener('change', function (ev) {
+      var input = ev.target.closest('[data-set]');
+      if (!input || !selected) return;
+      var node = selected.children[1];
+      if (input.dataset.set === 'level') {
+        var fresh = document.createElement('h' + input.value);
+        fresh.innerHTML = node.innerHTML;
+        fresh.setAttribute('contenteditable', 'true');
+        selected.replaceChild(fresh, node);
+      } else if (input.dataset.set === 'listtype') {
+        var list = document.createElement(input.value.toLowerCase());
+        list.innerHTML = node.innerHTML;
+        list.setAttribute('contenteditable', 'true');
+        selected.replaceChild(list, node);
+      } else if (input.dataset.set === 'align') {
+        node.style.textAlign = input.value;
+      } else if (input.dataset.set === 'spacer') {
+        node.style.height = Math.max(8, Number(input.value) || 48) + 'px';
+      } else if (input.dataset.set === 'class') {
+        var base = (node.className || '').match(/wp-block-[a-z]+/g) || [];
+        node.className = base.concat(input.value.trim() ? [input.value.trim()] : []).join(' ');
+      }
+      snapshot();
+    });
+    inserterEl.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-insert]');
       if (!b) return;
-      ev.preventDefault();
-      if (b.dataset.cmd === 'link') {
+      var before = selected ? selected.nextElementSibling : null;
+      insertBlock(b.dataset.insert, before && before.classList.contains('tk-rich-block') ? before : null);
+    });
+    listEl.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-list]');
+      if (!b) return;
+      var wrap = blocksEl.querySelectorAll('.tk-rich-block')[Number(b.dataset.list)];
+      if (wrap) {
+        select(wrap);
+        wrap.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    });
+    el.querySelector('.tk-rich-top').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-top]');
+      if (!b || b.disabled) return;
+      if (b.dataset.top === 'inserter') {
+        inserterEl.hidden = !inserterEl.hidden;
+        listEl.hidden = true;
+        b.classList.toggle('on', !inserterEl.hidden);
+        if (!inserterEl.hidden) paintInserter('');
+      } else if (b.dataset.top === 'listview') {
+        listEl.hidden = !listEl.hidden;
+        inserterEl.hidden = true;
+        b.classList.toggle('on', !listEl.hidden);
+        paintList();
+      } else if (b.dataset.top === 'settings') {
+        settingsEl.hidden = !settingsEl.hidden;
+        b.classList.toggle('on', !settingsEl.hidden);
+        paintSettings();
+      } else if (b.dataset.top === 'undo' && history.length > 1) {
+        future.push(history.pop());
+        setHTML(history[history.length - 1], true);
+        paintHistory();
+      } else if (b.dataset.top === 'redo' && future.length) {
+        var next = future.pop();
+        history.push(next);
+        setHTML(next, true);
+        paintHistory();
+      }
+    });
+    blocksEl.addEventListener('click', function (ev) {
+      var between = ev.target.closest('.tk-rich-between button');
+      if (between) {
+        var next = between.parentElement.nextElementSibling;
+        menu(between, blockItems(), function (kind) {
+          insertBlock(kind, next && next.classList.contains('tk-rich-block') ? next : null);
+        });
+        return;
+      }
+      var wrap = ev.target.closest('.tk-rich-block');
+      if (wrap) select(wrap);
+    });
+    blocksEl.addEventListener('mousedown', function (ev) {
+      var b = ev.target.closest('[data-bar]');
+      if (!b) return;
+      var wrap = b.closest('.tk-rich-block');
+      select(wrap);
+      var action = b.dataset.bar;
+      if (action === 'bold' || action === 'italic') {
+        ev.preventDefault();
+        document.execCommand(action, false, null);
+        snapshot();
+      } else if (action === 'link') {
+        ev.preventDefault();
         var selection = window.getSelection();
         var range = selection && selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
         if (window.ThowiModal && ThowiModal.form) {
@@ -233,82 +555,80 @@
             if (!v || !v.url) return;
             if (range) { selection.removeAllRanges(); selection.addRange(range); }
             document.execCommand('createLink', false, v.url);
+            snapshot();
           });
         }
-      } else if (b.dataset.cmd) {
-        document.execCommand(b.dataset.cmd, false, null);
-      } else if (b.dataset.align) {
-        document.execCommand('justify' + b.dataset.align.charAt(0).toUpperCase() + b.dataset.align.slice(1), false, null);
-      }
-    });
-    el.querySelector('.tk-rich-add').addEventListener('click', function (ev) {
-      var b = ev.target.closest('[data-add]');
-      if (!b) return;
-      insertBlock(b.dataset.add, null);
-    });
-    blocksEl.addEventListener('click', function (ev) {
-      var between = ev.target.closest('.tk-rich-between button');
-      if (between) {
-        var next = between.parentElement.nextElementSibling;
-        blockMenu(between, function (kind) {
-          insertBlock(kind, next && next.classList.contains('tk-rich-block') ? next : null);
+      } else if (action === 'align') {
+        menu(b, [
+          { key: 'left', label: 'Alinear a la izquierda', icon: I.alignLeft },
+          { key: 'center', label: 'Alinear al centro', icon: I.alignCenter },
+          { key: 'right', label: 'Alinear a la derecha', icon: I.alignRight }
+        ], function (align) {
+          wrap.children[1].style.textAlign = align;
+          snapshot(); paintSettings();
         });
-        return;
-      }
-      var wrap = ev.target.closest('.tk-rich-block');
-      if (!wrap) return;
-      if (ev.target.closest('[data-transform]')) {
-        blockMenu(ev.target.closest('[data-transform]'), function (kind) {
-          var text = wrap.firstChild.textContent;
-          var tmp = document.createElement('div');
-          tmp.innerHTML = BLOCKS[kind].html;
-          var node = tmp.firstChild;
-          if (/^(P|H1|H2|H3|BLOCKQUOTE)$/.test(node.tagName)) node.textContent = text;
-          var fresh = wrapBlock(node);
-          blocksEl.replaceChild(fresh, wrap);
-          var editable = fresh.querySelector('[contenteditable]');
-          if (editable) editable.focus();
+      } else if (action === 'transform') {
+        menu(b, blockItems(), function (kind) { transform(wrap, kind); });
+      } else if (action === 'up' || action === 'down') {
+        var sibling = action === 'up'
+          ? wrap.previousElementSibling && wrap.previousElementSibling.previousElementSibling
+          : wrap.nextElementSibling && wrap.nextElementSibling.nextElementSibling;
+        if (sibling && sibling.classList.contains('tk-rich-block')) {
+          if (action === 'up') blocksEl.insertBefore(wrap, sibling.previousElementSibling);
+          else blocksEl.insertBefore(sibling, wrap.previousElementSibling);
+          select(wrap); snapshot();
+        }
+      } else if (action === 'more') {
+        menu(b, [
+          { key: 'duplicate', label: 'Duplicar', hint: 'Ctrl+D' },
+          { key: 'before', label: 'Insertar antes' },
+          { key: 'after', label: 'Insertar después' },
+          { key: 'remove', label: 'Eliminar', hint: 'Supr', danger: true }
+        ], function (pick) {
+          if (pick === 'duplicate') {
+            var clone = wrapBlock(wrap.children[1].cloneNode(true));
+            var after = wrap.nextElementSibling;
+            blocksEl.insertBefore(betweenEl(), after);
+            blocksEl.insertBefore(clone, after.previousSibling);
+            select(clone); snapshot();
+          } else if (pick === 'before') {
+            insertBlock('paragraph', wrap);
+          } else if (pick === 'after') {
+            var next2 = wrap.nextElementSibling && wrap.nextElementSibling.nextElementSibling;
+            insertBlock('paragraph', next2 && next2.classList.contains('tk-rich-block') ? next2 : null);
+          } else if (pick === 'remove') {
+            removeBlock(wrap);
+          }
         });
-        return;
-      }
-      if (ev.target.closest('[data-up]') && wrap.previousElementSibling) {
-        blocksEl.insertBefore(wrap, wrap.previousElementSibling);
-      } else if (ev.target.closest('[data-down]') && wrap.nextElementSibling) {
-        blocksEl.insertBefore(wrap.nextElementSibling, wrap);
-      } else if (ev.target.closest('[data-remove]')) {
-        var prevBetween = wrap.previousElementSibling;
-        wrap.remove();
-        if (prevBetween && prevBetween.classList.contains('tk-rich-between')) prevBetween.remove();
-        if (!blocksEl.querySelector('.tk-rich-block')) setHTML('');
       }
     });
     blocksEl.addEventListener('input', function (ev) {
       var node = ev.target.closest('.tk-rich-block > *');
-      if (!node || node.tagName !== 'P') return;
-      var text = node.textContent.trim();
-      if (text === '/') {
-        blockMenu(node, function (kind) {
-          var tmp = document.createElement('div');
-          tmp.innerHTML = BLOCKS[kind].html;
-          var fresh = wrapBlock(tmp.firstChild);
-          blocksEl.replaceChild(fresh, node.parentElement);
-          var editable = fresh.querySelector('[contenteditable]');
-          if (editable) { editable.focus(); document.execCommand('selectAll', false, null); }
+      if (!node) return;
+      if (node.tagName === 'P' && node.textContent.trim() === '/') {
+        menu(node, blockItems(), function (kind) {
+          transform(node.parentElement, kind);
         });
       }
     });
+    blocksEl.addEventListener('focusout', function () { snapshot(); });
     blocksEl.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Enter' && !ev.shiftKey) {
-        var node = ev.target.closest('.tk-rich-block > *');
-        if (node && /^H[123]$/.test(node.tagName)) {
-          ev.preventDefault();
-          var tmp = document.createElement('div');
-          tmp.innerHTML = BLOCKS.p.html;
-          var wrap = wrapBlock(tmp.firstChild);
-          blocksEl.insertBefore(wrap, node.parentElement.nextSibling);
-          var editable = wrap.querySelector('[contenteditable]');
-          editable.focus();
-          document.execCommand('selectAll', false, null);
+      var node = ev.target.closest('.tk-rich-block > *');
+      if (!node) return;
+      var wrap = node.parentElement;
+      if (ev.key === 'Enter' && !ev.shiftKey && /^H[1-6]$/.test(node.tagName)) {
+        ev.preventDefault();
+        var next = wrap.nextElementSibling && wrap.nextElementSibling.nextElementSibling;
+        insertBlock('paragraph', next && next.classList.contains('tk-rich-block') ? next : null);
+      } else if (ev.key === 'Backspace' && node.textContent.trim() === '' &&
+          blocksEl.querySelectorAll('.tk-rich-block').length > 1) {
+        ev.preventDefault();
+        var prev = wrap.previousElementSibling && wrap.previousElementSibling.previousElementSibling;
+        removeBlock(wrap);
+        if (prev) {
+          select(prev);
+          var editable = prev.querySelector('[contenteditable]');
+          if (editable) editable.focus();
         }
       }
     });
@@ -321,13 +641,13 @@
     var back = document.createElement('div');
     back.className = 'tk-rich-back';
     back.innerHTML =
-      '<div class="tk-rich-win" role="dialog" aria-modal="true" aria-label="Editor visual">' +
+      '<div class="tk-rich-win" role="dialog" aria-modal="true" aria-label="Editor de bloques">' +
         '<div class="tk-rich-win-head"><span class="tk-rich-win-title"></span>' +
         '<button class="tk-rich-save" type="button">Guardar</button>' +
         '<button class="tk-rich-close" type="button" aria-label="Cerrar">×</button></div>' +
         '<div class="tk-rich-win-body"><div class="tk-rich-host"></div></div>' +
       '</div>';
-    back.querySelector('.tk-rich-win-title').textContent = opts.title || 'Editor visual';
+    back.querySelector('.tk-rich-win-title').textContent = opts.title || 'Editor de bloques';
     document.body.appendChild(back);
     var editor = mount(back.querySelector('.tk-rich-host'), opts);
     function close() {
