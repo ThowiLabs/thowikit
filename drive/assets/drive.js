@@ -85,7 +85,7 @@
     '.tk-drive-ring{transform:rotate(-90deg)}',
     '.tk-drive-ring .bg{stroke:#34343b}',
     '.tk-drive-ring .fg{stroke:#2997ff;stroke-linecap:round;transition:stroke-dashoffset .25s}',
-    '.tk-photos-date{font-size:15px;font-weight:700;margin:22px 0 8px;color:#f5f5f7}',
+    '.tk-photos-date{font-size:14.5px;font-weight:600;margin:26px 0 10px;color:#f5f5f7}',
     '.tk-photos-row{display:flex;gap:4px;margin-bottom:4px}',
     '.tk-photos-item{position:relative;overflow:hidden;background:#131316;cursor:pointer;flex:none}',
     '.tk-photos-item img,.tk-photos-item video{width:100%;height:100%;object-fit:cover;display:block}',
@@ -167,8 +167,8 @@
     var path = opts.path || '';
     var items = [], used = 0, quota = 0;
     var selected = new Set();
-    var view = 'grid';
-    try { view = localStorage.getItem('thowi-drive-view') || 'grid'; } catch (e) {}
+    var view = opts.view || 'grid';
+    if (!opts.view) { try { view = localStorage.getItem('thowi-drive-view') || 'grid'; } catch (e) {} }
     var query = '';
     var lastClicked = null;
 
@@ -179,7 +179,7 @@
         '<span class="tk-drive-toggle" role="group" aria-label="Vista">' +
           '<button type="button" data-view="list" title="Lista">' + svg(I.list, 18) + '</button>' +
           '<button type="button" data-view="grid" title="Cuadrícula">' + svg(I.grid, 18) + '</button>' +
-          '<button type="button" data-view="photos" title="Fotos">' + svg(I.image, 18) + '</button>' +
+          
         '</span>' +
       '</div>' +
       '<div class="tk-drive-sel"></div>' +
@@ -191,6 +191,7 @@
     var bodyEl = el.querySelector('.tk-drive-body');
     var selEl = el.querySelector('.tk-drive-sel');
     var searchEl = el.querySelector('.tk-drive-search');
+    if (opts.hideBar) el.querySelector('.tk-drive-bar').style.display = 'none';
 
     function mediaItems() {
       return items.filter(function (f) { return !f.dir && /\.(png|jpe?g|gif|webp|svg|avif|bmp|ico|mp4|webm|mov|m4v|ogv)$/i.test(f.name); });
@@ -296,7 +297,8 @@
       var groups = [];
       media.forEach(function (f) {
         var d = f.modified ? new Date(f.modified) : new Date();
-        var label = d.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        var label = d.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' })
+          .replace('.', '') + (d.getFullYear() !== new Date().getFullYear() ? ' de ' + d.getFullYear() : '');
         var g = groups.find(function (x) { return x.label === label; });
         if (!g) { g = { label: label, items: [] }; groups.push(g); }
         g.items.push(f);
@@ -310,7 +312,7 @@
         g.items.forEach(function (f) { f._ratio = /\.(mp4|webm|mov|m4v|ogv)$/i.test(f.name) ? 16 / 9 : 4 / 3; });
         function layout() {
           var width = box.clientWidth || bodyEl.clientWidth || 900;
-          var targetH = width < 640 ? 150 : 230, gap = 4;
+          var targetH = width < 640 ? 160 : 260, gap = 4;
           var rows = [], row = [], rowW = 0;
           g.items.forEach(function (f) {
             var w = f._ratio * targetH;
@@ -646,7 +648,8 @@
     });
 
     refresh();
-    return { refresh: refresh, go: go, path: function () { return path; } };
+    return { refresh: refresh, go: go, path: function () { return path; },
+      setQuery: function (q) { query = String(q || '').trim().toLowerCase(); render(); } };
   }
 
   window.ThowiDrive = { mount: mount };

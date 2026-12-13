@@ -724,3 +724,35 @@ func MyFilesZipDownload(r *web.Request) *web.Response {
 	}
 	return web.Attachment("archivos.zip", bytes.NewReader(data))
 }
+// MyPhotosList lista fotos y videos de toda la cuenta (recursivo),
+// para la página Fotos tipo Google Photos.
+func MyPhotosList(r *web.Request) *web.Response {
+	_, root, fail := filesContext(r)
+	if fail != nil {
+		return fail
+	}
+	items := []fileEntry{}
+	_ = filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		switch strings.ToLower(filepath.Ext(d.Name())) {
+		case ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".avif", ".bmp", ".ico",
+			".mp4", ".webm", ".mov", ".m4v", ".ogv":
+		default:
+			return nil
+		}
+		info, err := d.Info()
+		if err != nil {
+			return nil
+		}
+		rel, _ := filepath.Rel(root, p)
+		items = append(items, fileEntry{
+			Name: d.Name(), Path: filepath.ToSlash(rel), Size: info.Size(),
+			Modified: info.ModTime().Format(time.RFC3339),
+		})
+		return nil
+	})
+	sort.Slice(items, func(i, j int) bool { return items[i].Modified > items[j].Modified })
+	return web.JSON(map[string]any{"items": items})
+}

@@ -1,0 +1,116 @@
+{{define "content"}}
+<style>
+  .fotos-search{display:flex;align-items:center;gap:10px;background:#131316;border:1px solid #232328;border-radius:99px;padding:12px 20px;max-width:720px;margin-bottom:6px}
+  .fotos-search i{color:#a1a1a6}
+  .fotos-search input{flex:1;background:none;border:0;outline:none;color:#f5f5f7;font-size:16px}
+  .fotos-search input::placeholder{color:#a1a1a6}
+</style>
+<div class="fotos-search"><i class="bi bi-search"></i>
+  <input type="search" id="fotosSearch" placeholder="Buscar fotos" aria-label="Buscar fotos"></div>
+<div id="fotosBox"></div>
+<script>
+(function () {
+  var csrf = '{{.CSRFToken}}';
+  function api(url, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ 'X-CSRF-TOKEN': csrf, 'Content-Type': 'application/json' }, opts.headers || {});
+    return fetch(url, opts).then(function (r) {
+      return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Error'); return d; });
+    });
+  }
+  function post(url, body) { return api(url, { method: 'POST', body: JSON.stringify(body || {}) }); }
+  function fail(e) { ThowiModal.message({ kind: 'error', message: e.message }); }
+  function downloadUrl(f) { return '/archivos/descargar?path=' + encodeURIComponent(f.path); }
+
+  var fotos = ThowiDrive.mount(document.getElementById('fotosBox'), {
+    view: 'photos', hideBar: true,
+    list: function () { return api('/fotos/datos'); },
+    thumbUrl: downloadUrl,
+    downloadUrl: downloadUrl,
+    onOpen: function (f, mediaItems) {
+      var items = mediaItems.map(function (m) {
+        return { src: downloadUrl(m), filename: m.name, title: m.name, path: m.path };
+      });
+      var idx = items.findIndex(function (m) { return m.path === f.path; });
+      ThowiMedia.open({ items: items, index: Math.max(idx, 0),
+        onDelete: function (item) {
+          return post('/archivos/eliminar', { path: item.path }).then(function () {
+            ThowiModal.toast(item.title + ' eliminado.'); fotos.refresh();
+          });
+        } });
+    },
+    onRename: function (f, name) {
+      return post('/archivos/renombrar', { path: f.path, newName: name })
+        .then(function () { ThowiModal.toast('Renombrado a ' + name + '.'); });
+    },
+    onCopy: function (f) {
+      return post('/archivos/copiar', { path: f.path })
+        .then(function () { ThowiModal.toast('Copia creada de ' + f.name + '.'); });
+    },
+    onDelete: function (files) {
+      return Promise.all(files.map(function (f) {
+        return post('/archivos/eliminar', { path: f.path });
+      })).then(function () {
+        ThowiModal.toast(files.length > 1 ? files.length + ' elementos eliminados.' : files[0].name + ' eliminado.');
+      });
+    },
+    onDownloadZip: function (files, report) {
+      return post('/archivos/zip', { paths: files.map(function (f) { return f.path; }) })
+        .then(function (job) {
+          return new Promise(function (resolve, reject) {
+            (function poll() {
+              api('/archivos/zip/estado?id=' + encodeURIComponent(job.id)).then(function (st) {
+                if (report) report(st.percent);
+                if (st.error) { reject(new Error(st.error)); return; }
+                if (st.ready) {
+                  var a = document.createElement('a');
+                  a.href = '/archivos/zip/descargar?id=' + encodeURIComponent(job.id);
+                  a.download = 'archivos.zip';
+                  document.body.appendChild(a); a.click(); a.remove();
+                  resolve();
+                  return;
+                }
+                setTimeout(poll, 350);
+              }).catch(reject);
+            })();
+          });
+        });
+    },
+    onMove: function (files) {
+      return api('/archivos/carpetas').then(function (d) {
+        var options = '<option value="">Mi carpeta (raíz)</option>' + d.folders.map(function (folder) {
+          return '<option value="' + folder.replace(/"/g, '&quot;') + '">' + folder + '</option>';
+        }).join('');
+        return ThowiModal.form({
+          title: files.length > 1 ? 'Mover ' + files.length + ' elementos a…' : 'Mover ' + files[0].name + ' a…',
+          confirmText: 'Mover',
+          bodyHTML: '<label class="form-label" for="fDest">Carpeta destino</label>' +
+            '<select class="form-select" id="fDest" name="dest">' + options + '</select>'
+        }).then(function (v) {
+          if (!v) return;
+          return post('/archivos/mover', {
+            paths: files.map(function (f) { return f.path; }), dest: v.dest
+          }).then(function (r) {
+            ThowiModal.toast(r.moved === 1 ? '1 elemento movido.' : r.moved + ' elementos movidos.');
+          });
+        });
+      }).catch(fail);
+    },
+    confirm: function (o) { return ThowiModal.confirm(o); },
+    promptName: function (title, value) {
+      return ThowiModal.form({
+        title: title, confirmText: 'Guardar',
+        bodyHTML: '<label class="form-label" for="fName">Nombre</label>' +
+          '<input class="form-control" id="fName" name="name" required maxlength="120" value="' +
+          String(value || '').replace(/"/g, '&quot;') + '">'
+      }).then(function (v) { return v ? v.name : null; });
+    }
+  });
+  var timer = 0;
+  document.getElementById('fotosSearch').addEventListener('input', function (ev) {
+    clearTimeout(timer);
+    timer = setTimeout(function () { fotos.setQuery(ev.target.value); }, 160);
+  });
+})();
+</script>
+{{end}}

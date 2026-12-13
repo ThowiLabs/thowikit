@@ -38,6 +38,7 @@ var panelSections = []searchItem{
 	{Group: "Secciones", Title: "Perfil", Href: "/perfil", Icon: "bi-person"},
 	{Group: "Secciones", Title: "Sesiones", Hint: "Ver y cerrar tus sesiones abiertas", Href: "/sesiones", Icon: "bi-display"},
 	{Group: "Secciones", Title: "Archivos", Hint: "Tu carpeta real: subir, editar, renombrar, eliminar", Href: "/archivos", Icon: "bi-folder"},
+	{Group: "Secciones", Title: "Fotos", Hint: "Tus fotos y videos", Href: "/fotos", Icon: "bi-images"},
 	{Group: "Secciones", Title: "Guía de conexión", Href: "/guia", Icon: "bi-book"},
 }
 

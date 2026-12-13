@@ -84,6 +84,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/sesiones/cerrar-otras", handlers.CloseOtherSessions)
 		route.Post("/sesiones/{id}/cerrar", handlers.CloseMySession)
 		route.Get("/archivos", handlers.Page("archivos"))
+		route.Get("/fotos", handlers.Page("fotos"))
+		route.Get("/fotos/datos", handlers.MyPhotosList)
 		route.Get("/archivos/datos", handlers.MyFilesList)
 		route.Get("/archivos/contenido", handlers.MyFileContent)
 		route.Get("/archivos/descargar", handlers.MyFileDownload)
