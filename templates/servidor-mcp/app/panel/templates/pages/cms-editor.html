@@ -1,14 +1,17 @@
 {{define "content"}}
-<script src="/kit/assets/simulator.js?v=0.3.30"></script>
-<script src="/kit/assets/richeditor.js?v=0.3.30"></script>
+<script src="/kit/assets/simulator.js?v=0.3.32"></script>
+<script src="/kit/assets/richeditor.js?v=0.3.32"></script>
 <style>
-  .cmsed-top{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .cmsed-top{display:flex;align-items:center;gap:12px;margin-bottom:0;flex-wrap:wrap;background:#fff;color:#1e1e1e;padding:10px 14px;border:1px solid #ddd;border-bottom:0}
+  .cmsed-top .btn-ghost{background:#fff;color:#1e1e1e;border:1px solid #ddd}
+  .cmsed-top .btn-primary{background:#007cba;border-color:#007cba;color:#fff}
+  .cmsed-top .text-secondary{color:#757575}
   .cmsed-layout{width:100%}
   @media (max-width:900px){.cmsed-layout{grid-template-columns:1fr}}
-  .cmsed-canvas{width:100%;min-height:70vh;padding:10px 6px}
+  .cmsed-canvas{width:100%}
   @media (max-width:640px){.cmsed-canvas{padding:6px 0}}
-  .cmsed-title{width:100%;background:none;border:0;outline:none;color:#f5f5f7;font-size:40px;font-weight:800;line-height:1.15;margin-bottom:18px;font-family:inherit}
-  .cmsed-title::placeholder{color:#55555c}
+  .cmsed-title{display:block;width:100%;max-width:840px;margin:0 auto;background:none;border:0;outline:none;color:#1e1e1e;font-size:42px;font-weight:700;line-height:1.15;padding:8px 0 18px;font-family:Georgia,"Noto Serif",serif}
+  .cmsed-title::placeholder{color:#949494}
   .cmsed-side{background:#131316;border:1px solid #232328;border-radius:18px;padding:18px;position:sticky;top:18px}
   .cmsed-side h3{font-size:14px;font-weight:700;margin:0 0 12px}
   .cmsed-side label{font-size:13px;color:#a1a1a6;display:block;margin:14px 0 6px}
@@ -26,10 +29,8 @@
 </div>
 <div class="cmsed-layout">
   <main class="cmsed-canvas" aria-label="Editor visual">
-    <input class="cmsed-title" id="cmsTitle" placeholder="Añade un título" aria-label="Título">
     <div id="cmsEditor"></div>
-    <p class="cmsed-hint">Escribe <strong>/</strong> en un párrafo vacío para insertar un bloque, usa el <strong>+</strong> entre bloques, o cambia el tipo de bloque con ⇄ al pasar el mouse.</p>
-  </main>
+      </main>
 </div>
 <script>
 (function () {
@@ -41,7 +42,7 @@
     { title: '', slug: '', status: 'borrador', category: 'Sin categoría', body: '<p>Empieza a escribir, o escribe / para insertar un bloque…</p>' };
   function el(i) { return document.getElementById(i); }
   el('cmsBack').href = type === 'pages' ? '/cms/paginas' : '/cms/entradas';
-  el('cmsTitle').value = item.title || '';
+  
   function pickCover() {
     var input = document.createElement('input');
     input.type = 'file'; input.accept = 'image/*';
@@ -69,7 +70,9 @@
       '<label>Extracto</label><input id="cmsExcerpt" placeholder="Resumen corto">' +
       '<label>Imagen destacada</label><div id="cmsCover"></div>' +
       '<button class="btn btn-ghost btn-sm mt-2" type="button" id="cmsCoverBtn">Elegir imagen</button>';
-    var editor = ThowiRich.mount(el('cmsEditor'), { html: item.body || '', documentHTML: documentHTML });
+    var editor = ThowiRich.mount(el('cmsEditor'), { html: item.body || '', documentHTML: documentHTML,
+      titleHTML: '<input class="cmsed-title" id="cmsTitle" placeholder="Añade un título" aria-label="Título" value="' +
+        String(item.title || '').replace(/"/g, '&quot;') + '">' });
     function bindDocument() {
       if (!el('cmsStatus')) return;
       el('cmsStatus').value = item.status || 'borrador';
