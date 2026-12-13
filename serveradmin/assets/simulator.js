@@ -752,8 +752,84 @@
     }
   };
 
+
+  // CMS simulado en JS: entradas, páginas, categorías y menús.
+  function slugify(t) {
+    return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sin-titulo';
+  }
+  var cmsPosts = [
+    { id: 1, title: 'Bienvenidos al nuevo sitio', slug: 'bienvenidos', category: 'Noticias', status: 'publicado', author: 'Admin', updated: Date.now() - 86400000, views: 1240, body: '# Bienvenidos\n\nEste es el primer artículo de ejemplo.' },
+    { id: 2, title: 'Guía de inicio rápido', slug: 'guia-inicio', category: 'Guías', status: 'publicado', author: 'Admin', updated: Date.now() - 259200000, views: 860, body: '# Guía\n\nPasos para empezar.' },
+    { id: 3, title: 'Borrador: novedades de diciembre', slug: 'novedades-diciembre', category: 'Noticias', status: 'borrador', author: 'Admin', updated: Date.now() - 3600000, views: 0, body: '# Novedades\n\nPendiente de revisar.' }
+  ];
+  var cmsPages = [
+    { id: 1, title: 'Inicio', slug: 'inicio', status: 'publicado', updated: Date.now() - 172800000, body: '# Inicio\n\nPágina principal.' },
+    { id: 2, title: 'Nosotros', slug: 'nosotros', status: 'publicado', updated: Date.now() - 604800000, body: '# Nosotros\n\nQuiénes somos.' },
+    { id: 3, title: 'Contacto', slug: 'contacto', status: 'publicado', updated: Date.now() - 1209600000, body: '# Contacto\n\nEscríbenos.' }
+  ];
+  var cmsCategories = [
+    { id: 1, name: 'Noticias', slug: 'noticias' },
+    { id: 2, name: 'Guías', slug: 'guias' },
+    { id: 3, name: 'Sin categoría', slug: 'sin-categoria' }
+  ];
+  var cmsMenu = [
+    { id: 1, label: 'Inicio', url: '/' },
+    { id: 2, label: 'Blog', url: '/blog' },
+    { id: 3, label: 'Nosotros', url: '/nosotros' },
+    { id: 4, label: 'Contacto', url: '/contacto' }
+  ];
+  function cmsCrud(list) {
+    return {
+      list: function () { return list.map(function (x) { return Object.assign({}, x); }); },
+      save: function (item) {
+        if (!item.title && !item.name && !item.label) throw new Error('Falta el título.');
+        if (item.id) {
+          var found = list.find(function (x) { return x.id === item.id; });
+          if (found) Object.assign(found, item, { updated: Date.now() });
+        } else {
+          item.id = Date.now();
+          item.updated = Date.now();
+          if (item.title && !item.slug) item.slug = slugify(item.title);
+          if (item.name && !item.slug) item.slug = slugify(item.name);
+          list.unshift(item);
+        }
+        return this.list();
+      },
+      remove: function (id) {
+        var i = list.findIndex(function (x) { return x.id === id; });
+        if (i >= 0) list.splice(i, 1);
+        return this.list();
+      }
+    };
+  }
+  var cms = {
+    posts: cmsCrud(cmsPosts),
+    pages: cmsCrud(cmsPages),
+    categories: cmsCrud(cmsCategories),
+    menu: {
+      list: function () { return cmsMenu.map(function (x) { return Object.assign({}, x); }); },
+      add: function (label, url) {
+        if (!label || !url) throw new Error('Etiqueta y URL son obligatorias.');
+        cmsMenu.push({ id: Date.now(), label: label, url: url });
+        return this.list();
+      },
+      remove: function (id) {
+        cmsMenu = cmsMenu.filter(function (x) { return x.id !== id; });
+        return this.list();
+      },
+      move: function (id, dir) {
+        var i = cmsMenu.findIndex(function (x) { return x.id === id; });
+        var j = i + dir;
+        if (i < 0 || j < 0 || j >= cmsMenu.length) return this.list();
+        var tmp = cmsMenu[i]; cmsMenu[i] = cmsMenu[j]; cmsMenu[j] = tmp;
+        return this.list();
+      }
+    }
+  };
+
   window.ThowiSim = {
     snapshot: snapshot, liveTick: liveTick,
-    firewall: firewall, processes: processes, honeypot: honeypot, logs: logs, cron: cron, files: files, backups: backups, uptime: uptime, domains: domains, database: database, queue: queue, sshkeys: sshkeys, sysusers: sysusers, network: network, updates: updates, webhooks: webhooks, env: env, agent: agent
+    firewall: firewall, processes: processes, honeypot: honeypot, logs: logs, cron: cron, files: files, backups: backups, uptime: uptime, domains: domains, database: database, queue: queue, sshkeys: sshkeys, sysusers: sysusers, network: network, updates: updates, webhooks: webhooks, env: env, agent: agent, cms: cms
   };
 })();

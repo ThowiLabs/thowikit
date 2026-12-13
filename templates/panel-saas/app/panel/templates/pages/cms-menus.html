@@ -1,0 +1,49 @@
+{{define "content"}}
+{{template "page_header" .}}
+<script src="/kit/assets/simulator.js?v=0.3.26"></script>
+<section class="tk-card" aria-label="Menú principal del CMS">
+  <div class="tk-card-head"><h2 class="tk-card-title">Menú principal</h2><span class="tk-chip info">simulado en JS</span>
+    <button class="btn btn-primary btn-sm ms-auto" type="button" id="menuNew">Nuevo enlace</button></div>
+  <p class="tk-card-sub">Ordena los enlaces con las flechas; así aparecerán en la navegación del sitio.</p>
+  <div id="menuBox"></div>
+  <div class="mt-3 d-flex gap-2 flex-wrap" id="menuPreview" aria-label="Vista previa del menú"></div>
+</section>
+<script>
+(function () {
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function render() {
+    var items = ThowiSim.cms.menu.list();
+    document.getElementById('menuBox').innerHTML = items.map(function (m, i) {
+      return '<div class="d-flex align-items-center gap-3 py-2" style="border-bottom:1px solid #1b1b1f">' +
+        '<strong style="flex:1">' + esc(m.label) + '</strong><code>' + esc(m.url) + '</code>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-move="-1" data-id="' + m.id + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Subir">↑</button>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-move="1" data-id="' + m.id + '"' + (i === items.length - 1 ? ' disabled' : '') + ' aria-label="Bajar">↓</button>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-del="' + m.id + '">Quitar</button></div>';
+    }).join('');
+    document.getElementById('menuPreview').innerHTML = items.map(function (m) {
+      return '<span class="tk-chip">' + esc(m.label) + '</span>';
+    }).join('');
+  }
+  document.getElementById('menuNew').addEventListener('click', function () {
+    ThowiModal.form({
+      title: 'Nuevo enlace del menú', confirmText: 'Añadir',
+      bodyHTML: '<label class="form-label" for="mLabel">Etiqueta</label>' +
+        '<input class="form-control" id="mLabel" name="label" required maxlength="40" placeholder="Servicios">' +
+        '<label class="form-label mt-3" for="mUrl">URL</label>' +
+        '<input class="form-control" id="mUrl" name="url" required placeholder="/servicios">'
+    }).then(function (v) {
+      if (!v) return;
+      try { ThowiSim.cms.menu.add(v.label, v.url); render(); ThowiModal.toast('Enlace añadido.'); }
+      catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
+    });
+  });
+  document.getElementById('menuBox').addEventListener('click', function (ev) {
+    var move = ev.target.closest('[data-move]');
+    var del = ev.target.closest('[data-del]');
+    if (move && !move.disabled) { ThowiSim.cms.menu.move(Number(move.dataset.id), Number(move.dataset.move)); render(); }
+    if (del) { ThowiSim.cms.menu.remove(Number(del.dataset.del)); render(); }
+  });
+  render();
+})();
+</script>
+{{end}}

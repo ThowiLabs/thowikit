@@ -32,6 +32,13 @@
     <a class="nav-link {{if eq .Active "agente-contenedores"}}active{{end}}" href="/agente/contenedores" style="padding-left:2.6rem"><i class="bi bi-box"></i><span>Contenedores</span></a>
     <a class="nav-link {{if eq .Active "agente-sesiones"}}active{{end}}" href="/agente/sesiones" style="padding-left:2.6rem"><i class="bi bi-broadcast"></i><span>Sesiones</span></a>
   </details>
+  <details class="nav-dropdown"{{if or (eq .Active "cms-entradas") (eq .Active "cms-paginas") (eq .Active "cms-categorias") (eq .Active "cms-menus")}} open{{end}}>
+    <summary class="nav-link"><i class="bi bi-journal-richtext"></i><span>CMS</span><i class="bi bi-chevron-down ms-auto"></i></summary>
+    <a class="nav-link {{if eq .Active "cms-entradas"}}active{{end}}" href="/cms/entradas" style="padding-left:2.6rem"><i class="bi bi-file-text"></i><span>Entradas</span></a>
+    <a class="nav-link {{if eq .Active "cms-paginas"}}active{{end}}" href="/cms/paginas" style="padding-left:2.6rem"><i class="bi bi-file-earmark"></i><span>Páginas</span></a>
+    <a class="nav-link {{if eq .Active "cms-categorias"}}active{{end}}" href="/cms/categorias" style="padding-left:2.6rem"><i class="bi bi-tags"></i><span>Categorías</span></a>
+    <a class="nav-link {{if eq .Active "cms-menus"}}active{{end}}" href="/cms/menus" style="padding-left:2.6rem"><i class="bi bi-list"></i><span>Menús</span></a>
+  </details>
   <a class="nav-link {{if eq .Active "guia"}}active{{end}}" href="/guia"><i class="bi bi-book"></i><span>Guía de conexión</span></a>
   <p class="nav-section">Suscripción</p>
 <a class="nav-link {{if eq .Active "uso"}}active{{end}}" href="/uso"><i class="bi bi-pie-chart"></i><span>Uso y cuota</span></a>

@@ -1,0 +1,43 @@
+{{define "content"}}
+{{template "page_header" .}}
+<script src="/kit/assets/simulator.js?v=0.3.26"></script>
+<section class="tk-card" aria-label="Categorías del CMS">
+  <div class="tk-card-head"><h2 class="tk-card-title">Categorías</h2><span class="tk-chip info">simulado en JS</span>
+    <button class="btn btn-primary btn-sm ms-auto" type="button" id="catNew">Nueva categoría</button></div>
+  <div id="catsBox"></div>
+</section>
+<script>
+(function () {
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function render() {
+    var posts = ThowiSim.cms.posts.list();
+    document.getElementById('catsBox').innerHTML = ThowiSim.cms.categories.list().map(function (c) {
+      var count = posts.filter(function (p) { return p.category === c.name; }).length;
+      return '<div class="d-flex align-items-center gap-3 py-2" style="border-bottom:1px solid #1b1b1f">' +
+        '<strong style="flex:1">' + esc(c.name) + '</strong>' +
+        '<code>/' + esc(c.slug) + '</code>' +
+        '<span class="tk-chip info">' + count + (count === 1 ? ' entrada' : ' entradas') + '</span>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-del="' + c.id + '">Eliminar</button></div>';
+    }).join('');
+  }
+  document.getElementById('catNew').addEventListener('click', function () {
+    ThowiModal.form({
+      title: 'Nueva categoría', confirmText: 'Guardar',
+      bodyHTML: '<label class="form-label" for="cName">Nombre</label>' +
+        '<input class="form-control" id="cName" name="name" required maxlength="60" placeholder="Noticias">'
+    }).then(function (v) {
+      if (!v) return;
+      try { ThowiSim.cms.categories.save({ name: v.name }); render(); ThowiModal.toast('Categoría creada.'); }
+      catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
+    });
+  });
+  document.getElementById('catsBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-del]');
+    if (!b) return;
+    ThowiModal.confirm({ title: 'Eliminar categoría', message: 'Las entradas de esta categoría quedarán sin categoría.', danger: true, confirmText: 'Eliminar' })
+      .then(function (ok) { if (ok) { ThowiSim.cms.categories.remove(Number(b.dataset.del)); render(); } });
+  });
+  render();
+})();
+</script>
+{{end}}

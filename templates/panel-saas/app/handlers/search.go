@@ -43,6 +43,10 @@ var panelSections = []searchItem{
 	{Group: "Agente", Title: "Permisos del agente", Hint: "Autonomía y aprobaciones", Href: "/agente/permisos", Icon: "bi-shield-check"},
 	{Group: "Agente", Title: "Contenedores", Hint: "Contenedores e imágenes", Href: "/agente/contenedores", Icon: "bi-box"},
 	{Group: "Agente", Title: "Sesiones del agente", Hint: "Sesiones y tokens con alcances", Href: "/agente/sesiones", Icon: "bi-broadcast"},
+	{Group: "CMS", Title: "Entradas", Hint: "Artículos del blog", Href: "/cms/entradas", Icon: "bi-file-text"},
+	{Group: "CMS", Title: "Páginas", Hint: "Páginas fijas del sitio", Href: "/cms/paginas", Icon: "bi-file-earmark"},
+	{Group: "CMS", Title: "Categorías", Hint: "Categorías de entradas", Href: "/cms/categorias", Icon: "bi-tags"},
+	{Group: "CMS", Title: "Menús", Hint: "Navegación del sitio", Href: "/cms/menus", Icon: "bi-list"},
 	{Group: "Secciones", Title: "Guía de conexión", Href: "/guia", Icon: "bi-book"},
 }
 
