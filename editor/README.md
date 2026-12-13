@@ -29,6 +29,14 @@ kit ni CSS aparte:
 </script>
 ```
 
+En ventana flotante tipo VS Code (maximizar, aviso de cambios sin
+guardar, Esc cierra):
+
+```js
+ThowiEditor.openWindow({ title: 'main.go', filename: 'main.go', value: codigo,
+  onSave: function (v) { return guardar(v); } }); // promesa = marca guardado
+```
+
 Opciones: `tabSize` (defecto 2; en Go indenta con tabulaciones),
 `height`, `readOnly`, `statusBar: false` para ocultar la barra.
 

@@ -410,5 +410,97 @@
     };
   }
 
-  window.ThowiEditor = { mount: mount, highlight: highlight, languageFor: languageFor, languages: NAMES };
+  var WIN_CSS = [
+    '.tk-edwin-back{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);z-index:1200;display:flex;align-items:center;justify-content:center;padding:18px}',
+    '.tk-edwin{width:min(1060px,100%);height:min(86vh,820px);display:flex;flex-direction:column;background:#0b0b0d;border:1px solid #34343b;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.65)}',
+    '.tk-edwin.max{width:100%;height:100%}',
+    '.tk-edwin-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#131316;border-bottom:1px solid #232328;color:#f5f5f7;font-size:14px}',
+    '.tk-edwin-dot{width:12px;height:12px;border-radius:50%;flex:none}',
+    '.tk-edwin-title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.tk-edwin-dirty{color:#ff9f0a;font-size:12.5px;white-space:nowrap}',
+    '.tk-edwin-btn{margin-left:auto;background:#1d1d20;color:#f5f5f7;border:1px solid #34343b;border-radius:9px;padding:6px 12px;cursor:pointer;font-size:13px}',
+    '.tk-edwin-btn:hover{border-color:#2997ff}',
+    '.tk-edwin-btn.save{background:#0071e3;border-color:#0071e3;font-weight:700}',
+    '.tk-edwin-btn.icon{margin-left:0;padding:6px 10px}',
+    '.tk-edwin-body{flex:1;min-height:0;display:flex}',
+    '.tk-edwin-body>.tk-editor{flex:1;border:0;border-radius:0}',
+    '.tk-edwin-body .tk-editor-area{resize:none;min-height:0}'
+  ].join('\n');
+
+  // Ventana flotante con el editor dentro, tipo VS Code:
+  // ThowiEditor.openWindow({ title, filename, value, onSave, onClose })
+  // onSave puede devolver una promesa; al resolverse se marca guardado.
+  function openWindow(opts) {
+    opts = opts || {};
+    injectCSS();
+    if (!document.getElementById('thowi-editor-win-css')) {
+      var st = document.createElement('style');
+      st.id = 'thowi-editor-win-css'; st.textContent = WIN_CSS;
+      document.head.appendChild(st);
+    }
+    var back = document.createElement('div');
+    back.className = 'tk-edwin-back';
+    back.innerHTML =
+      '<div class="tk-edwin" role="dialog" aria-modal="true">' +
+        '<div class="tk-edwin-head">' +
+          '<span class="tk-edwin-dot" style="background:#ff5f57"></span>' +
+          '<span class="tk-edwin-dot" style="background:#febc2e"></span>' +
+          '<span class="tk-edwin-dot" style="background:#28c840"></span>' +
+          '<span class="tk-edwin-title"></span>' +
+          '<span class="tk-edwin-dirty" hidden>● sin guardar</span>' +
+          '<button type="button" class="tk-edwin-btn save">Guardar</button>' +
+          '<button type="button" class="tk-edwin-btn icon max" aria-label="Maximizar">⛶</button>' +
+          '<button type="button" class="tk-edwin-btn icon close" aria-label="Cerrar">✕</button>' +
+        '</div>' +
+        '<div class="tk-edwin-body"></div>' +
+      '</div>';
+    document.body.appendChild(back);
+    var win = back.querySelector('.tk-edwin');
+    var titleEl = back.querySelector('.tk-edwin-title');
+    var dirtyEl = back.querySelector('.tk-edwin-dirty');
+    titleEl.textContent = opts.title || opts.filename || 'Editor';
+    var saved = opts.value || '';
+    var confirmClose = false;
+    function setDirty() {
+      var dirty = ed.value() !== saved;
+      dirtyEl.hidden = !dirty;
+      if (!dirty) confirmClose = false;
+      return dirty;
+    }
+    function doSave() {
+      var v = ed.value();
+      var done = function () { saved = v; setDirty(); };
+      if (opts.onSave) {
+        var r = opts.onSave(v);
+        if (r && r.then) r.then(done); else done();
+      } else done();
+    }
+    var ed = mount(back.querySelector('.tk-edwin-body'), {
+      value: opts.value, filename: opts.filename, language: opts.language,
+      onSave: doSave, onChange: setDirty
+    });
+    function close() {
+      if (setDirty() && !confirmClose) {
+        confirmClose = true;
+        dirtyEl.hidden = false;
+        dirtyEl.textContent = '● cambios sin guardar: pulsa ✕ otra vez para cerrar';
+        return;
+      }
+      document.removeEventListener('keydown', onKey);
+      back.remove();
+      if (opts.onClose) opts.onClose();
+    }
+    function onKey(ev) { if (ev.key === 'Escape') close(); }
+    document.addEventListener('keydown', onKey);
+    back.querySelector('.save').addEventListener('click', doSave);
+    back.querySelector('.close').addEventListener('click', close);
+    back.querySelector('.max').addEventListener('click', function () {
+      win.classList.toggle('max'); ed.focus();
+    });
+    back.addEventListener('mousedown', function (ev) { if (ev.target === back) close(); });
+    ed.focus();
+    return { editor: ed, close: close, save: doSave };
+  }
+
+  window.ThowiEditor = { mount: mount, openWindow: openWindow, highlight: highlight, languageFor: languageFor, languages: NAMES };
 })();

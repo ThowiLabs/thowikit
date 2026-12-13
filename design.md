@@ -70,7 +70,7 @@ necesita:
    para que nazca ya con el estándar.
 2. **Componentes** — piezas reutilizables, cada una en su carpeta:
    `charts`, `tables`, `modals`, `forms`, `palette`, `editor`,
-   `datepicker`, `avatar`, `selector`, `wizard`, `kanban`, `gallery`,
+   `datepicker`, `avatar`, `selector`, `wizard`, `kanban`, `gallery`, `media`,
    `mapview`, `signature`, `terminal`, `serveradmin`.
 3. **`templates`** — catálogo en código y plantillas completas con las
    capas anteriores conectadas: `servidor-admin`, `panel-saas`,
@@ -92,7 +92,12 @@ Reglas de componentes:
   línea activa, barra de estado Ln/Col, Tab/Shift+Tab, Ctrl+/
   comenta, Ctrl+S guarda y pares que se cierran solos; se puede
   copiar a otro proyecto sin el resto del kit. Al abrir un archivo,
-  pasa `filename` para que detecte el lenguaje por extensión. Global único por componente: `ThowiCharts`,
+  pasa `filename` para que detecte el lenguaje por extensión.
+  Editar abre **ventana flotante** (`ThowiEditor.openWindow`), no una
+  tarjeta pegada a la página. `media` (`ThowiMedia`) sigue el mismo
+  patrón copiable: visualizador de imágenes con zoom y reproductor
+  de video con controles propios desde cualquier URL o CDN; en
+  Archivos, imagen/video se abren con vista previa (ojo o nombre). Global único por componente: `ThowiCharts`,
   `ThowiTable`, `ThowiModal`, `ThowiTerminal`, `ThowiServerAdmin`, `ThowiForms`, `ThowiPalette`,
   `ThowiEditor`, `ThowiDate`, `ThowiAvatar`, `ThowiSelect`, `ThowiWizard`,
   `ThowiKanban`, `ThowiGallery`, `ThowiMap`, `ThowiSignature`, `ThowiSim`.

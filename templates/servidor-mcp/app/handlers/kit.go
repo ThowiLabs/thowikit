@@ -33,6 +33,7 @@ import (
 	"github.com/ThowiLabs/thowikit/gallery"
 	"github.com/ThowiLabs/thowikit/kanban"
 	"github.com/ThowiLabs/thowikit/mapview"
+	"github.com/ThowiLabs/thowikit/media"
 	"github.com/ThowiLabs/thowikit/modals"
 	"github.com/ThowiLabs/thowikit/palette"
 	"github.com/ThowiLabs/thowikit/selector"
@@ -97,6 +98,7 @@ var (
 	KitFormsJS       = serveAsset(forms.JS(), "text/javascript; charset=utf-8")
 	KitPaletteJS     = serveAsset(palette.JS(), "text/javascript; charset=utf-8")
 	KitEditorJS      = serveAsset(editor.JS(), "text/javascript; charset=utf-8")
+	KitMediaJS       = serveAsset(media.JS(), "text/javascript; charset=utf-8")
 	KitSignatureJS   = serveAsset(signature.JS(), "text/javascript; charset=utf-8")
 	KitMapviewJS     = serveAsset(mapview.JS(), "text/javascript; charset=utf-8")
 	KitGalleryJS     = serveAsset(gallery.JS(), "text/javascript; charset=utf-8")

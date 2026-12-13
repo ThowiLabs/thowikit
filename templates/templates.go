@@ -176,6 +176,11 @@ func Components() []Component {
 			Import:      "github.com/ThowiLabs/thowikit/mapview", Status: "lista", StatusLabel: "Listo",
 		},
 		{
+			Key: "media", Name: "Imágenes y video",
+			Description: "Visualizador de imágenes con zoom y reproductor de video con controles propios, en un solo archivo copiable; sirve con URL propia o de CDN.",
+			Import:      "github.com/ThowiLabs/thowikit/media", Status: "lista", StatusLabel: "Listo",
+		},
+		{
 			Key: "signature", Name: "Firma digital",
 			Description: "Lienzo para firmar con dedo o mouse y exportar PNG.",
 			Import:      "github.com/ThowiLabs/thowikit/signature", Status: "lista", StatusLabel: "Listo",

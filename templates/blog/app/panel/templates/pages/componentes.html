@@ -114,6 +114,28 @@
   });
 })();
 </script>
+<section class="tk-card mt-3" id="demo-media" aria-label="Imágenes y video del kit">
+  <div class="tk-card-head"><h2 class="tk-card-title">Imágenes y video</h2><span class="tk-chip info">media</span></div>
+  <p class="tk-card-sub">Visualizador con zoom y reproductor con controles propios, desde cualquier URL o CDN.</p>
+  <div class="d-flex gap-2 flex-wrap">
+    <button type="button" class="btn btn-ghost btn-sm" id="demoMediaImg">Ver imagen</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="demoMediaVid">Ver video</button>
+  </div>
+  <div class="mt-3" id="demoMediaPlayer" style="max-width:640px"></div>
+</section>
+<script>
+(function () {
+  var img = 'https://picsum.photos/seed/thowikit/1400/900';
+  var vid = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
+  document.getElementById('demoMediaImg').addEventListener('click', function () {
+    ThowiMedia.openImage({ src: img, title: 'paisaje.jpg (CDN)' });
+  });
+  document.getElementById('demoMediaVid').addEventListener('click', function () {
+    ThowiMedia.openVideo({ src: vid, title: 'flor.mp4 (CDN)' });
+  });
+  ThowiMedia.mountVideo(document.getElementById('demoMediaPlayer'), { src: vid, title: 'flor.mp4' });
+})();
+</script>
 <section class="tk-card mt-3" aria-label="Kanban del kit">
   <div class="tk-card-head"><h2 class="tk-card-title">Kanban</h2><span class="tk-chip info">kanban</span></div>
   <p class="tk-card-sub">Arrastra las tarjetas entre columnas.</p>
@@ -128,8 +150,8 @@
   </div>
 </section>
 
-<script src="/kit/assets/simulator.js?v=0.3.10"></script>
-<script src="/kit/assets/serveradmin.js?v=0.3.10"></script>
+<script src="/kit/assets/simulator.js?v=0.3.11"></script>
+<script src="/kit/assets/serveradmin.js?v=0.3.11"></script>
 <script>
   (function () {
     ThowiForms.dropzone(document.getElementById('demoDrop'), { maxMB: 50 });
