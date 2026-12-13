@@ -1,0 +1,122 @@
+{{define "content"}}
+<script src="/kit/assets/simulator.js?v=0.3.28"></script>
+<script src="/kit/assets/richeditor.js?v=0.3.28"></script>
+<style>
+  .cmsed-top{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .cmsed-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+  @media (max-width:900px){.cmsed-layout{grid-template-columns:1fr}}
+  .cmsed-canvas{background:#101013;border:1px solid #232328;border-radius:20px;padding:34px 42px;min-height:60vh}
+  @media (max-width:640px){.cmsed-canvas{padding:22px 18px}}
+  .cmsed-title{width:100%;background:none;border:0;outline:none;color:#f5f5f7;font-size:40px;font-weight:800;line-height:1.15;margin-bottom:18px;font-family:inherit}
+  .cmsed-title::placeholder{color:#55555c}
+  .cmsed-side{background:#131316;border:1px solid #232328;border-radius:18px;padding:18px}
+  .cmsed-side h3{font-size:14px;font-weight:700;margin:0 0 12px}
+  .cmsed-side label{font-size:13px;color:#a1a1a6;display:block;margin:14px 0 6px}
+  .cmsed-hint{color:#8a8a92;font-size:12.5px;margin-top:14px;line-height:1.6}
+</style>
+<div class="cmsed-top">
+  <a class="btn btn-ghost btn-sm" href="/cms/entradas" id="cmsBack">← Volver</a>
+  <span class="tk-chip info">simulado en JS</span>
+  <span class="text-secondary" id="cmsSaved"></span>
+  <span class="ms-auto d-flex gap-2">
+    <button class="btn btn-ghost btn-sm" type="button" id="cmsPreview">Vista previa</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="cmsDraft">Guardar borrador</button>
+    <button class="btn btn-primary btn-sm" type="button" id="cmsPublish">Publicar</button>
+  </span>
+</div>
+<div class="cmsed-layout">
+  <main class="cmsed-canvas" aria-label="Editor visual">
+    <input class="cmsed-title" id="cmsTitle" placeholder="Añade un título" aria-label="Título">
+    <div id="cmsEditor"></div>
+    <p class="cmsed-hint">Escribe <strong>/</strong> en un párrafo vacío para insertar un bloque, usa el <strong>+</strong> entre bloques, o cambia el tipo de bloque con ⇄ al pasar el mouse.</p>
+  </main>
+  <aside class="cmsed-side" aria-label="Ajustes">
+    <h3>Ajustes</h3>
+    <label for="cmsStatus">Estado</label>
+    <select class="form-select" id="cmsStatus">
+      <option value="borrador">Borrador</option>
+      <option value="publicado">Publicado</option>
+    </select>
+    <div id="cmsCatWrap">
+      <label for="cmsCategory">Categoría</label>
+      <select class="form-select" id="cmsCategory"></select>
+    </div>
+    <label for="cmsSlug">Enlace permanente</label>
+    <input class="form-control" id="cmsSlug" placeholder="mi-entrada">
+    <label for="cmsExcerpt">Extracto</label>
+    <textarea class="form-control" id="cmsExcerpt" rows="3" placeholder="Resumen corto para listados y buscadores"></textarea>
+    <label>Imagen destacada</label>
+    <div id="cmsCover"></div>
+    <button class="btn btn-ghost btn-sm mt-2" type="button" id="cmsCoverBtn">Elegir imagen</button>
+  </aside>
+</div>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var type = params.get('tipo') === 'pagina' ? 'pages' : 'posts';
+  var id = Number(params.get('id'));
+  var store = ThowiSim.cms[type];
+  var item = store.list().find(function (x) { return x.id === id; }) ||
+    { title: '', slug: '', status: 'borrador', category: 'Sin categoría', body: '<p>Empieza a escribir, o escribe / para insertar un bloque…</p>' };
+  function el(i) { return document.getElementById(i); }
+  el('cmsBack').href = type === 'pages' ? '/cms/paginas' : '/cms/entradas';
+  el('cmsTitle').value = item.title || '';
+  el('cmsStatus').value = item.status || 'borrador';
+  el('cmsSlug').value = item.slug || '';
+  el('cmsExcerpt').value = item.excerpt || '';
+  if (type === 'pages') el('cmsCatWrap').style.display = 'none';
+  el('cmsCategory').innerHTML = ThowiSim.cms.categories.list().map(function (c) {
+    return '<option' + (item.category === c.name ? ' selected' : '') + '>' +
+      c.name.replace(/</g, '&lt;') + '</option>';
+  }).join('');
+  function paintCover() {
+    el('cmsCover').innerHTML = item.cover
+      ? '<img src="' + item.cover + '" alt="Imagen destacada" style="width:100%;border-radius:12px;display:block">'
+      : '<div class="tk-skel" style="height:110px;border-radius:12px"></div>';
+  }
+  paintCover();
+  el('cmsCoverBtn').addEventListener('click', function () {
+    var input = document.createElement('input');
+    input.type = 'file'; input.accept = 'image/*';
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () { item.cover = reader.result; paintCover(); };
+      reader.readAsDataURL(file);
+    });
+    input.click();
+  });
+  var editor = ThowiRich.mount(el('cmsEditor'), { html: item.body || '' });
+  function save(status) {
+    var title = el('cmsTitle').value.trim();
+    if (!title) { ThowiModal.message({ kind: 'error', message: 'Ponle un título antes de guardar.' }); return; }
+    item = Object.assign({}, item, {
+      title: title,
+      slug: el('cmsSlug').value.trim() || undefined,
+      status: status || el('cmsStatus').value,
+      category: el('cmsCategory').value,
+      excerpt: el('cmsExcerpt').value,
+      body: editor.html()
+    });
+    if (!item.slug) delete item.slug;
+    store.save(item);
+    var saved = store.list().find(function (x) { return x.title === title; });
+    if (saved) item = saved;
+    el('cmsStatus').value = item.status;
+    el('cmsSlug').value = item.slug || '';
+    el('cmsSaved').textContent = 'Guardado ' + new Date().toLocaleTimeString('es-MX');
+    ThowiModal.toast(item.status === 'publicado' ? 'Publicado.' : 'Borrador guardado.');
+  }
+  el('cmsDraft').addEventListener('click', function () { save('borrador'); });
+  el('cmsPublish').addEventListener('click', function () { save('publicado'); });
+  el('cmsPreview').addEventListener('click', function () {
+    ThowiModal.message({ title: el('cmsTitle').value || 'Vista previa', message: '' });
+    var body = document.querySelector('.tk-modal-back:last-child .tk-modal p');
+    if (body) {
+      body.innerHTML = '<div class="tk-rich" style="text-align:left">' + editor.html() + '</div>';
+    }
+  });
+})();
+</script>
+{{end}}

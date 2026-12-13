@@ -203,6 +203,7 @@ var pageList = []PageDef{
 	{Key: "cms-paginas", File: "cms-paginas.html", Title: "Páginas", Active: "cms-paginas", Breadcrumb: "CMS", Eyebrow: "CMS", Heading: "Páginas", Subheading: "Páginas fijas del sitio."},
 	{Key: "cms-categorias", File: "cms-categorias.html", Title: "Categorías", Active: "cms-categorias", Breadcrumb: "CMS", Eyebrow: "CMS", Heading: "Categorías", Subheading: "Categorías de las entradas."},
 	{Key: "cms-menus", File: "cms-menus.html", Title: "Menús", Active: "cms-menus", Breadcrumb: "CMS", Eyebrow: "CMS", Heading: "Menús", Subheading: "Navegación principal del sitio."},
+	{Key: "cms-editor", File: "cms-editor.html", Title: "Editor", Active: "cms-entradas", Breadcrumb: "CMS", Eyebrow: "CMS", Heading: "Editor", Subheading: ""},
 	{Key: "copias", File: "copias.html", Title: "Copias de seguridad", Active: "copias", Breadcrumb: "Copias de seguridad", Eyebrow: "Administración del servidor", Heading: "Copias de seguridad", Subheading: "Copias automáticas y manuales simuladas en el navegador."},
 	{Key: "uptime", File: "uptime.html", Title: "Uptime", Active: "uptime", Breadcrumb: "Uptime", Eyebrow: "Administración del servidor", Heading: "Uptime", Subheading: "Monitores de disponibilidad simulados en el navegador."},
 	{Key: "dominios", File: "dominios.html", Title: "Dominios y SSL", Active: "dominios", Breadcrumb: "Dominios y SSL", Eyebrow: "Administración del servidor", Heading: "Dominios y SSL", Subheading: "Dominios, DNS y certificados simulados en el navegador."},

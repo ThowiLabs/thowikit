@@ -96,6 +96,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/cms/paginas", handlers.Page("cms-paginas"))
 		route.Get("/cms/categorias", handlers.Page("cms-categorias"))
 		route.Get("/cms/menus", handlers.Page("cms-menus"))
+		route.Get("/cms/editor", handlers.Page("cms-editor"))
 		route.Get("/archivos/datos", handlers.MyFilesList)
 		route.Get("/archivos/contenido", handlers.MyFileContent)
 		route.Get("/archivos/descargar", handlers.MyFileDownload)

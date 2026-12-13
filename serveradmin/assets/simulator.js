@@ -794,14 +794,32 @@
           if (item.name && !item.slug) item.slug = slugify(item.name);
           list.unshift(item);
         }
+        cmsPersist();
         return this.list();
       },
       remove: function (id) {
         var i = list.findIndex(function (x) { return x.id === id; });
         if (i >= 0) list.splice(i, 1);
+        cmsPersist();
         return this.list();
       }
     };
+  }
+  try {
+    var cmsSaved = JSON.parse(localStorage.getItem('thowi-cms') || 'null');
+    if (cmsSaved) {
+      cmsPosts = cmsSaved.posts || cmsPosts;
+      cmsPages = cmsSaved.pages || cmsPages;
+      cmsCategories = cmsSaved.categories || cmsCategories;
+      cmsMenu = cmsSaved.menu || cmsMenu;
+    }
+  } catch (e) {}
+  function cmsPersist() {
+    try {
+      localStorage.setItem('thowi-cms', JSON.stringify({
+        posts: cmsPosts, pages: cmsPages, categories: cmsCategories, menu: cmsMenu
+      }));
+    } catch (e) {}
   }
   var cms = {
     posts: cmsCrud(cmsPosts),
@@ -812,10 +830,12 @@
       add: function (label, url) {
         if (!label || !url) throw new Error('Etiqueta y URL son obligatorias.');
         cmsMenu.push({ id: Date.now(), label: label, url: url });
+        cmsPersist();
         return this.list();
       },
       remove: function (id) {
         cmsMenu = cmsMenu.filter(function (x) { return x.id !== id; });
+        cmsPersist();
         return this.list();
       },
       move: function (id, dir) {
@@ -823,6 +843,7 @@
         var j = i + dir;
         if (i < 0 || j < 0 || j >= cmsMenu.length) return this.list();
         var tmp = cmsMenu[i]; cmsMenu[i] = cmsMenu[j]; cmsMenu[j] = tmp;
+        cmsPersist();
         return this.list();
       }
     }

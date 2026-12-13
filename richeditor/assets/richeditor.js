@@ -40,7 +40,14 @@
     '.tk-rich-save{background:#0071e3;color:#fff;border:0;border-radius:99px;padding:9px 22px;font-weight:700;cursor:pointer}',
     '.tk-rich-save:hover{background:#2997ff}',
     '.tk-rich-close{background:none;border:0;color:#a1a1a6;cursor:pointer;padding:6px;border-radius:10px}',
-    '.tk-rich-close:hover{background:#1d1d20;color:#f5f5f7}'
+    '.tk-rich-close:hover{background:#1d1d20;color:#f5f5f7}',
+    '.tk-rich-between{height:14px;margin:-4px 0;position:relative;z-index:2}',
+    '.tk-rich-between button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:1px solid #34343b;background:#1d1d20;color:#2997ff;font-size:17px;line-height:1;cursor:pointer;opacity:0;transition:opacity .15s}',
+    '.tk-rich-between:hover button{opacity:1}',
+    '.tk-rich-menu{position:absolute;z-index:20;background:#1d1d20;border:1px solid #34343b;border-radius:14px;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.55);min-width:210px}',
+    '.tk-rich-menu button{display:flex;width:100%;gap:10px;align-items:center;background:none;border:0;color:#f5f5f7;padding:9px 11px;border-radius:9px;cursor:pointer;font-size:14px;text-align:left}',
+    '.tk-rich-menu button:hover,.tk-rich-menu button.on{background:#2a2a30}',
+    '.tk-rich-menu .hint{color:#8a8a92;font-size:12px;margin-left:auto}'
   ].join('\n');
   function ensureCSS() {
     if (document.getElementById('tk-rich-css')) return;
@@ -91,6 +98,7 @@
       var tools = document.createElement('div');
       tools.className = 'tk-rich-tools';
       tools.innerHTML =
+        '<button type="button" data-transform title="Cambiar tipo de bloque" aria-label="Cambiar tipo de bloque">⇄</button>' +
         '<button type="button" data-up title="Subir bloque" aria-label="Subir bloque">↑</button>' +
         '<button type="button" data-down title="Bajar bloque" aria-label="Bajar bloque">↓</button>' +
         '<button type="button" data-remove title="Eliminar bloque" aria-label="Eliminar bloque">×</button>';
@@ -129,13 +137,68 @@
       });
       input.click();
     }
+    function betweenEl() {
+      var d = document.createElement('div');
+      d.className = 'tk-rich-between';
+      d.innerHTML = '<button type="button" title="Añadir bloque aquí" aria-label="Añadir bloque aquí">+</button>';
+      return d;
+    }
+    function insertBlock(kind, beforeWrap) {
+      var tmp = document.createElement('div');
+      tmp.innerHTML = BLOCKS[kind].html;
+      var wrap = wrapBlock(tmp.firstChild);
+      if (beforeWrap) {
+        blocksEl.insertBefore(betweenEl(), beforeWrap);
+        blocksEl.insertBefore(wrap, beforeWrap.previousSibling);
+      } else {
+        blocksEl.appendChild(betweenEl());
+        blocksEl.appendChild(wrap);
+      }
+      var editable = wrap.querySelector('[contenteditable]');
+      if (editable) { editable.focus(); document.execCommand('selectAll', false, null); }
+      wrap.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      return wrap;
+    }
+    function blockMenu(anchor, onPick) {
+      closeMenu();
+      var menu = document.createElement('div');
+      menu.className = 'tk-rich-menu';
+      menu.innerHTML = Object.keys(BLOCKS).map(function (k) {
+        return '<button type="button" data-kind="' + k + '">' + BLOCKS[k].label +
+          '<span class="hint">/' + k + '</span></button>';
+      }).join('');
+      document.body.appendChild(menu);
+      var r = anchor.getBoundingClientRect();
+      menu.style.left = Math.min(r.left, window.innerWidth - 230) + 'px';
+      menu.style.top = (r.bottom + window.scrollY + 6) + 'px';
+      menu.addEventListener('mousedown', function (ev) {
+        var b = ev.target.closest('[data-kind]');
+        if (!b) return;
+        ev.preventDefault();
+        closeMenu();
+        onPick(b.dataset.kind);
+      });
+      setTimeout(function () {
+        document.addEventListener('mousedown', menuOutside);
+      }, 0);
+      return menu;
+    }
+    function menuOutside(ev) {
+      if (!ev.target.closest('.tk-rich-menu')) closeMenu();
+    }
+    function closeMenu() {
+      document.querySelectorAll('.tk-rich-menu').forEach(function (m) { m.remove(); });
+      document.removeEventListener('mousedown', menuOutside);
+    }
     function setHTML(html) {
       var tmp = document.createElement('div');
       tmp.innerHTML = html && html.trim() ? html : BLOCKS.p.html;
       blocksEl.innerHTML = '';
       Array.prototype.slice.call(tmp.children).forEach(function (node) {
+        blocksEl.appendChild(betweenEl());
         blocksEl.appendChild(wrapBlock(node));
       });
+      blocksEl.appendChild(betweenEl());
       if (!blocksEl.children.length) {
         var t2 = document.createElement('div');
         t2.innerHTML = BLOCKS.p.html;
@@ -143,7 +206,7 @@
       }
     }
     function getHTML() {
-      return Array.prototype.map.call(blocksEl.children, function (wrap) {
+      return Array.prototype.filter.call(blocksEl.children, function (n) { return n.classList.contains('tk-rich-block'); }).map(function (wrap) {
         var clone = wrap.firstChild.cloneNode(true);
         clone.removeAttribute('contenteditable');
         clone.querySelectorAll('[contenteditable]').forEach(function (n) {
@@ -181,24 +244,57 @@
     el.querySelector('.tk-rich-add').addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-add]');
       if (!b) return;
-      var tmp = document.createElement('div');
-      tmp.innerHTML = BLOCKS[b.dataset.add].html;
-      var wrap = wrapBlock(tmp.firstChild);
-      blocksEl.appendChild(wrap);
-      var editable = wrap.querySelector('[contenteditable]');
-      if (editable) { editable.focus(); document.execCommand('selectAll', false, null); }
-      wrap.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      insertBlock(b.dataset.add, null);
     });
     blocksEl.addEventListener('click', function (ev) {
+      var between = ev.target.closest('.tk-rich-between button');
+      if (between) {
+        var next = between.parentElement.nextElementSibling;
+        blockMenu(between, function (kind) {
+          insertBlock(kind, next && next.classList.contains('tk-rich-block') ? next : null);
+        });
+        return;
+      }
       var wrap = ev.target.closest('.tk-rich-block');
       if (!wrap) return;
+      if (ev.target.closest('[data-transform]')) {
+        blockMenu(ev.target.closest('[data-transform]'), function (kind) {
+          var text = wrap.firstChild.textContent;
+          var tmp = document.createElement('div');
+          tmp.innerHTML = BLOCKS[kind].html;
+          var node = tmp.firstChild;
+          if (/^(P|H1|H2|H3|BLOCKQUOTE)$/.test(node.tagName)) node.textContent = text;
+          var fresh = wrapBlock(node);
+          blocksEl.replaceChild(fresh, wrap);
+          var editable = fresh.querySelector('[contenteditable]');
+          if (editable) editable.focus();
+        });
+        return;
+      }
       if (ev.target.closest('[data-up]') && wrap.previousElementSibling) {
         blocksEl.insertBefore(wrap, wrap.previousElementSibling);
       } else if (ev.target.closest('[data-down]') && wrap.nextElementSibling) {
         blocksEl.insertBefore(wrap.nextElementSibling, wrap);
       } else if (ev.target.closest('[data-remove]')) {
+        var prevBetween = wrap.previousElementSibling;
         wrap.remove();
-        if (!blocksEl.children.length) setHTML('');
+        if (prevBetween && prevBetween.classList.contains('tk-rich-between')) prevBetween.remove();
+        if (!blocksEl.querySelector('.tk-rich-block')) setHTML('');
+      }
+    });
+    blocksEl.addEventListener('input', function (ev) {
+      var node = ev.target.closest('.tk-rich-block > *');
+      if (!node || node.tagName !== 'P') return;
+      var text = node.textContent.trim();
+      if (text === '/') {
+        blockMenu(node, function (kind) {
+          var tmp = document.createElement('div');
+          tmp.innerHTML = BLOCKS[kind].html;
+          var fresh = wrapBlock(tmp.firstChild);
+          blocksEl.replaceChild(fresh, node.parentElement);
+          var editable = fresh.querySelector('[contenteditable]');
+          if (editable) { editable.focus(); document.execCommand('selectAll', false, null); }
+        });
       }
     });
     blocksEl.addEventListener('keydown', function (ev) {

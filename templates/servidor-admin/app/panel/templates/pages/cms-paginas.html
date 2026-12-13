@@ -1,8 +1,8 @@
 {{define "content"}}
 {{template "page_header" .}}
-<script src="/kit/assets/simulator.js?v=0.3.27"></script>
-<script src="/kit/assets/tables.js?v=0.3.27"></script>
-<script src="/kit/assets/richeditor.js?v=0.3.27"></script>
+<script src="/kit/assets/simulator.js?v=0.3.28"></script>
+<script src="/kit/assets/tables.js?v=0.3.28"></script>
+<script src="/kit/assets/richeditor.js?v=0.3.28"></script>
 <section class="tk-card" aria-label="Páginas del CMS">
   <div class="tk-card-head"><h2 class="tk-card-title">Páginas</h2><span class="tk-chip info">simulado en JS</span>
     <button class="btn btn-primary btn-sm ms-auto" type="button" id="pageNew">Nueva página</button></div>
@@ -53,14 +53,7 @@
     var post = ThowiSim.cms.pages.list().find(function (p) { return p.id === id; });
     if (!post) return;
     if (edit) form(post);
-    if (body) {
-      ThowiRich.openWindow({ title: post.title, html: post.body || '',
-        onSave: function (value) {
-          ThowiSim.cms.pages.save(Object.assign({}, post, { body: value }));
-          refresh(); ThowiModal.toast('Contenido guardado.');
-        }
-      });
-    }
+    if (body) { location.href = '/cms/editor?tipo=pagina&id=' + id; }
     if (del) {
       ThowiModal.confirm({ title: 'Eliminar página', message: 'Se eliminará «' + post.title + '».', danger: true, confirmText: 'Eliminar' })
         .then(function (ok) { if (ok) { ThowiSim.cms.pages.remove(id); refresh(); } });
