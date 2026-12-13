@@ -1,0 +1,71 @@
+{{define "content"}}
+{{template "page_header" .}}
+<script src="/kit/assets/simulator.js?v=0.3.22"></script>
+<section class="tk-card" aria-label="Actividad del agente">
+  <div class="tk-card-head"><h2 class="tk-card-title">Qué está haciendo tu agente</h2>
+    <span class="tk-chip info">simulado en JS</span><span class="tk-live-dot"></span>
+    <span class="ms-auto d-flex gap-2">
+      <select class="form-select form-select-sm" id="actFilter" aria-label="Filtrar por tipo" style="width:auto">
+        <option value="">Todo</option><option value="lectura">Lectura</option>
+        <option value="escritura">Escritura</option><option value="comando">Comandos</option>
+        <option value="contenedor">Contenedores</option><option value="destructivo">Destructivo</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" type="button" id="actExport">Exportar CSV</button>
+    </span></div>
+  <div id="actFeed"><div class="tk-skel tk-skel-text" style="width:70%"></div></div>
+</section>
+<script>
+(function () {
+  var feed = document.getElementById('actFeed');
+  var filter = document.getElementById('actFilter');
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ago(at) {
+    var s = Math.floor((Date.now() - at) / 1000);
+    if (s < 60) return 'hace ' + s + ' s';
+    if (s < 3600) return 'hace ' + Math.floor(s / 60) + ' min';
+    return 'hace ' + Math.floor(s / 3600) + ' h';
+  }
+  var icons = { lectura: 'bi-eye', escritura: 'bi-pencil', comando: 'bi-terminal', contenedor: 'bi-box', destructivo: 'bi-exclamation-triangle', red: 'bi-ethernet' };
+  function render() {
+    var items = ThowiSim.agent.activity().filter(function (a) { return !filter.value || a.kind === filter.value; });
+    feed.innerHTML = items.map(function (a) {
+      return '<article class="d-flex gap-3 py-3" style="border-bottom:1px solid #1b1b1f">' +
+        '<span class="tk-chip ' + (a.exit === 0 ? 'ok' : 'danger') + '" style="height:fit-content"><i class="bi ' + (icons[a.kind] || 'bi-terminal') + '"></i></span>' +
+        '<div style="flex:1;min-width:0"><strong>' + esc(a.desc) + '</strong>' +
+        '<div class="tk-code mt-1" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">$ ' + esc(a.cmd) + '</div>' +
+        '<small class="text-secondary">' + ago(a.at) + ' · ' + a.ms + ' ms · salida ' + a.exit + ' · ' + esc(a.cwd) + '</small></div>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-detail="' + a.id + '" style="height:fit-content">Detalle</button></article>';
+    }).join('') || '<p class="text-secondary mb-0">Sin actividad de ese tipo.</p>';
+  }
+  feed.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-detail]');
+    if (!b) return;
+    var a = ThowiSim.agent.activity().find(function (x) { return x.id == b.dataset.detail; });
+    if (!a) return;
+    ThowiModal.message({ title: a.desc, message: '' });
+    var overlay = document.querySelector('.tk-modal-back:last-child .tk-modal');
+    if (overlay) {
+      var body = overlay.querySelector('p') || overlay;
+      body.innerHTML = '<div class="tk-code" style="white-space:pre-wrap">$ ' + esc(a.cmd) + '\n' + esc(a.out || '(sin salida)') + '</div>' +
+        '<small class="text-secondary">Directorio ' + esc(a.cwd) + ' · ' + a.ms + ' ms · código de salida ' + a.exit + '</small>';
+    }
+  });
+  filter.addEventListener('change', render);
+  document.getElementById('actExport').addEventListener('click', function () {
+    var rows = [['fecha', 'tipo', 'descripcion', 'comando', 'salida', 'ms']].concat(
+      ThowiSim.agent.activity().map(function (a) {
+        return [new Date(a.at).toISOString(), a.kind, a.desc, a.cmd, a.exit, a.ms];
+      }));
+    var csv = rows.map(function (r) {
+      return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'actividad-agente.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  render();
+  setInterval(function () { ThowiSim.agent.tick(); render(); }, 9000);
+})();
+</script>
+{{end}}

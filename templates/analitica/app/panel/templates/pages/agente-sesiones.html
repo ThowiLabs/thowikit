@@ -1,0 +1,83 @@
+{{define "content"}}
+{{template "page_header" .}}
+<script src="/kit/assets/simulator.js?v=0.3.22"></script>
+<section class="tk-card mb-3" aria-label="Sesiones del agente">
+  <div class="tk-card-head"><h2 class="tk-card-title">Sesiones del agente</h2>
+    <span class="tk-chip info">simulado en JS</span>
+    <button class="btn btn-sm ms-auto" type="button" id="panicBtn" style="background:#ff3b30;color:#fff;font-weight:700">Detener agente</button></div>
+  <div id="sessionsBox"></div>
+</section>
+<section class="tk-card" aria-label="Tokens del agente">
+  <div class="tk-card-head"><h2 class="tk-card-title">Tokens con alcances</h2>
+    <button class="btn btn-ghost btn-sm ms-auto" type="button" id="tokenNew">Nuevo token</button></div>
+  <div id="tokensBox"></div>
+</section>
+<script>
+(function () {
+  function el(id) { return document.getElementById(id); }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function render() {
+    var sessions = ThowiSim.agent.sessions();
+    el('sessionsBox').innerHTML = sessions.length ? sessions.map(function (s) {
+      return '<div class="d-flex align-items-center gap-3 py-2" style="border-bottom:1px solid #1b1b1f">' +
+        '<span class="tk-live-dot"></span><div style="flex:1;min-width:0"><strong>' + esc(s.client) + '</strong>' +
+        '<div><small class="text-secondary">' + esc(s.doing) + ' · desde ' + new Date(s.started).toLocaleString('es-MX') + ' · ' + esc(s.ip) + '</small></div></div>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-stop="' + s.id + '">Detener</button></div>';
+    }).join('') : '<p class="text-secondary mb-0">Ninguna sesión activa. Tu agente está detenido.</p>';
+    el('tokensBox').innerHTML = ThowiSim.agent.tokens().map(function (t) {
+      return '<div class="d-flex align-items-center gap-3 py-2 flex-wrap" style="border-bottom:1px solid #1b1b1f">' +
+        '<strong style="flex:1">' + esc(t.name) + '</strong>' +
+        t.scopes.map(function (s) { return '<span class="tk-chip info">' + esc(s) + '</span>'; }).join('') +
+        '<small class="text-secondary">' + esc(t.expires) + ' · último uso ' + esc(t.lastUsed) + '</small>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-token-del="' + t.id + '">Revocar</button></div>';
+    }).join('');
+  }
+  el('sessionsBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-stop]');
+    if (!b) return;
+    ThowiSim.agent.stopSession(b.dataset.stop);
+    render();
+    ThowiModal.toast('Sesión detenida.');
+  });
+  el('panicBtn').addEventListener('click', function () {
+    ThowiModal.confirm({
+      title: 'Detener a tu agente', danger: true, confirmText: 'Detener ahora',
+      message: 'Se cierran todas las sesiones activas del agente al instante. Podrá volver a conectar con su token.'
+    }).then(function (ok) {
+      if (!ok) return;
+      ThowiSim.agent.panic();
+      render();
+      ThowiModal.toast('Agente detenido.');
+    });
+  });
+  el('tokensBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-token-del]');
+    if (!b) return;
+    ThowiModal.confirm({ title: 'Revocar token', message: 'El cliente que lo use dejará de poder conectar.', danger: true, confirmText: 'Revocar' })
+      .then(function (ok) {
+        if (!ok) return;
+        ThowiSim.agent.removeToken(Number(b.dataset.tokenDel));
+        render();
+      });
+  });
+  el('tokenNew').addEventListener('click', function () {
+    ThowiModal.form({
+      title: 'Nuevo token del agente', confirmText: 'Crear',
+      bodyHTML: '<label class="form-label" for="tName">Nombre</label>' +
+        '<input class="form-control" id="tName" name="name" required placeholder="Mi agente">' +
+        '<div class="mt-3 d-flex flex-column gap-2">' +
+        ['lectura', 'escritura', 'comando', 'contenedor', 'red'].map(function (s) {
+          return '<label class="d-flex align-items-center gap-2"><input type="checkbox" name="scope-' + s + '"' +
+            (s === 'lectura' ? ' checked' : '') + '> ' + s + '</label>';
+        }).join('') + '</div>'
+    }).then(function (v) {
+      if (!v) return;
+      var scopes = ['lectura', 'escritura', 'comando', 'contenedor', 'red'].filter(function (s) { return v['scope-' + s]; });
+      try { ThowiSim.agent.addToken(v.name, scopes); render(); ThowiModal.toast('Token creado (demo).'); }
+      catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
+    });
+  });
+  render();
+})();
+</script>
+{{end}}

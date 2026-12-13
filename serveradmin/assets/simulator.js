@@ -580,8 +580,151 @@
     }
   };
 
+
+  // Agente MCP tipo Claude Code: actividad, permisos, contenedores
+  // y sesiones simulados en JS para la plantilla.
+  var agentSeq = 100;
+  var agentActivity = [
+    { id: 99, at: Date.now() - 60000, kind: 'comando', desc: 'Revisando el estado de los contenedores', cmd: 'docker ps --format "{{.Names}} {{.Status}}"', cwd: '/opt/app', exit: 0, ms: 412, out: 'web Up 3 days\napi Up 3 days\ndb Up 12 days' },
+    { id: 98, at: Date.now() - 240000, kind: 'contenedor', desc: 'Reiniciando el contenedor web tras fallar el healthcheck', cmd: 'docker restart web', cwd: '/opt/app', exit: 0, ms: 5210, out: 'web' },
+    { id: 97, at: Date.now() - 900000, kind: 'lectura', desc: 'Leyendo los últimos errores del log de la app', cmd: 'tail -n 50 storage/logs/app.log', cwd: '/opt/app', exit: 0, ms: 88, out: '[error] conexión rechazada a redis:6379' },
+    { id: 96, at: Date.now() - 1800000, kind: 'escritura', desc: 'Actualizando la variable de entorno CACHE_TTL', cmd: 'sed -i "s/^CACHE_TTL=.*/CACHE_TTL=3600/" .env', cwd: '/opt/app', exit: 0, ms: 64, out: '' },
+    { id: 95, at: Date.now() - 3600000, kind: 'comando', desc: 'Comprobando espacio en disco antes de la copia', cmd: 'df -h /', cwd: '/', exit: 0, ms: 45, out: '/dev/sda1 40G 18G 20G 48% /' }
+  ];
+  var agentSamples = [
+    { kind: 'lectura', desc: 'Revisando el uso de memoria del servidor', cmd: 'free -h', out: 'Mem: 3.8Gi 2.1Gi 1.2Gi' },
+    { kind: 'comando', desc: 'Comprobando que la web responde', cmd: 'curl -sI https://ejemplo.com', out: 'HTTP/2 200' },
+    { kind: 'contenedor', desc: 'Mirando los logs del contenedor api', cmd: 'docker logs --tail 20 api', out: 'api escuchando en :8080' },
+    { kind: 'lectura', desc: 'Buscando errores recientes en el sistema', cmd: 'journalctl -p err -n 10 --no-pager', out: '-- No entries --' }
+  ];
+  var agentPolicies = [
+    { key: 'lectura', label: 'Lectura (logs, estado, archivos)', mode: 'permitido' },
+    { key: 'escritura', label: 'Escritura de archivos y configuración', mode: 'preguntar' },
+    { key: 'comando', label: 'Ejecutar comandos', mode: 'preguntar' },
+    { key: 'contenedor', label: 'Administrar contenedores', mode: 'preguntar' },
+    { key: 'red', label: 'Cambios de red y firewall', mode: 'preguntar' },
+    { key: 'destructivo', label: 'Acciones destructivas (borrar, formatear)', mode: 'bloqueado' }
+  ];
+  var agentRules = [
+    { id: 1, pattern: 'docker ps*', action: 'permitir' },
+    { id: 2, pattern: 'docker logs*', action: 'permitir' },
+    { id: 3, pattern: 'rm -rf*', action: 'bloquear' },
+    { id: 4, pattern: 'shutdown*', action: 'bloquear' }
+  ];
+  var agentApprovals = [
+    { id: 1, at: Date.now() - 240000, cmd: 'docker restart web', decision: 'permitido una vez', by: 'Tú' },
+    { id: 2, at: Date.now() - 7200000, cmd: 'docker rm -f db', decision: 'denegado', by: 'Tú' },
+    { id: 3, at: Date.now() - 86400000, cmd: 'docker logs*', decision: 'permitido siempre', by: 'Tú' }
+  ];
+  var agentContainers = [
+    { id: 'c1', name: 'web', image: 'nginx:1.27', status: 'running', ports: '80→80, 443→443', cpu: 4.2, mem: 128, memMax: 512, uptime: '3 días' },
+    { id: 'c2', name: 'api', image: 'app/api:1.4.2', status: 'running', ports: '8080→8080', cpu: 11.8, mem: 342, memMax: 1024, uptime: '3 días' },
+    { id: 'c3', name: 'db', image: 'postgres:16', status: 'running', ports: '5432→5432', cpu: 2.1, mem: 486, memMax: 2048, uptime: '12 días' },
+    { id: 'c4', name: 'worker', image: 'app/worker:1.4.2', status: 'stopped', ports: '—', cpu: 0, mem: 0, memMax: 512, uptime: 'detenido hace 2 h' }
+  ];
+  var agentImages = [
+    { name: 'nginx', tag: '1.27', size: '192 MB', used: true },
+    { name: 'postgres', tag: '16', size: '432 MB', used: true },
+    { name: 'app/api', tag: '1.4.2', size: '86 MB', used: true },
+    { name: 'node', tag: '20-alpine', size: '138 MB', used: false }
+  ];
+  var agentSessions = [
+    { id: 's1', client: 'Claude Code', model: 'Sonnet', started: Date.now() - 3600000, doing: 'Revisando contenedores', ip: '189.203.10.4' },
+    { id: 's2', client: 'Cliente MCP', model: '—', started: Date.now() - 86400000, doing: 'En espera', ip: '189.203.10.4' }
+  ];
+  var agentTokens = [
+    { id: 1, name: 'Mi agente principal', scopes: ['lectura', 'comando', 'contenedor'], expires: 'Sin expiración', lastUsed: 'hace 1 min' },
+    { id: 2, name: 'Solo monitoreo', scopes: ['lectura'], expires: '30 días', lastUsed: 'ayer' }
+  ];
+  var agent = {
+    autonomy: 'asistido',
+    activity: function () { return agentActivity.slice(); },
+    tick: function () {
+      var sample = agentSamples[Math.floor(Math.random() * agentSamples.length)];
+      var entry = { id: ++agentSeq, at: Date.now(), kind: sample.kind, desc: sample.desc,
+        cmd: sample.cmd, cwd: '/opt/app', exit: 0, ms: 40 + Math.floor(Math.random() * 900), out: sample.out };
+      agentActivity.unshift(entry);
+      return entry;
+    },
+    requestPermission: function () {
+      return { cmd: 'docker rm -f worker', desc: 'Eliminar el contenedor worker detenido para liberar espacio',
+        kind: 'destructivo', risk: 'Alto: se pierde el contenedor y su capa de escritura' };
+    },
+    decide: function (req, decision) {
+      agentApprovals.unshift({ id: Date.now(), at: Date.now(), cmd: req.cmd, decision: decision, by: 'Tú' });
+      if (decision.indexOf('permitido') === 0) {
+        agentActivity.unshift({ id: ++agentSeq, at: Date.now(), kind: req.kind, desc: req.desc,
+          cmd: req.cmd, cwd: '/opt/app', exit: 0, ms: 830, out: 'worker' });
+        agentContainers = agentContainers.filter(function (c) { return c.name !== 'worker'; });
+      }
+      return agentApprovals.slice();
+    },
+    policies: function () { return agentPolicies.map(function (p) { return Object.assign({}, p); }); },
+    setPolicy: function (key, mode) {
+      var p = agentPolicies.find(function (x) { return x.key === key; });
+      if (p) p.mode = mode;
+      return agent.policies();
+    },
+    rules: function () { return agentRules.slice(); },
+    addRule: function (pattern, action) {
+      if (!pattern) throw new Error('Escribe un patrón, por ejemplo docker ps*');
+      agentRules.push({ id: Date.now(), pattern: pattern, action: action });
+      return agent.rules();
+    },
+    removeRule: function (id) {
+      agentRules = agentRules.filter(function (r) { return r.id !== id; });
+      return agent.rules();
+    },
+    approvals: function () { return agentApprovals.slice(); },
+    revokeApproval: function (id) {
+      agentApprovals = agentApprovals.filter(function (a) { return a.id !== id; });
+      return agent.approvals();
+    },
+    containers: function () {
+      agentContainers.forEach(function (c) {
+        if (c.status === 'running') c.cpu = Math.max(0.2, c.cpu + (Math.random() - 0.5) * 2);
+      });
+      return agentContainers.map(function (c) { return Object.assign({}, c); });
+    },
+    containerAction: function (id, action) {
+      var c = agentContainers.find(function (x) { return x.id === id; });
+      if (!c) throw new Error('Ese contenedor ya no existe.');
+      if (action === 'stop') { c.status = 'stopped'; c.cpu = 0; c.mem = 0; c.uptime = 'detenido ahora'; }
+      if (action === 'start' || action === 'restart') { c.status = 'running'; c.mem = 96; c.uptime = 'recién iniciado'; }
+      if (action === 'remove') agentContainers = agentContainers.filter(function (x) { return x.id !== id; });
+      agentActivity.unshift({ id: ++agentSeq, at: Date.now(), kind: 'contenedor',
+        desc: 'Acción manual sobre el contenedor ' + c.name, cmd: 'docker ' + action + ' ' + c.name,
+        cwd: '/opt/app', exit: 0, ms: 640, out: c.name });
+      return agent.containers();
+    },
+    containerLogs: function (name) {
+      return '[' + name + '] iniciando…\n[' + name + '] listo, escuchando\n[' + name + '] petición GET / 200 en 12 ms\n[' + name + '] petición GET /salud 200 en 3 ms';
+    },
+    images: function () { return agentImages.slice(); },
+    removeImage: function (name, tag) {
+      agentImages = agentImages.filter(function (i) { return !(i.name === name && i.tag === tag); });
+      return agent.images();
+    },
+    sessions: function () { return agentSessions.slice(); },
+    stopSession: function (id) {
+      agentSessions = agentSessions.filter(function (s) { return s.id !== id; });
+      return agent.sessions();
+    },
+    panic: function () { agentSessions = []; return agent.sessions(); },
+    tokens: function () { return agentTokens.slice(); },
+    addToken: function (name, scopes) {
+      if (!name) throw new Error('Ponle un nombre al token.');
+      agentTokens.push({ id: Date.now(), name: name, scopes: scopes, expires: '30 días', lastUsed: 'nunca' });
+      return agent.tokens();
+    },
+    removeToken: function (id) {
+      agentTokens = agentTokens.filter(function (t) { return t.id !== id; });
+      return agent.tokens();
+    }
+  };
+
   window.ThowiSim = {
     snapshot: snapshot, liveTick: liveTick,
-    firewall: firewall, processes: processes, honeypot: honeypot, logs: logs, cron: cron, files: files, backups: backups, uptime: uptime, domains: domains, database: database, queue: queue, sshkeys: sshkeys, sysusers: sysusers, network: network, updates: updates, webhooks: webhooks, env: env
+    firewall: firewall, processes: processes, honeypot: honeypot, logs: logs, cron: cron, files: files, backups: backups, uptime: uptime, domains: domains, database: database, queue: queue, sshkeys: sshkeys, sysusers: sysusers, network: network, updates: updates, webhooks: webhooks, env: env, agent: agent
   };
 })();

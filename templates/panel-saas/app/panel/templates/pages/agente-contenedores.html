@@ -1,0 +1,76 @@
+{{define "content"}}
+{{template "page_header" .}}
+<script src="/kit/assets/simulator.js?v=0.3.22"></script>
+<section class="tk-card mb-3" aria-label="Contenedores">
+  <div class="tk-card-head"><h2 class="tk-card-title">Contenedores</h2>
+    <span class="tk-chip info">simulado en JS</span><span class="tk-live-dot"></span></div>
+  <div class="tk-grid" id="containersBox"><div class="tk-skel tk-skel-card"></div></div>
+</section>
+<section class="tk-card" aria-label="Imágenes">
+  <div class="tk-card-head"><h2 class="tk-card-title">Imágenes</h2></div>
+  <div id="imagesBox"></div>
+</section>
+<script>
+(function () {
+  function el(id) { return document.getElementById(id); }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function render() {
+    el('containersBox').innerHTML = ThowiSim.agent.containers().map(function (c) {
+      var running = c.status === 'running';
+      return '<article class="tk-card" style="margin:0">' +
+        '<div class="d-flex align-items-center gap-2"><strong style="flex:1">' + esc(c.name) + '</strong>' +
+        '<span class="tk-chip ' + (running ? 'ok' : 'warn') + '">' + (running ? 'en marcha' : 'detenido') + '</span></div>' +
+        '<small class="text-secondary">' + esc(c.image) + ' · ' + esc(c.ports) + ' · ' + esc(c.uptime) + '</small>' +
+        '<div class="mt-2"><small>CPU ' + c.cpu.toFixed(1) + '%</small>' +
+        '<div class="tk-meter"><div style="width:' + Math.min(100, c.cpu) + '%"></div></div></div>' +
+        '<div class="mt-2"><small>Memoria ' + c.mem + ' / ' + c.memMax + ' MB</small>' +
+        '<div class="tk-meter"><div style="width:' + (c.memMax ? c.mem / c.memMax * 100 : 0) + '%"></div></div></div>' +
+        '<div class="d-flex gap-2 mt-3 flex-wrap">' +
+        (running
+          ? '<button class="btn btn-ghost btn-sm" type="button" data-act="restart" data-id="' + c.id + '">Reiniciar</button>' +
+            '<button class="btn btn-ghost btn-sm" type="button" data-act="stop" data-id="' + c.id + '">Detener</button>'
+          : '<button class="btn btn-primary btn-sm" type="button" data-act="start" data-id="' + c.id + '">Iniciar</button>') +
+        '<button class="btn btn-ghost btn-sm" type="button" data-logs="' + esc(c.name) + '">Logs</button>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-act="remove" data-id="' + c.id + '">Eliminar</button>' +
+        '</div></article>';
+    }).join('');
+    el('imagesBox').innerHTML = ThowiSim.agent.images().map(function (i) {
+      return '<div class="d-flex align-items-center gap-3 py-2" style="border-bottom:1px solid #1b1b1f">' +
+        '<code style="flex:1">' + esc(i.name) + ':' + esc(i.tag) + '</code>' +
+        '<small class="text-secondary">' + esc(i.size) + (i.used ? ' · en uso' : ' · sin usar') + '</small>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-img-del="' + esc(i.name) + '|' + esc(i.tag) + '"' +
+        (i.used ? ' disabled title="Está en uso por un contenedor"' : '') + '>Eliminar</button></div>';
+    }).join('');
+  }
+  el('containersBox').addEventListener('click', function (ev) {
+    var logs = ev.target.closest('[data-logs]');
+    if (logs) {
+      ThowiModal.message({ title: 'Logs de ' + logs.dataset.logs, message: '' });
+      var body = document.querySelector('.tk-modal-back:last-child .tk-modal p');
+      if (body) body.innerHTML = '<div class="tk-code" style="white-space:pre-wrap">' + esc(ThowiSim.agent.containerLogs(logs.dataset.logs)) + '</div>';
+      return;
+    }
+    var b = ev.target.closest('[data-act]');
+    if (!b) return;
+    function run() {
+      try { ThowiSim.agent.containerAction(b.dataset.id, b.dataset.act); render(); ThowiModal.toast('Contenedor actualizado.'); }
+      catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
+    }
+    if (b.dataset.act === 'remove') {
+      ThowiModal.confirm({ title: 'Eliminar contenedor', message: 'Se eliminará el contenedor y su capa de escritura.', danger: true, confirmText: 'Eliminar' })
+        .then(function (ok) { if (ok) run(); });
+    } else run();
+  });
+  el('imagesBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-img-del]');
+    if (!b || b.disabled) return;
+    var parts = b.dataset.imgDel.split('|');
+    ThowiSim.agent.removeImage(parts[0], parts[1]);
+    render();
+    ThowiModal.toast('Imagen eliminada.');
+  });
+  render();
+  setInterval(render, 5000);
+})();
+</script>
+{{end}}

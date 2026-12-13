@@ -39,6 +39,10 @@ var panelSections = []searchItem{
 	{Group: "Secciones", Title: "Sesiones", Hint: "Ver y cerrar tus sesiones abiertas", Href: "/sesiones", Icon: "bi-display"},
 	{Group: "Secciones", Title: "Archivos", Hint: "Tu carpeta real: subir, editar, renombrar, eliminar", Href: "/archivos", Icon: "bi-folder"},
 	{Group: "Secciones", Title: "Fotos", Hint: "Tus fotos y videos", Href: "/fotos", Icon: "bi-images"},
+	{Group: "Agente", Title: "Actividad del agente", Hint: "Comandos que ejecuta tu agente", Href: "/agente/actividad", Icon: "bi-activity"},
+	{Group: "Agente", Title: "Permisos del agente", Hint: "Autonomía y aprobaciones", Href: "/agente/permisos", Icon: "bi-shield-check"},
+	{Group: "Agente", Title: "Contenedores", Hint: "Contenedores e imágenes", Href: "/agente/contenedores", Icon: "bi-box"},
+	{Group: "Agente", Title: "Sesiones del agente", Hint: "Sesiones y tokens con alcances", Href: "/agente/sesiones", Icon: "bi-broadcast"},
 	{Group: "Secciones", Title: "Guía de conexión", Href: "/guia", Icon: "bi-book"},
 }
 

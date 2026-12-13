@@ -25,6 +25,13 @@
   <a class="nav-link {{if eq .Active "sesiones"}}active{{end}}" href="/sesiones"><i class="bi bi-display"></i><span>Sesiones</span></a>
   <a class="nav-link {{if eq .Active "archivos"}}active{{end}}" href="/archivos"><i class="bi bi-folder"></i><span>Archivos</span></a>
   <a class="nav-link {{if eq .Active "fotos"}}active{{end}}" href="/fotos"><i class="bi bi-images"></i><span>Fotos</span></a>
+  <details class="nav-dropdown"{{if or (eq .Active "agente-actividad") (eq .Active "agente-permisos") (eq .Active "agente-contenedores") (eq .Active "agente-sesiones")}} open{{end}}>
+    <summary class="nav-link"><i class="bi bi-robot"></i><span>Agente</span><i class="bi bi-chevron-down ms-auto"></i></summary>
+    <a class="nav-link {{if eq .Active "agente-actividad"}}active{{end}}" href="/agente/actividad" style="padding-left:2.6rem"><i class="bi bi-activity"></i><span>Actividad</span></a>
+    <a class="nav-link {{if eq .Active "agente-permisos"}}active{{end}}" href="/agente/permisos" style="padding-left:2.6rem"><i class="bi bi-shield-check"></i><span>Permisos</span></a>
+    <a class="nav-link {{if eq .Active "agente-contenedores"}}active{{end}}" href="/agente/contenedores" style="padding-left:2.6rem"><i class="bi bi-box"></i><span>Contenedores</span></a>
+    <a class="nav-link {{if eq .Active "agente-sesiones"}}active{{end}}" href="/agente/sesiones" style="padding-left:2.6rem"><i class="bi bi-broadcast"></i><span>Sesiones</span></a>
+  </details>
   <a class="nav-link {{if eq .Active "guia"}}active{{end}}" href="/guia"><i class="bi bi-book"></i><span>Guía de conexión</span></a>
   {{if .IsAdmin}}
   <p class="nav-section">Servidor</p>

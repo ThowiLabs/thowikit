@@ -571,3 +571,8 @@ body.tk-modal-open { overflow: hidden; }
 .tk-empty { color: var(--tk-muted); font-size: 14px; padding: 18px 0; text-align: center; }
 .tk-live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tk-green); display: inline-block; animation: tk-pulse 2s infinite; }
 @keyframes tk-pulse { 0% { box-shadow: 0 0 0 0 rgba(48,209,88,.45); } 70% { box-shadow: 0 0 0 7px rgba(48,209,88,0); } 100% { box-shadow: 0 0 0 0 rgba(48,209,88,0); } }
+/* Dropdown de navegación (Agente) */
+.nav-dropdown>summary{list-style:none;cursor:pointer}
+.nav-dropdown>summary::-webkit-details-marker{display:none}
+.nav-dropdown>summary .bi-chevron-down{transition:transform .2s;font-size:12px}
+.nav-dropdown[open]>summary .bi-chevron-down{transform:rotate(180deg)}

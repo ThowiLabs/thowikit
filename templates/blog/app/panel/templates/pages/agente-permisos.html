@@ -1,0 +1,143 @@
+{{define "content"}}
+{{template "page_header" .}}
+<script src="/kit/assets/simulator.js?v=0.3.22"></script>
+<section class="tk-card mb-3" aria-label="Solicitud de permiso">
+  <div class="tk-card-head"><h2 class="tk-card-title">Solicitud de permiso</h2><span class="tk-chip warn">en pantalla</span></div>
+  <p class="tk-card-sub">Así se ve cuando tu agente quiere hacer algo que requiere tu aprobación.</p>
+  <button class="btn btn-primary btn-sm" type="button" id="permAsk">Simular solicitud del agente</button>
+</section>
+<section class="tk-card mb-3" aria-label="Autonomía y políticas">
+  <div class="tk-card-head"><h2 class="tk-card-title">Autonomía</h2><span class="tk-chip info">simulado en JS</span></div>
+  <div class="d-flex gap-2 flex-wrap" id="autonomyBox" role="group" aria-label="Modo de autonomía">
+    <button class="btn btn-ghost btn-sm" type="button" data-mode="manual">Manual · pregunta todo</button>
+    <button class="btn btn-ghost btn-sm" type="button" data-mode="asistido">Asistido · pregunta lo sensible</button>
+    <button class="btn btn-ghost btn-sm" type="button" data-mode="autonomo">Autónomo · solo registra</button>
+  </div>
+  <div id="policiesBox" class="mt-3"></div>
+</section>
+<section class="tk-card mb-3" aria-label="Reglas por comando">
+  <div class="tk-card-head"><h2 class="tk-card-title">Reglas por comando</h2>
+    <button class="btn btn-ghost btn-sm ms-auto" type="button" id="ruleNew">Nueva regla</button></div>
+  <div id="rulesBox"></div>
+</section>
+<section class="tk-card" aria-label="Historial de aprobaciones">
+  <div class="tk-card-head"><h2 class="tk-card-title">Historial de aprobaciones</h2></div>
+  <div id="approvalsBox"></div>
+</section>
+<script>
+(function () {
+  function el(id) { return document.getElementById(id); }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function paintAutonomy() {
+    el('autonomyBox').querySelectorAll('[data-mode]').forEach(function (b) {
+      var on = b.dataset.mode === ThowiSim.agent.autonomy;
+      b.className = 'btn btn-sm ' + (on ? 'btn-primary' : 'btn-ghost');
+    });
+  }
+  el('autonomyBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-mode]');
+    if (!b) return;
+    ThowiSim.agent.autonomy = b.dataset.mode;
+    paintAutonomy();
+    ThowiModal.toast('Autonomía: ' + b.textContent.split('·')[0].trim() + '.');
+  });
+  function renderPolicies() {
+    el('policiesBox').innerHTML = ThowiSim.agent.policies().map(function (p) {
+      return '<div class="d-flex align-items-center gap-3 py-2" style="border-bottom:1px solid #1b1b1f">' +
+        '<span style="flex:1">' + esc(p.label) + '</span>' +
+        '<select class="form-select form-select-sm" data-policy="' + p.key + '" style="width:auto" aria-label="' + esc(p.label) + '">' +
+        ['permitido', 'preguntar', 'bloqueado'].map(function (m) {
+          return '<option value="' + m + '"' + (p.mode === m ? ' selected' : '') + '>' +
+            { permitido: 'Permitido', preguntar: 'Preguntar', bloqueado: 'Bloqueado' }[m] + '</option>';
+        }).join('') + '</select></div>';
+    }).join('');
+  }
+  el('policiesBox').addEventListener('change', function (ev) {
+    var s = ev.target.closest('[data-policy]');
+    if (!s) return;
+    ThowiSim.agent.setPolicy(s.dataset.policy, s.value);
+    ThowiModal.toast('Política actualizada.');
+  });
+  function renderRules() {
+    el('rulesBox').innerHTML = ThowiSim.agent.rules().map(function (r) {
+      return '<div class="d-flex align-items-center gap-3 py-2" style="border-bottom:1px solid #1b1b1f">' +
+        '<span class="tk-chip ' + (r.action === 'permitir' ? 'ok' : 'danger') + '">' + r.action + '</span>' +
+        '<code style="flex:1">' + esc(r.pattern) + '</code>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-rule-del="' + r.id + '">Quitar</button></div>';
+    }).join('');
+  }
+  el('rulesBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-rule-del]');
+    if (!b) return;
+    ThowiSim.agent.removeRule(Number(b.dataset.ruleDel));
+    renderRules();
+  });
+  el('ruleNew').addEventListener('click', function () {
+    ThowiModal.form({
+      title: 'Nueva regla', confirmText: 'Guardar',
+      bodyHTML: '<label class="form-label" for="rPattern">Patrón de comando</label>' +
+        '<input class="form-control" id="rPattern" name="pattern" required placeholder="docker ps*">' +
+        '<label class="form-label mt-3" for="rAction">Acción</label>' +
+        '<select class="form-select" id="rAction" name="action">' +
+        '<option value="permitir">Permitir siempre</option><option value="bloquear">Bloquear siempre</option></select>'
+    }).then(function (v) {
+      if (!v) return;
+      try { ThowiSim.agent.addRule(v.pattern, v.action); renderRules(); ThowiModal.toast('Regla guardada.'); }
+      catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
+    });
+  });
+  function renderApprovals() {
+    el('approvalsBox').innerHTML = ThowiSim.agent.approvals().map(function (a) {
+      return '<div class="d-flex align-items-center gap-3 py-2" style="border-bottom:1px solid #1b1b1f">' +
+        '<code style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(a.cmd) + '</code>' +
+        '<span class="tk-chip ' + (a.decision === 'denegado' ? 'danger' : 'ok') + '">' + esc(a.decision) + '</span>' +
+        '<small class="text-secondary">' + new Date(a.at).toLocaleString('es-MX') + '</small>' +
+        (a.decision === 'permitido siempre'
+          ? '<button class="btn btn-ghost btn-sm" type="button" data-revoke="' + a.id + '">Revocar</button>' : '') +
+        '</div>';
+    }).join('');
+  }
+  el('approvalsBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-revoke]');
+    if (!b) return;
+    ThowiSim.agent.revokeApproval(Number(b.dataset.revoke));
+    renderApprovals();
+    ThowiModal.toast('Permiso permanente revocado.');
+  });
+  el('permAsk').addEventListener('click', function () {
+    var req = ThowiSim.agent.requestPermission();
+    var seconds = 30;
+    ThowiModal.form({
+      title: 'Tu agente pide permiso', confirmText: 'Permitir una vez',
+      bodyHTML: '<p><strong>' + esc(req.desc) + '</strong></p>' +
+        '<div class="tk-code" style="white-space:pre-wrap">$ ' + esc(req.cmd) + '</div>' +
+        '<p class="mt-2 mb-1"><span class="tk-chip danger">Riesgo</span> ' + esc(req.risk) + '</p>' +
+        '<label class="form-label mt-2" for="pDecision">Decisión</label>' +
+        '<select class="form-select" id="pDecision" name="decision">' +
+        '<option value="permitido una vez">Permitir una vez</option>' +
+        '<option value="permitido siempre">Permitir siempre este comando</option>' +
+        '<option value="denegado">Denegar</option></select>' +
+        '<small class="text-secondary" id="pCount">Se deniega solo en ' + seconds + ' s si no respondes.</small>',
+      onOpen: function (overlay, close) {
+        var timer = setInterval(function () {
+          seconds--;
+          var c = overlay.querySelector('#pCount');
+          if (c) c.textContent = 'Se deniega solo en ' + seconds + ' s si no respondes.';
+          if (seconds <= 0) { clearInterval(timer); close(); decide('denegado'); }
+        }, 1000);
+        overlay.addEventListener('click', function () { clearInterval(timer); }, { once: true });
+      }
+    }).then(function (v) { decide(v ? v.decision : 'denegado'); });
+    var decided = false;
+    function decide(decision) {
+      if (decided) return;
+      decided = true;
+      ThowiSim.agent.decide(req, decision);
+      renderApprovals();
+      ThowiModal.toast(decision === 'denegado' ? 'Permiso denegado.' : 'Permiso concedido: ' + decision + '.');
+    }
+  });
+  paintAutonomy(); renderPolicies(); renderRules(); renderApprovals();
+})();
+</script>
+{{end}}
