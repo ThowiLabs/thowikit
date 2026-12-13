@@ -1,88 +1,130 @@
 {{define "content"}}
-<script src="/kit/assets/simulator.js?v=0.3.38"></script>
+<script src="/kit/assets/simulator.js?v=0.3.39"></script>
 <style>
-  .git-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
-  .git-grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}
-  @media(max-width:1000px){.git-grid{grid-template-columns:1fr}}
-  .git-file{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;color:#f5f5f7;padding:10px;border-radius:10px;cursor:pointer}
-  .git-file:hover,.git-file.on{background:#1d1d20}
-  .git-diff{background:#000;border:1px solid #2e2e33;border-radius:12px;padding:16px;overflow:auto;font-size:13px;line-height:1.65;white-space:pre}
-  .git-diff .add{color:#30d158}.git-diff .del{color:#ff6961}.git-diff .hunk{color:#2997ff}
-  .git-commit{display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid #232328}
-  .git-dot{width:10px;height:10px;border-radius:50%;background:#2997ff;margin-top:6px;flex:none;box-shadow:0 0 0 4px rgba(41,151,255,.15)}
+  .gh{max-width:1012px;margin:0 auto}
+  .gh-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .gh-head h2{font-size:20px;font-weight:400;margin:0}
+  .gh-head h2 a{color:#2997ff;text-decoration:none}
+  .gh-head h2 strong{font-weight:700}
+  .gh-desc{color:#a1a1a6;font-size:14px;margin:0 0 18px}
+  .gh-tabs{display:flex;gap:4px;border-bottom:1px solid #2e2e33;margin-bottom:20px;overflow-x:auto}
+  .gh-tabs button{background:none;border:0;color:#a1a1a6;padding:10px 14px;font-size:14px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+  .gh-tabs button.on{color:#f5f5f7;font-weight:600;border-bottom-color:#ff9f0a}
+  .gh-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .gh-box{border:1px solid #2e2e33;border-radius:12px;overflow:hidden}
+  .gh-row{display:flex;gap:12px;align-items:center;padding:11px 16px;border-bottom:1px solid #232328;font-size:14px}
+  .gh-row:last-child{border-bottom:0}
+  .gh-row:hover{background:#131316}
+  .gh-name{color:#f5f5f7;text-decoration:none;min-width:220px}
+  .gh-msg{color:#a1a1a6;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gh-when{color:#8a8a92;font-size:13px;white-space:nowrap}
+  .gh-readme{border:1px solid #2e2e33;border-radius:12px;padding:28px;margin-top:18px;line-height:1.7}
+  .gh-readme h1{font-size:28px;border-bottom:1px solid #2e2e33;padding-bottom:12px}
+  .gh-diff{background:#000;border:1px solid #2e2e33;border-radius:12px;padding:16px;overflow:auto;font-size:13px;line-height:1.65;white-space:pre;margin-top:14px}
+  .gh-diff .add{color:#30d158}.gh-diff .del{color:#ff6961}.gh-diff .hunk{color:#2997ff}
+  .gh-commit{display:flex;gap:12px;padding:14px 4px;border-bottom:1px solid #232328}
+  .gh-dot{width:10px;height:10px;border-radius:50%;background:#2997ff;margin-top:6px;flex:none}
 </style>
-<div class="git-top">
-  <select class="form-control" id="gitRepo" style="max-width:280px" aria-label="Repositorio"></select>
-  <span class="tk-chip info" id="gitBranchChip"></span>
-  <span class="tk-chip" id="gitSyncChip"></span>
-  <span class="tk-chip">simulado en JS</span>
-  <span class="ms-auto d-flex gap-2">
-    <button class="btn btn-ghost btn-sm" type="button" id="gitPull">Pull</button>
-    <button class="btn btn-primary btn-sm" type="button" id="gitPush">Push</button>
-  </span>
-</div>
-<div class="git-grid">
-  <section class="tk-card">
-    <h3 style="font-size:15px;margin:0 0 6px">Cambios</h3>
-    <p class="text-secondary" style="font-size:13px">Marca para preparar (stage) y haz commit.</p>
-    <div id="gitChanges"></div>
-    <input class="form-control mt-3" id="gitMsg" placeholder="Mensaje del commit">
-    <button class="btn btn-primary w-100 mt-2" type="button" id="gitCommit">Hacer commit</button>
-    <h3 style="font-size:15px;margin:26px 0 8px">Ramas</h3>
-    <div id="gitBranches"></div>
-  </section>
-  <div>
-    <section class="tk-card mb-3">
-      <h3 style="font-size:15px;margin:0 0 12px" id="gitDiffTitle">Diff</h3>
-      <div class="git-diff" id="gitDiff">Selecciona un archivo cambiado.</div>
-    </section>
-    <section class="tk-card">
-      <h3 style="font-size:15px;margin:0 0 8px">Historial de commits</h3>
-      <div id="gitCommits"></div>
-    </section>
+<div class="gh">
+  <div class="gh-head">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a1a1a6" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    <h2><a href="#" id="ghOwner">ThowiLabs</a> / <a href="#"><strong id="ghRepo">thowikit</strong></a></h2>
+    <span class="tk-chip">Privado</span>
+    <span class="ms-auto d-flex gap-2">
+      <button class="btn btn-ghost btn-sm" type="button" id="ghPull">Pull</button>
+      <button class="btn btn-primary btn-sm" type="button" id="ghPush">Push</button>
+    </span>
   </div>
+  <p class="gh-desc">Kit reutilizable de componentes y plantillas. <span class="tk-chip">simulado en JS</span></p>
+  <nav class="gh-tabs" id="ghTabs">
+    <button type="button" data-tab="code" class="on">Código</button>
+    <button type="button" data-tab="changes">Cambios <span class="tk-chip warn" id="ghChangeCount"></span></button>
+    <button type="button" data-tab="commits">Commits</button>
+    <button type="button" data-tab="branches">Ramas</button>
+  </nav>
+  <div id="ghView"></div>
 </div>
 <script>
 (function () {
   function el(i) { return document.getElementById(i); }
   function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
-  var selected = null;
+  var tab = 'code', selected = null;
+  var files = [
+    ['design/', 'Apple dark y tokens del kit', 'hace 2 días'],
+    ['richeditor/', 'Editor de bloques estilo Gutenberg en oscuro', 'hace 12 min'],
+    ['drive/', 'Explorador tipo Google Drive', 'ayer'],
+    ['media/', 'Visor imagen/video estilo Google Photos', 'ayer'],
+    ['serveradmin/', 'Simulador y administración de servidor', 'hace 3 días'],
+    ['templates/', 'Plantillas: servidor, SaaS, MCP, landing, blog', 'hace 1 h'],
+    ['tests/', 'Pruebas JS del kit', 'hace 5 días'],
+    ['README.md', 'Cómo importar cada componente', 'hace 2 días'],
+    ['design.md', 'Reglas de diseño obligatorias', 'hace 2 días']
+  ];
   function paint() {
     var st = ThowiSim.git.state();
     var repo = st.repos[0];
-    el('gitRepo').innerHTML = st.repos.map(function (r) {
-      return '<option>' + esc(r.name) + ' · ' + esc(r.remote) + '</option>';
-    }).join('');
-    el('gitBranchChip').textContent = '⎇ ' + repo.branch;
-    el('gitSyncChip').textContent = '↑' + repo.ahead + ' por subir · ↓' + repo.behind + ' por bajar';
-    el('gitChanges').innerHTML = st.changes.length ? st.changes.map(function (c) {
-      var chip = c.status === 'nuevo' ? 'ok' : c.status === 'eliminado' ? 'danger' : 'warn';
-      return '<div class="git-file' + (selected === c.path ? ' on' : '') + '" data-file="' + esc(c.path) + '">' +
-        '<input type="checkbox" data-stage="' + esc(c.path) + '"' + (c.staged ? ' checked' : '') + ' aria-label="Preparar ' + esc(c.path) + '">' +
-        '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px">' + esc(c.path) + '</span>' +
-        '<span class="tk-chip ' + chip + '">' + c.status + '</span>' +
-        '<span style="font-size:12px"><span style="color:#30d158">+' + c.add + '</span> <span style="color:#ff6961">−' + c.del + '</span></span></div>';
-    }).join('') : '<p class="text-secondary">Sin cambios. Árbol limpio.</p>';
-    el('gitBranches').innerHTML = st.branches.map(function (b) {
-      return '<div class="d-flex align-items-center gap-2 py-2" style="border-bottom:1px solid #232328">' +
-        '<span style="flex:1;font-size:14px">' + (b.current ? '<strong>' + esc(b.name) + '</strong> <span class="tk-chip info">actual</span>' : esc(b.name)) +
-        '<br><span class="text-secondary" style="font-size:12px">↑' + b.ahead + ' ↓' + b.behind + ' · ' + b.last + '</span></span>' +
-        (b.current ? '' : '<button class="btn btn-ghost btn-sm" type="button" data-checkout="' + esc(b.name) + '">Cambiar</button>') + '</div>';
-    }).join('');
-    el('gitCommits').innerHTML = st.commits.map(function (c) {
-      return '<div class="git-commit"><span class="git-dot"></span><div style="flex:1;min-width:0">' +
-        '<div style="font-size:14.5px">' + esc(c.msg) + (c.refs ? ' <span class="tk-chip info">' + esc(c.refs) + '</span>' : '') + '</div>' +
-        '<div class="text-secondary" style="font-size:12.5px"><code>' + c.hash + '</code> · ' + esc(c.author) + ' · ' + c.when + '</div></div></div>';
-    }).join('');
+    el('ghRepo').textContent = repo.name;
+    el('ghChangeCount').textContent = st.changes.length;
+    document.querySelectorAll('#ghTabs button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.tab === tab);
+    });
+    var html = '';
+    if (tab === 'code') {
+      html = '<div class="gh-bar"><span class="tk-chip info">⎇ ' + esc(repo.branch) + '</span>' +
+        '<span class="text-secondary" style="font-size:13px">↑' + repo.ahead + ' por subir · ↓' + repo.behind + ' por bajar</span>' +
+        '<span class="ms-auto text-secondary" style="font-size:13px">' + st.commits.length + ' commits</span></div>' +
+        '<div class="gh-box">' + files.map(function (f) {
+          return '<div class="gh-row"><span>' + (f[0].endsWith('/') ? '📁' : '📄') + '</span>' +
+            '<a class="gh-name" href="#">' + f[0] + '</a><span class="gh-msg">' + f[1] + '</span>' +
+            '<span class="gh-when">' + f[2] + '</span></div>';
+        }).join('') + '</div>' +
+        '<div class="gh-readme"><h1>ThowiKit</h1><p>Componentes y plantillas reutilizables para sacar varios proyectos sin diseñar cada uno desde cero. Importa solo lo que necesites.</p></div>';
+    } else if (tab === 'changes') {
+      html = '<div class="gh-box">' + (st.changes.length ? st.changes.map(function (c) {
+        var chip = c.status === 'nuevo' ? 'ok' : c.status === 'eliminado' ? 'danger' : 'warn';
+        return '<div class="gh-row" data-file="' + esc(c.path) + '" style="cursor:pointer">' +
+          '<input type="checkbox" data-stage="' + esc(c.path) + '"' + (c.staged ? ' checked' : '') + '>' +
+          '<span class="gh-name" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(c.path) + '</span>' +
+          '<span class="tk-chip ' + chip + '">' + c.status + '</span>' +
+          '<span style="font-size:12px"><span style="color:#30d158">+' + c.add + '</span> <span style="color:#ff6961">−' + c.del + '</span></span></div>';
+      }).join('') : '<div class="gh-row">Sin cambios. Árbol limpio.</div>') + '</div>' +
+      '<div class="d-flex gap-2 mt-3"><input class="form-control" id="ghMsg" placeholder="Mensaje del commit">' +
+      '<button class="btn btn-primary" type="button" id="ghCommit">Commit</button></div><div id="ghDiff"></div>';
+    } else if (tab === 'commits') {
+      html = st.commits.map(function (c) {
+        return '<div class="gh-commit"><span class="gh-dot"></span><div style="flex:1">' +
+          '<div>' + esc(c.msg) + (c.refs ? ' <span class="tk-chip info">' + esc(c.refs) + '</span>' : '') + '</div>' +
+          '<div class="text-secondary" style="font-size:13px"><code>' + c.hash + '</code> · ' + esc(c.author) + ' · ' + c.when + '</div></div></div>';
+      }).join('');
+    } else {
+      html = '<div class="gh-box">' + st.branches.map(function (b) {
+        return '<div class="gh-row"><span class="gh-name">⎇ ' + esc(b.name) + '</span>' +
+          (b.current ? '<span class="tk-chip info">actual</span>' : '') +
+          '<span class="gh-msg">↑' + b.ahead + ' ↓' + b.behind + '</span>' +
+          '<span class="gh-when">' + b.last + '</span>' +
+          (b.current ? '' : '<button class="btn btn-ghost btn-sm" type="button" data-checkout="' + esc(b.name) + '">Cambiar</button>') + '</div>';
+      }).join('') + '</div>';
+    }
+    el('ghView').innerHTML = html;
     var cur = st.changes.find(function (c) { return c.path === selected; });
-    if (cur) {
-      el('gitDiffTitle').textContent = cur.path;
-      el('gitDiff').innerHTML = cur.diff.split('\n').map(function (line) {
+    if (tab === 'changes' && cur && el('ghDiff')) {
+      el('ghDiff').innerHTML = '<div class="gh-diff">' + cur.diff.split('\n').map(function (line) {
         var cls = line.indexOf('+') === 0 ? 'add' : line.indexOf('-') === 0 ? 'del' : line.indexOf('@@') === 0 ? 'hunk' : '';
         return '<span class="' + cls + '">' + esc(line) + '</span>';
-      }).join('\n');
+      }).join('\n') + '</div>';
     }
+    var commitBtn = el('ghCommit');
+    if (commitBtn) commitBtn.addEventListener('click', function () {
+      try {
+        ThowiSim.git.commit(el('ghMsg').value.trim());
+        selected = null; ThowiModal.toast('Commit creado.'); paint();
+      } catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
+    });
   }
+  el('ghTabs').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-tab]');
+    if (b) { tab = b.dataset.tab; paint(); }
+  });
   document.addEventListener('click', function (ev) {
     var file = ev.target.closest('[data-file]');
     if (file && !ev.target.closest('[data-stage]')) { selected = file.dataset.file; paint(); }
@@ -91,17 +133,10 @@
   });
   document.addEventListener('change', function (ev) {
     var st = ev.target.closest('[data-stage]');
-    if (st) { ThowiSim.git.stage(st.dataset.stage, st.checked); }
+    if (st) ThowiSim.git.stage(st.dataset.stage, st.checked);
   });
-  el('gitCommit').addEventListener('click', function () {
-    try {
-      ThowiSim.git.commit(el('gitMsg').value.trim());
-      el('gitMsg').value = ''; selected = null;
-      ThowiModal.toast('Commit creado.'); paint();
-    } catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
-  });
-  el('gitPush').addEventListener('click', function () { ThowiSim.git.push(); ThowiModal.toast('Push completado.'); paint(); });
-  el('gitPull').addEventListener('click', function () { ThowiSim.git.pull(); ThowiModal.toast('Pull completado.'); paint(); });
+  el('ghPush').addEventListener('click', function () { ThowiSim.git.push(); ThowiModal.toast('Push completado.'); paint(); });
+  el('ghPull').addEventListener('click', function () { ThowiSim.git.pull(); ThowiModal.toast('Pull completado.'); paint(); });
   paint();
 })();
 </script>
