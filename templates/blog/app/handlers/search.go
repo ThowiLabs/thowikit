@@ -36,6 +36,8 @@ var panelSections = []searchItem{
 	{Group: "Secciones", Title: "Tokens MCP", Href: "/tokens", Icon: "bi-key"},
 	{Group: "Secciones", Title: "Ajustes", Href: "/ajustes", Icon: "bi-gear"},
 	{Group: "Secciones", Title: "Perfil", Href: "/perfil", Icon: "bi-person"},
+	{Group: "Secciones", Title: "Sesiones", Hint: "Ver y cerrar tus sesiones abiertas", Href: "/sesiones", Icon: "bi-display"},
+	{Group: "Secciones", Title: "Archivos", Hint: "Tu carpeta real: subir, editar, renombrar, eliminar", Href: "/archivos", Icon: "bi-folder"},
 	{Group: "Secciones", Title: "Guía de conexión", Href: "/guia", Icon: "bi-book"},
 }
 
@@ -46,7 +48,6 @@ var adminSections = []searchItem{
 	{Group: "Servidor", Title: "Honeypot", Hint: "SSH falso: puertos señuelo e intentos de bots", Href: "/honeypot", Icon: "bi-bug"},
 	{Group: "Servidor", Title: "Logs", Hint: "Visor de logs con niveles y búsqueda", Href: "/logs", Icon: "bi-journal-text"},
 	{Group: "Servidor", Title: "Tareas programadas", Hint: "Cron en lenguaje humano", Href: "/cron", Icon: "bi-clock-history"},
-	{Group: "Servidor", Title: "Archivos", Hint: "Gestor de archivos simulado en el navegador, con editor de código.", Href: "/archivos", Icon: "bi-folder"},
 	{Group: "Servidor", Title: "Copias de seguridad", Hint: "Copias automáticas y manuales simuladas en el navegador.", Href: "/copias", Icon: "bi-archive"},
 	{Group: "Servidor", Title: "Uptime", Hint: "Monitores de disponibilidad simulados en el navegador.", Href: "/uptime", Icon: "bi-activity"},
 	{Group: "Servidor", Title: "Dominios y SSL", Hint: "Dominios, DNS y certificados simulados en el navegador.", Href: "/dominios", Icon: "bi-globe"},

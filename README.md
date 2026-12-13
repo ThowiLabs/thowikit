@@ -38,11 +38,14 @@ servidor en cada uno. Se importa solo lo que cada proyecto necesita.
 
 ## Plantillas
 
-Todas listas y compilando, con datos simulados en JS:
+Todas listas y compilando. Lo del servidor se simula en JS; las
+páginas de la cuenta son reales (sesiones, contraseña y archivos
+persistentes por usuario, ver `design.md` §3):
 
 - **`templates/servidor-admin`** — demo viva: servidor, firewall, procesos,
-  honeypot, logs, cron, archivos, copias, uptime, dominios, base de datos,
-  cola, claves SSH, usuarios, red, actualizaciones, webhooks, entorno y terminal.
+  honeypot, logs, cron, copias, uptime, dominios, base de datos,
+  cola, claves SSH, usuarios, red, actualizaciones, webhooks, entorno y terminal;
+  y en Tu cuenta: sesiones reales y explorador de archivos real con editor.
 - **`templates/panel-saas`** — uso/cuota, planes, facturas, equipo, checkout,
   tickets, actividad y API keys.
 - **`templates/servidor-mcp`** — base MCP modular lista para herramientas.

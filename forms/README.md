@@ -19,4 +19,6 @@ Switch: `<label class="tk-switch"><input type="checkbox"><span></span> Texto</la
 
 Subida: `ThowiForms.dropzone(el, { maxMB: 50, accept: '.zip' })`;
 con `{ endpoint, csrf }` sube de verdad con progreso real, sin
-endpoint simula la subida (plantillas).
+endpoint simula la subida (plantillas). `field` cambia el nombre del
+campo multipart (defecto `file`) y `onDone(ok, file, xhr)` avisa al
+terminar cada subida real.

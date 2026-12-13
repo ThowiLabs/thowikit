@@ -1,0 +1,75 @@
+{{define "content"}}
+{{template "page_header" .}}
+<section class="tk-card mb-3" aria-label="Sesiones abiertas">
+  <div class="tk-card-head"><h2 class="tk-card-title">Sesiones abiertas</h2><span class="tk-chip ok">datos reales</span>
+    <button class="btn btn-ghost btn-sm ms-auto" type="button" id="closeOthers" hidden>Cerrar las demás</button></div>
+  <p class="small text-secondary">Cada fila es un navegador con tu cuenta abierta. Si ves una que no reconoces, ciérrala y cambia tu contraseña en <a href="/perfil">Perfil</a>.</p>
+  <div id="sessionsBox"><div class="tk-skel-lines"><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:74%"></span><span class="tk-skel" style="width:80%"></span></div></div>
+</section>
+<script src="/kit/assets/tables.js?v=0.3.8"></script>
+<script>
+(function () {
+  var csrf = '{{.CSRFToken}}';
+  function el(id) { return document.getElementById(id); }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ago(iso) {
+    if (!iso) return '—';
+    var s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+    if (s < 90) return 'ahora mismo';
+    if (s < 3600) return 'hace ' + Math.round(s / 60) + ' min';
+    if (s < 86400) return 'hace ' + Math.round(s / 3600) + ' h';
+    return 'hace ' + Math.round(s / 86400) + ' días';
+  }
+  function post(url) {
+    return fetch(url, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf } })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Error'); return d; }); });
+  }
+  var tabla = null;
+  function load() {
+    fetch('/sesiones/datos').then(function (r) { return r.json(); }).then(function (d) {
+      var rows = d.sessions || [];
+      el('closeOthers').hidden = rows.filter(function (s) { return !s.current; }).length === 0;
+      if (!tabla) {
+        tabla = ThowiTable.mount(el('sessionsBox'), {
+          pageSize: 8, pageSizes: [8, 15, 30], search: true, searchKeys: ['device', 'ip'],
+          searchPlaceholder: 'Buscar sesión…', emptyText: 'Sin sesiones.',
+          columns: [
+            { key: 'device', label: 'Dispositivo', sortable: true, render: function (s) {
+                return '<i class="bi ' + esc(s.icon) + '" style="color:var(--tk-blue)"></i> <strong>' + esc(s.device) + '</strong>' +
+                  (s.current ? ' <span class="tk-chip ok">esta sesión</span>' : ''); } },
+            { key: 'ip', label: 'IP', className: 'tk-mono', render: function (s) { return esc(s.ip || '—'); } },
+            { key: 'lastActivity', label: 'Última actividad', sortable: true, render: function (s) {
+                return '<span title="' + esc(s.lastActivity ? new Date(s.lastActivity).toLocaleString('es-MX') : '') + '">' + ago(s.lastActivity) + '</span>'; } },
+            { key: 'acciones', label: '', className: 'text-end', render: function (s) {
+                return s.current ? '' : '<button class="btn btn-ghost btn-sm" type="button" data-close="' + esc(s.id) + '">Cerrar</button>'; } }
+          ], rows: rows
+        });
+      } else { tabla.setRows(rows); }
+    }).catch(function () {
+      el('sessionsBox').innerHTML = '<p class="text-secondary mb-0">No se pudieron cargar tus sesiones.</p>';
+    });
+  }
+  el('sessionsBox').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-close]');
+    if (!btn) return;
+    ThowiModal.confirm({ title: 'Cerrar sesión', danger: true, confirmText: 'Cerrar',
+      message: 'Ese navegador quedará fuera de tu cuenta de inmediato.' }).then(function (ok) {
+      if (!ok) return;
+      post('/sesiones/' + encodeURIComponent(btn.dataset.close) + '/cerrar').then(function () {
+        ThowiModal.toast('Sesión cerrada.'); load();
+      }).catch(function (e) { ThowiModal.message({ kind: 'error', message: e.message }); });
+    });
+  });
+  el('closeOthers').addEventListener('click', function () {
+    ThowiModal.confirm({ title: 'Cerrar las demás sesiones', danger: true, confirmText: 'Cerrar todas',
+      message: 'Solo quedará abierta esta sesión. Los demás navegadores tendrán que iniciar sesión de nuevo.' }).then(function (ok) {
+      if (!ok) return;
+      post('/sesiones/cerrar-otras').then(function (d) {
+        ThowiModal.toast(d.closed ? ('Cerradas ' + d.closed + ' sesiones.') : 'No había otras sesiones.'); load();
+      }).catch(function (e) { ThowiModal.message({ kind: 'error', message: e.message }); });
+    });
+  });
+  load();
+})();
+</script>
+{{end}}

@@ -121,6 +121,18 @@ pantallas de demo.
   por la API de ese proyecto; la interfaz no cambia.
 - Excepción: la **terminal** es el componente interactivo en sí (PTY
   real), no datos de pantalla; sigue siendo real en la plantilla.
+- Excepción (2026-12-12): las **páginas reales del usuario** son
+  reales también en la plantilla, porque la base ya trae los datos:
+  **Sesiones** (tabla `sessions`: ver dispositivo/IP/actividad y
+  cerrar una o todas las demás), **cambiar contraseña** en Perfil
+  (verifica la actual, pide confirmación y cierra las demás
+  sesiones) y **Archivos** (carpeta persistente por cuenta dentro de
+  `FILES_ROOT`, por defecto `<STORAGE_DIR>/files/user-<id>`: subir,
+  crear, editar con el editor de código, renombrar, descargar y
+  eliminar, confinado a esa carpeta, 25 MB por archivo y 200 MB por
+  cuenta). Se etiquetan «datos reales» / «real y persistente», nunca
+  «simulado». Lo que se simula es lo del servidor (métricas,
+  firewall, procesos…), no la cuenta del usuario.
 - En un producto real, lo contrario: panel 100% funcional con datos
   reales; nada de cifras falsas para simular funcionalidad.
 

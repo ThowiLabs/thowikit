@@ -93,16 +93,19 @@
           <p class="fw-semibold mb-0">Sesión actual</p>
           <p class="text-secondary small mb-0">Este navegador · {{.User.Timezone}}</p>
         </div>
-        {{template "status_pill" (dict "Class" "success" "Text" "Activa")}}
+        <span class="d-flex align-items-center gap-2">{{template "status_pill" (dict "Class" "success" "Text" "Activa")}}<a class="btn btn-ghost btn-sm" href="/sesiones">Ver todas mis sesiones</a></span>
       </div>
-      <form class="mt-3" method="post" action="/perfil/password"><input type="hidden" name="_token" value="{{.CSRFToken}}">
+      <form class="mt-3" method="post" action="/perfil/password" data-tk-form><input type="hidden" name="_token" value="{{.CSRFToken}}">
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label" for="pfCurrent">Contraseña actual</label><input class="form-control mb-3" id="pfCurrent" name="current_password" type="password" autocomplete="current-password" required placeholder="Tu contraseña actual"><label class="form-label" for="pfPass">Nueva contraseña</label>
-            <input class="form-control" id="pfPass" name="password" type="password" minlength="10" autocomplete="new-password" placeholder="Mínimo 10 caracteres">
+            <input class="form-control mb-3" id="pfPass" name="password" type="password" minlength="10" autocomplete="new-password" required placeholder="Mínimo 10 caracteres">
+            <label class="form-label" for="pfPass2">Repite la nueva contraseña</label>
+            <input class="form-control" id="pfPass2" name="password_confirmation" type="password" minlength="10" autocomplete="new-password" required data-tk-match="#pfPass" data-tk-match-message="No coincide con la nueva contraseña." placeholder="La misma otra vez">
           </div>
-          <div class="col-md-6 d-flex align-items-end">
+          <div class="col-md-6 d-flex flex-column justify-content-end gap-2">
             <button class="btn btn-ghost" type="submit">Cambiar contraseña</button>
+            <p class="form-text mb-0">Al cambiarla se cierran tus demás sesiones abiertas.</p>
           </div>
         </div>
       </form>

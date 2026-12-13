@@ -101,3 +101,20 @@ test('crear/editar junto a tabla va en modal, no pegado a la página', () => {
   const entradas = readFileSync(root + 'templates/blog/app/panel/templates/pages/entradas.html', 'utf8');
   assert.ok(!entradas.includes('<form') && entradas.includes('ThowiModal.form'), 'blog/entradas');
 });
+
+test('páginas reales del usuario: sesiones, contraseña y archivos', () => {
+  for (const tpl of ['servidor-admin', 'panel-saas', 'servidor-mcp', 'blog', 'analitica']) {
+    const app = root + 'templates/' + tpl + '/app/';
+    const sesiones = readFileSync(app + 'panel/templates/pages/sesiones.html', 'utf8');
+    assert.ok(sesiones.includes('/sesiones/datos') && sesiones.includes('datos reales'), tpl + '/sesiones');
+    const archivos = readFileSync(app + 'panel/templates/pages/archivos.html', 'utf8');
+    assert.ok(!archivos.includes('ThowiSim'), tpl + '/archivos sigue simulado');
+    assert.ok(archivos.includes('/archivos/subir') && archivos.includes('ThowiEditor'), tpl + '/archivos');
+    const routes = readFileSync(app + 'routes/web.go', 'utf8');
+    for (const r of ['/sesiones/datos', '/archivos/subir', '/archivos/renombrar', '/archivos/eliminar']) {
+      assert.ok(routes.includes(r), tpl + ' sin ruta ' + r);
+    }
+    const perfil = readFileSync(app + 'panel/templates/pages/perfil.html', 'utf8');
+    assert.ok(perfil.includes('password_confirmation') && perfil.includes('/sesiones'), tpl + '/perfil');
+  }
+});

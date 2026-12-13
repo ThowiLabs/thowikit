@@ -3,6 +3,7 @@ package handlers
 import (
 	"strings"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/hash"
 	"go.laravel.com/model"
@@ -44,6 +45,7 @@ func UpdateProfile(r *web.Request) *web.Response {
 type passwordForm struct {
 	Current string `json:"current_password"`
 	New     string `json:"password"`
+	Confirm string `json:"password_confirmation"`
 }
 
 func ChangePassword(r *web.Request) *web.Response {
@@ -58,12 +60,17 @@ func ChangePassword(r *web.Request) *web.Response {
 	if len(form.New) < 10 || len(form.New) > 72 {
 		return renderPage(r, "perfil", func(d *panel.PageData) { d.Error = "La nueva contraseña debe tener entre 10 y 72 caracteres." })
 	}
-	hashed, err := hash.Make(r, form.New)
-	if err != nil {
+	if form.Confirm != "" && form.Confirm != form.New {
+		return renderPage(r, "perfil", func(d *panel.PageData) { d.Error = "La confirmación no coincide con la nueva contraseña." })
+	}
+	if form.New == form.Current {
+		return renderPage(r, "perfil", func(d *panel.PageData) { d.Error = "La nueva contraseña debe ser distinta de la actual." })
+	}
+	// auth.UpdatePassword guarda el hash, mantiene viva ESTA sesión
+	// y cierra todas las demás: si alguien más estaba dentro, queda
+	// fuera. (Actualizar el hash a mano cerraría también esta.)
+	if err := auth.UpdatePassword(r, form.New); err != nil {
 		return web.Fail(err)
 	}
-	if err := model.Update(r, user, db.Values{"password": hashed}); err != nil {
-		return web.Fail(err)
-	}
-	return renderPage(r, "perfil", func(d *panel.PageData) { d.Notice = "Contraseña actualizada." })
+	return renderPage(r, "perfil", func(d *panel.PageData) { d.Notice = "Contraseña actualizada. Se cerraron tus demás sesiones." })
 }

@@ -129,7 +129,12 @@
           xhr.upload.onprogress = function (ev) {
             if (ev.lengthComputable) bar.style.width = (ev.loaded / ev.total * 100) + '%';
           };
-          xhr.onload = function () { row.classList.toggle('done', xhr.status < 300); };
+          xhr.onload = function () {
+            var ok = xhr.status < 300;
+            row.classList.toggle('done', ok);
+            if (opts.onDone) opts.onDone(ok, file, xhr);
+          };
+          xhr.onerror = function () { if (opts.onDone) opts.onDone(false, file, xhr); };
           xhr.send(data);
         } else {
           var timer = setInterval(function () {
