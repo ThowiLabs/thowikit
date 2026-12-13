@@ -10,6 +10,8 @@ package handlers
 
 import (
 	"archive/zip"
+	"crypto/rand"
+	"encoding/hex"
 	"bytes"
 	"encoding/json"
 	"fmt"
@@ -19,6 +21,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -569,9 +572,25 @@ func MyFilesMove(r *web.Request) *web.Response {
 	return web.JSON(map[string]any{"ok": true, "moved": moved})
 }
 
-// MyFilesZip descarga varios archivos/carpetas como un ZIP.
-func MyFilesZip(r *web.Request) *web.Response {
-	_, root, fail := filesContext(r)
+// Trabajos de compresión ZIP con progreso real: se crea en segundo
+// plano a un temporal y el cliente consulta el avance.
+type zipJob struct {
+	owner int64
+	total int64
+	done  int64
+	file  string
+	err   string
+	ready bool
+}
+
+var zipJobs = struct {
+	sync.Mutex
+	m map[string]*zipJob
+}{m: map[string]*zipJob{}}
+
+// MyFilesZipStart arranca la compresión y devuelve el id del trabajo.
+func MyFilesZipStart(r *web.Request) *web.Response {
+	user, root, fail := filesContext(r)
 	if fail != nil {
 		return fail
 	}
@@ -579,9 +598,9 @@ func MyFilesZip(r *web.Request) *web.Response {
 	if len(a.Paths) == 0 {
 		return kitJSONError(400, "Nada seleccionado.")
 	}
-	var buf bytes.Buffer
-	zw := zip.NewWriter(&buf)
-	added := 0
+	type entry struct{ abs, name string }
+	var entries []entry
+	var total int64
 	for _, p := range a.Paths {
 		abs, clean, err := resolveFilePath(root, p)
 		if err != nil || clean == "" {
@@ -597,22 +616,111 @@ func MyFilesZip(r *web.Request) *web.Response {
 			if rel != "." {
 				name = filepath.Join(base, rel)
 			}
-			w, err := zw.Create(filepath.ToSlash(name))
-			if err != nil {
-				return nil
+			if info, err := d.Info(); err == nil {
+				total += info.Size()
 			}
-			f, err := os.Open(path)
-			if err != nil {
-				return nil
-			}
-			_, _ = io.Copy(w, f)
-			f.Close()
-			added++
+			entries = append(entries, entry{abs: path, name: filepath.ToSlash(name)})
 			return nil
 		})
 	}
-	if err := zw.Close(); err != nil || added == 0 {
-		return kitJSONError(500, "No se pudo crear el ZIP.")
+	if len(entries) == 0 {
+		return kitJSONError(400, "Nada que comprimir.")
 	}
-	return web.Attachment("archivos.zip", bytes.NewReader(buf.Bytes()))
+	raw := make([]byte, 16)
+	_, _ = rand.Read(raw)
+	id := hex.EncodeToString(raw)
+	job := &zipJob{owner: user.ID, total: total}
+	zipJobs.Lock()
+	zipJobs.m[id] = job
+	zipJobs.Unlock()
+	go func() {
+		tmp, err := os.CreateTemp("", "thowikit-zip-*.zip")
+		if err != nil {
+			zipJobs.Lock(); job.err = "No se pudo crear el ZIP."; zipJobs.Unlock()
+			return
+		}
+		zw := zip.NewWriter(tmp)
+		for _, e := range entries {
+			w, err := zw.Create(e.name)
+			if err != nil {
+				continue
+			}
+			f, err := os.Open(e.abs)
+			if err != nil {
+				continue
+			}
+			n, _ := io.Copy(w, f)
+			f.Close()
+			zipJobs.Lock(); job.done += n; zipJobs.Unlock()
+		}
+		_ = zw.Close()
+		_ = tmp.Close()
+		zipJobs.Lock()
+		job.file = tmp.Name()
+		job.done = job.total
+		job.ready = true
+		zipJobs.Unlock()
+		time.AfterFunc(10*time.Minute, func() {
+			zipJobs.Lock()
+			if j, ok := zipJobs.m[id]; ok {
+				_ = os.Remove(j.file)
+				delete(zipJobs.m, id)
+			}
+			zipJobs.Unlock()
+		})
+	}()
+	return web.JSON(map[string]any{"id": id, "total": total})
+}
+
+func zipJobFor(r *web.Request) (*zipJob, string, *web.Response) {
+	user, _, fail := filesContext(r)
+	if fail != nil {
+		return nil, "", fail
+	}
+	id := r.URL.Query().Get("id")
+	zipJobs.Lock()
+	job, ok := zipJobs.m[id]
+	zipJobs.Unlock()
+	if !ok || job.owner != user.ID {
+		return nil, "", kitJSONError(404, "Esa compresión ya no existe.")
+	}
+	return job, id, nil
+}
+
+// MyFilesZipStatus devuelve el avance de la compresión.
+func MyFilesZipStatus(r *web.Request) *web.Response {
+	job, _, fail := zipJobFor(r)
+	if fail != nil {
+		return fail
+	}
+	zipJobs.Lock()
+	defer zipJobs.Unlock()
+	percent := 100
+	if job.total > 0 {
+		percent = int(job.done * 100 / job.total)
+	}
+	return web.JSON(map[string]any{"percent": percent, "ready": job.ready, "error": job.err})
+}
+
+// MyFilesZipDownload entrega el ZIP ya comprimido y lo borra.
+func MyFilesZipDownload(r *web.Request) *web.Response {
+	job, id, fail := zipJobFor(r)
+	if fail != nil {
+		return fail
+	}
+	zipJobs.Lock()
+	ready, file := job.ready, job.file
+	if ready {
+		delete(zipJobs.m, id)
+	}
+	zipJobs.Unlock()
+	if !ready {
+		return kitJSONError(409, "Todavía se está comprimiendo.")
+	}
+	data, err := os.ReadFile(file)
+	_ = os.Remove(file)
+	if err != nil {
+		return kitJSONError(500, "No se pudo leer el ZIP.")
+	}
+	return web.Attachment("archivos.zip", bytes.NewReader(data))
 }

@@ -80,7 +80,20 @@
     '.tk-drive-meter div{height:100%;background:#2997ff;border-radius:99px}',
     '.tk-drive{position:relative}',
     '.tk-drive-drop{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(0,113,227,.14);border:2px dashed #2997ff;border-radius:16px;color:#f5f5f7;font-size:18px;font-weight:700;pointer-events:none}',
-    '.tk-drive.dragging .tk-drive-drop{display:flex}'
+    '.tk-drive.dragging .tk-drive-drop{display:flex}',
+    '.tk-drive-progress{position:fixed;right:22px;bottom:22px;z-index:1400;display:flex;align-items:center;gap:14px;background:#1d1d20;border:1px solid #34343b;border-radius:16px;padding:14px 18px;box-shadow:0 22px 55px rgba(0,0,0,.6);color:#f5f5f7;font-size:14px}',
+    '.tk-drive-ring{transform:rotate(-90deg)}',
+    '.tk-drive-ring .bg{stroke:#34343b}',
+    '.tk-drive-ring .fg{stroke:#2997ff;stroke-linecap:round;transition:stroke-dashoffset .25s}',
+    '.tk-photos-date{font-size:15px;font-weight:700;margin:22px 0 8px;color:#f5f5f7}',
+    '.tk-photos-row{display:flex;gap:4px;margin-bottom:4px}',
+    '.tk-photos-item{position:relative;overflow:hidden;background:#131316;cursor:pointer;flex:none}',
+    '.tk-photos-item img,.tk-photos-item video{width:100%;height:100%;object-fit:cover;display:block}',
+    '.tk-photos-item:hover img,.tk-photos-item:hover video{filter:brightness(1.12)}',
+    '.tk-photos-badge{position:absolute;right:8px;bottom:8px;display:flex;align-items:center;gap:5px;color:#fff;font-size:12.5px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.8)}',
+    '.tk-photos-check{position:absolute;left:8px;top:8px;width:22px;height:22px;border-radius:50%;background:#2997ff;color:#fff;display:none;align-items:center;justify-content:center;font-size:13px;font-weight:700}',
+    '.tk-photos-item.sel{outline:3px solid #2997ff;outline-offset:-3px}',
+    '.tk-photos-item.sel .tk-photos-check{display:flex}'
   ].join('\n');
 
   function injectCSS() {
@@ -166,6 +179,7 @@
         '<span class="tk-drive-toggle" role="group" aria-label="Vista">' +
           '<button type="button" data-view="list" title="Lista">' + svg(I.list, 18) + '</button>' +
           '<button type="button" data-view="grid" title="Cuadrícula">' + svg(I.grid, 18) + '</button>' +
+          '<button type="button" data-view="photos" title="Fotos">' + svg(I.image, 18) + '</button>' +
         '</span>' +
       '</div>' +
       '<div class="tk-drive-sel"></div>' +
@@ -216,7 +230,8 @@
       if (!visible.length) {
         bodyEl.innerHTML = '<div class="tk-drive-empty">' +
           (query ? 'Sin resultados para «' + esc(query) + '».' : 'Carpeta vacía. Sube algo o crea un archivo.') + '</div>';
-      } else if (view === 'list') renderList(visible);
+      } else if (view === 'photos') renderPhotos(visible);
+      else if (view === 'list') renderList(visible);
       else renderGrid(visible);
       var q = el.querySelector('.tk-drive-quota');
       if (quota > 0) {
@@ -270,6 +285,113 @@
         }).join('') + '</tbody></table>';
     }
 
+    function renderPhotos(visible) {
+      var media = visible.filter(function (f) {
+        return !f.dir && /\.(png|jpe?g|gif|webp|svg|avif|bmp|ico|mp4|webm|mov|m4v|ogv)$/i.test(f.name);
+      }).sort(function (a, b) { return new Date(b.modified) - new Date(a.modified); });
+      if (!media.length) {
+        bodyEl.innerHTML = '<div class="tk-drive-empty">No hay fotos ni videos en esta carpeta.</div>';
+        return;
+      }
+      var groups = [];
+      media.forEach(function (f) {
+        var d = f.modified ? new Date(f.modified) : new Date();
+        var label = d.toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        var g = groups.find(function (x) { return x.label === label; });
+        if (!g) { g = { label: label, items: [] }; groups.push(g); }
+        g.items.push(f);
+      });
+      bodyEl.innerHTML = groups.map(function (g, gi) {
+        return '<h3 class="tk-photos-date">' + esc(g.label) + '</h3>' +
+          '<div class="tk-photos-group" data-group="' + gi + '"></div>';
+      }).join('');
+      groups.forEach(function (g, gi) {
+        var box = bodyEl.querySelector('[data-group="' + gi + '"]');
+        g.items.forEach(function (f) { f._ratio = /\.(mp4|webm|mov|m4v|ogv)$/i.test(f.name) ? 16 / 9 : 4 / 3; });
+        function layout() {
+          var width = box.clientWidth || bodyEl.clientWidth || 900;
+          var targetH = width < 640 ? 150 : 230, gap = 4;
+          var rows = [], row = [], rowW = 0;
+          g.items.forEach(function (f) {
+            var w = f._ratio * targetH;
+            if (row.length && rowW + w + gap > width) { rows.push(row); row = []; rowW = 0; }
+            row.push(f); rowW += w + gap;
+          });
+          if (row.length) rows.push(row);
+          box.innerHTML = rows.map(function (r) {
+            var sum = r.reduce(function (a, f) { return a + f._ratio; }, 0);
+            var h = Math.min(targetH, (width - gap * (r.length - 1)) / sum);
+            return '<div class="tk-photos-row">' + r.map(function (f) {
+              var isVideo = /\.(mp4|webm|mov|m4v|ogv)$/i.test(f.name);
+              var url = opts.thumbUrl ? opts.thumbUrl(f) : '';
+              return '<div class="tk-photos-item' + (selected.has(f.path) ? ' sel' : '') + '" data-path="' + esc(f.path) + '" tabindex="0" title="' + esc(f.name) + '" style="width:' + Math.floor(f._ratio * h) + 'px;height:' + Math.floor(h) + 'px">' +
+                (isVideo
+                  ? '<video preload="metadata" muted playsinline src="' + esc(url) + '#t=0.1"></video>' +
+                    '<span class="tk-photos-badge"><span class="dur"></span>' + svg('<circle cx="12" cy="12" r="10"/><path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke="none"/>', 20) + '</span>'
+                  : '<img loading="lazy" alt="' + esc(f.name) + '" src="' + esc(url) + '">') +
+                '<span class="tk-photos-check">✓</span></div>';
+            }).join('') + '</div>';
+          }).join('');
+          // ajustar proporción real y duración al cargar metadatos
+          box.querySelectorAll('.tk-photos-item').forEach(function (node) {
+            var f = byPath(node.dataset.path);
+            var img = node.querySelector('img');
+            if (img) img.addEventListener('load', function () {
+              if (img.naturalWidth && Math.abs(f._ratio - img.naturalWidth / img.naturalHeight) > 0.05) {
+                f._ratio = img.naturalWidth / img.naturalHeight;
+                layout();
+              }
+            });
+            var vid = node.querySelector('video');
+            if (vid) vid.addEventListener('loadedmetadata', function () {
+              if (vid.videoWidth) f._ratio = vid.videoWidth / vid.videoHeight;
+              var dur = node.querySelector('.dur');
+              if (dur && vid.duration) {
+                var m = Math.floor(vid.duration / 60), sec = Math.floor(vid.duration % 60);
+                dur.textContent = m + ':' + String(sec).padStart(2, '0');
+              }
+            });
+          });
+        }
+        layout();
+      });
+    }
+    function showProgress(label) {
+      var card = document.createElement('div');
+      card.className = 'tk-drive-progress';
+      card.innerHTML =
+        '<svg class="tk-drive-ring" width="44" height="44" viewBox="0 0 44 44">' +
+          '<circle class="bg" cx="22" cy="22" r="19" fill="none" stroke-width="4"/>' +
+          '<circle class="fg" cx="22" cy="22" r="19" fill="none" stroke-width="4" stroke-dasharray="119.4" stroke-dashoffset="119.4"/>' +
+        '</svg><span class="tk-drive-progress-text"></span>';
+      document.body.appendChild(card);
+      var fg = card.querySelector('.fg');
+      var text = card.querySelector('.tk-drive-progress-text');
+      function report(percent, doneLabel) {
+        var pct = Math.max(0, Math.min(100, percent));
+        fg.style.strokeDashoffset = String(119.4 * (1 - pct / 100));
+        text.textContent = doneLabel || (label + ' ' + pct + '%');
+      }
+      report(0);
+      return {
+        report: report,
+        done: function (doneLabel) {
+          report(100, doneLabel || 'Listo');
+          setTimeout(function () { card.remove(); }, 1600);
+        },
+        fail: function (msg) {
+          text.textContent = msg || 'No se pudo completar.';
+          setTimeout(function () { card.remove(); }, 3200);
+        }
+      };
+    }
+    function downloadZip(files) {
+      if (!opts.onDownloadZip) return;
+      var progress = showProgress('Comprimiendo ' + files.length + ' elementos…');
+      Promise.resolve(opts.onDownloadZip(files, progress.report))
+        .then(function () { progress.done('ZIP listo, descargando…'); })
+        .catch(function (e) { progress.fail(e && e.message); });
+    }
     function selectedFiles() {
       return items.filter(function (f) { return selected.has(f.path); });
     }
@@ -379,7 +501,7 @@
         if (b.dataset.act === 'copy') Promise.resolve(opts.onCopy(f)).then(refresh);
         if (b.dataset.act === 'info') info(f);
         if (b.dataset.act === 'delete') removeFiles(multi ? sel : [f]);
-        if (b.dataset.act === 'zip') opts.onDownloadZip(sel);
+        if (b.dataset.act === 'zip') downloadZip(sel);
         if (b.dataset.act === 'move') Promise.resolve(opts.onMove(multi ? sel : [f])).then(refresh);
       });
     }
@@ -470,6 +592,8 @@
           for (var i = Math.min(a, b); i <= Math.max(a, b); i++) selected.add(paths[i]);
           paintSelection();
         }
+      } else if (view === 'photos') {
+        openFile(f);
       } else if (selected.size) {
         selected.clear();
         paintSelection();
@@ -517,7 +641,7 @@
       if (b.dataset.sel === 'download' && files[0]) download(files[0]);
       if (b.dataset.sel === 'rename' && files[0]) rename(files[0]);
       if (b.dataset.sel === 'delete') removeFiles(files);
-      if (b.dataset.sel === 'zip') opts.onDownloadZip(files);
+      if (b.dataset.sel === 'zip') downloadZip(files);
       if (b.dataset.sel === 'move') Promise.resolve(opts.onMove(files)).then(refresh);
     });
 

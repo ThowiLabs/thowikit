@@ -28,7 +28,7 @@
     if (window.ThowiEditor) return Promise.resolve();
     return new Promise(function (resolve, reject) {
       var s = document.createElement('script');
-      s.src = '/kit/assets/editor.js?v=0.3.19';
+      s.src = '/kit/assets/editor.js?v=0.3.20';
       s.onload = resolve;
       s.onerror = function () { reject(new Error('No se pudo cargar el editor. Recarga la página.')); };
       document.head.appendChild(s);
@@ -72,21 +72,27 @@
       return api('/archivos/datos?path=' + encodeURIComponent(path));
     },
     onUpload: function (files, path) { return uploadFiles(files, path); },
-    onDownloadZip: function (files) {
-      fetch('/archivos/zip', {
-        method: 'POST',
-        headers: { 'X-CSRF-TOKEN': csrf, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ paths: files.map(function (f) { return f.path; }) })
-      }).then(function (r) {
-        if (!r.ok) throw new Error('No se pudo crear el ZIP.');
-        return r.blob();
-      }).then(function (blob) {
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'archivos.zip';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      }).catch(fail);
+    onDownloadZip: function (files, report) {
+      return post('/archivos/zip', { paths: files.map(function (f) { return f.path; }) })
+        .then(function (job) {
+          return new Promise(function (resolve, reject) {
+            (function poll() {
+              api('/archivos/zip/estado?id=' + encodeURIComponent(job.id)).then(function (st) {
+                if (report) report(st.percent);
+                if (st.error) { reject(new Error(st.error)); return; }
+                if (st.ready) {
+                  var a = document.createElement('a');
+                  a.href = '/archivos/zip/descargar?id=' + encodeURIComponent(job.id);
+                  a.download = 'archivos.zip';
+                  document.body.appendChild(a); a.click(); a.remove();
+                  resolve();
+                  return;
+                }
+                setTimeout(poll, 350);
+              }).catch(reject);
+            })();
+          });
+        });
     },
     onMove: function (files) {
       return api('/archivos/carpetas').then(function (d) {
