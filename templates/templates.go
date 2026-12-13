@@ -137,7 +137,7 @@ func Components() []Component {
 		},
 		{
 			Key: "editor", Name: "Editor de código",
-			Description: "Editor ligero sin librerías: números de línea, Tab que indenta y Ctrl+S para guardar.",
+			Description: "Editor tipo VS Code en un solo archivo copiable: resaltado por lenguaje, línea activa, barra de estado, Ctrl+/ comenta y Ctrl+S guarda.",
 			Import:      "github.com/ThowiLabs/thowikit/editor", Status: "lista", StatusLabel: "Listo",
 		},
 		{

@@ -64,11 +64,135 @@
   </div>
 </section>
 
-<script src="/kit/assets/simulator.js?v=0.3.8"></script>
-<script src="/kit/assets/serveradmin.js?v=0.3.8"></script>
+
+<section class="tk-card mt-3" aria-label="Más componentes del kit">
+  <div class="tk-card-head"><h2 class="tk-card-title">Fecha, selector, avatar y wizard</h2><span class="tk-chip info">datepicker · select · avatar · wizard</span></div>
+  <div class="tk-grid tk-grid-2">
+    <div>
+      <label class="form-label" for="demoRange">Rango de fechas</label>
+      <input class="form-control mb-3" id="demoRange">
+      <label class="form-label">País</label>
+      <div id="demoSelect"></div>
+      <div class="mt-4" id="demoWizard"></div>
+    </div>
+    <div id="demoAvatar"></div>
+  </div>
+</section>
+
+
+<section class="tk-card mt-3" id="demo-editor" aria-label="Editor de código del kit">
+  <div class="tk-card-head"><h2 class="tk-card-title">Editor de código</h2><span class="tk-chip info">editor</span>
+    <span class="ms-auto d-flex gap-2 flex-wrap" id="demoEditorLangs"></span></div>
+  <p class="tk-card-sub">Resaltado por lenguaje tipo VS Code en un solo archivo copiable. Prueba Tab, Ctrl+/ y Ctrl+S.</p>
+  <div id="demoEditor"></div>
+</section>
+<script src="/kit/assets/editor.js?v=0.3.9"></script>
+<script>
+(function () {
+  var samples = {
+    go: ['main.go', 'package main\n\nimport "fmt"\n\n// Saluda a quien entra\nfunc main() {\n\tnombre := "Siete"\n\tfor i := 0; i < 3; i++ {\n\t\tfmt.Printf("hola %s (%d)\\n", nombre, i)\n\t}\n}'],
+    javascript: ['app.js', 'const precios = [99, 199, 399];\n\nasync function total(moneda = "MXN") {\n  const suma = precios.reduce((a, b) => a + b, 0);\n  return `${moneda} ${suma}`; // plantilla\n}'],
+    html: ['index.html', '<section class="hero">\n  <h1>Tu agente crea tu web</h1>\n  <a class="btn" href="/registro">Empezar</a>\n</section>'],
+    css: ['estilo.css', '.hero { background: #000; color: #f5f5f7; }\n.hero h1 { font-size: 56px; letter-spacing: -0.02em; }'],
+    python: ['hola.py', 'def saluda(nombre="mundo"):\n    return f"hola {nombre}"\n\nprint(saluda("Siete"))'],
+    sql: ['consulta.sql', 'SELECT id, nombre, plan\nFROM cuentas\nWHERE activa = true\nORDER BY creado DESC\nLIMIT 10;'],
+    markdown: ['notas.md', '# Notas\n\n- **Editor** con resaltado\n- `Ctrl+S` guarda\n- [ThowiKit](https://example.com)']
+  };
+  var box = document.getElementById('demoEditorLangs');
+  var ed = null;
+  Object.keys(samples).forEach(function (lang, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn btn-ghost btn-sm';
+    b.textContent = ThowiEditor.languages[lang];
+    b.addEventListener('click', function () {
+      ed.setLanguage(lang); ed.setValue(samples[lang][1]); ed.focus();
+    });
+    box.appendChild(b);
+    if (i === 0) ed = ThowiEditor.mount(document.getElementById('demoEditor'), {
+      value: samples[lang][1], filename: samples[lang][0], height: '260px',
+      onSave: function () { ThowiModal.toast('Guardado (demo).'); }
+    });
+  });
+})();
+</script>
+<section class="tk-card mt-3" aria-label="Kanban del kit">
+  <div class="tk-card-head"><h2 class="tk-card-title">Kanban</h2><span class="tk-chip info">kanban</span></div>
+  <p class="tk-card-sub">Arrastra las tarjetas entre columnas.</p>
+  <div id="demoKanban"></div>
+</section>
+<section class="tk-card mt-3" aria-label="Galería, mapa y firma">
+  <div class="tk-card-head"><h2 class="tk-card-title">Galería, mapa y firma</h2><span class="tk-chip info">gallery · mapview · signature</span></div>
+  <div id="demoGallery" class="mb-3"></div>
+  <div class="tk-grid tk-grid-2">
+    <div id="demoMap"></div>
+    <div id="demoSignature"></div>
+  </div>
+</section>
+
+<script src="/kit/assets/simulator.js?v=0.3.9"></script>
+<script src="/kit/assets/serveradmin.js?v=0.3.9"></script>
 <script>
   (function () {
     ThowiForms.dropzone(document.getElementById('demoDrop'), { maxMB: 50 });
+    ThowiDate.mount(document.getElementById('demoRange'), { range: true });
+    ThowiKanban.mount(document.getElementById('demoKanban'), {
+      columns: [
+        { id: 'todo', title: 'Por hacer', cards: [{ id: 1, title: 'Diseñar la landing', tag: 'diseño' }, { id: 2, title: 'Escribir la guía', tag: 'docs' }] },
+        { id: 'doing', title: 'En curso', cards: [{ id: 3, title: 'Panel de administración', tag: 'código' }] },
+        { id: 'done', title: 'Hecho', cards: [{ id: 4, title: 'Terminal web', tag: 'código' }] }
+      ],
+      onMove: function (card, from, to) { ThowiModal.toast(card.title + ' → ' + to.title); }
+    });
+    function grad(a, b, text) {
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400">' +
+        '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs>' +
+        '<rect width="600" height="400" fill="url(#g)"/>' +
+        '<text x="300" y="210" font-family="Roboto" font-size="34" fill="white" text-anchor="middle">' + text + '</text></svg>';
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+    ThowiGallery.mount(document.getElementById('demoGallery'), { images: [
+      { src: grad('#0071e3', '#2997ff', 'Azul'), alt: 'Azul', caption: 'Gradiente azul del kit' },
+      { src: grad('#30d158', '#64d2ff', 'Verde'), alt: 'Verde', caption: 'Gradiente verde' },
+      { src: grad('#bf5af2', '#ff375f', 'Rosa'), alt: 'Rosa', caption: 'Gradiente rosa' },
+      { src: grad('#ff9f0a', '#ffd60a', 'Naranja'), alt: 'Naranja', caption: 'Gradiente naranja' }
+    ] });
+    ThowiMap.mount(document.getElementById('demoMap'), { markers: [
+      { lat: 19.43, lng: -99.13, title: 'CDMX', hint: 'Servidor principal' },
+      { lat: 20.67, lng: -103.35, title: 'Guadalajara', hint: 'Respaldo' },
+      { lat: 25.69, lng: -100.32, title: 'Monterrey', hint: 'Caché' },
+      { lat: 21.16, lng: -86.85, title: 'Cancún', hint: 'CDN' }
+    ] });
+    ThowiSignature.mount(document.getElementById('demoSignature'), {
+      onSave: function () { ThowiModal.toast('Firma guardada.'); }
+    });
+    ThowiSelect.mount(document.getElementById('demoSelect'), {
+      placeholder: 'Elige un país',
+      options: [
+        { value: 'mx', label: 'México', hint: 'MX', icon: 'bi-geo-alt' },
+        { value: 'es', label: 'España', hint: 'ES', icon: 'bi-geo-alt' },
+        { value: 'co', label: 'Colombia', hint: 'CO', icon: 'bi-geo-alt' },
+        { value: 'ar', label: 'Argentina', hint: 'AR', icon: 'bi-geo-alt' },
+        { value: 'cl', label: 'Chile', hint: 'CL', icon: 'bi-geo-alt' }
+      ],
+      onChange: function (v) { ThowiModal.toast('País elegido: ' + v.toUpperCase()); }
+    });
+    ThowiAvatar.mount(document.getElementById('demoAvatar'), {
+      onSave: function () { ThowiModal.toast('Avatar listo para guardar.'); }
+    });
+    ThowiWizard.mount(document.getElementById('demoWizard'), {
+      finishText: 'Crear cuenta',
+      steps: [
+        { title: 'Datos', html: '<label class="form-label">Nombre del proyecto</label><input class="form-control" id="wizName" placeholder="Mi proyecto">',
+          validate: function (el) {
+            if (!el.querySelector('#wizName').value.trim()) { ThowiModal.message({ kind: 'error', message: 'Escribe un nombre para seguir.' }); return false; }
+            return true;
+          } },
+        { title: 'Plan', html: '<p class="tk-card-sub">Elige el plan Pro para empezar; puedes cambiarlo cuando quieras.</p>' },
+        { title: 'Listo', html: '<p class="tk-card-sub">Tu proyecto quedará creado con tu agente conectado.</p>' }
+      ],
+      onFinish: function () { ThowiModal.toast('Cuenta creada (demo).'); }
+    });
     document.getElementById('demoForm').addEventListener('submit', function (ev) {
       ev.preventDefault();
       ThowiModal.toast('Formulario válido. Así se vería guardado.');

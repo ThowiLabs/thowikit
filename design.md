@@ -85,7 +85,14 @@ Reglas de componentes:
   licencia compatible con uso comercial. Lo vendorizado (xterm.js)
   va autoalojado con su LICENSE.
 - JS sin librerías cuando sea viable (gráficas SVG propias, tablas y
-  modales propios). Global único por componente: `ThowiCharts`,
+  modales propios). El **editor** (`ThowiEditor`) es el ejemplo de
+  componente copiable: un solo `editor.js` autocontenido con su CSS,
+  resaltado de sintaxis por lenguaje tipo VS Code (Go, JS/TS, HTML,
+  CSS, JSON, Python, PHP, SQL, shell, Markdown, YAML/TOML/INI, XML),
+  línea activa, barra de estado Ln/Col, Tab/Shift+Tab, Ctrl+/
+  comenta, Ctrl+S guarda y pares que se cierran solos; se puede
+  copiar a otro proyecto sin el resto del kit. Al abrir un archivo,
+  pasa `filename` para que detecte el lenguaje por extensión. Global único por componente: `ThowiCharts`,
   `ThowiTable`, `ThowiModal`, `ThowiTerminal`, `ThowiServerAdmin`, `ThowiForms`, `ThowiPalette`,
   `ThowiEditor`, `ThowiDate`, `ThowiAvatar`, `ThowiSelect`, `ThowiWizard`,
   `ThowiKanban`, `ThowiGallery`, `ThowiMap`, `ThowiSignature`, `ThowiSim`.

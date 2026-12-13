@@ -1,5 +1,6 @@
-// Package editor es el editor de código ligero de ThowiKit:
-// números de línea, Tab que indenta y Ctrl+S para guardar.
+// Package editor es el editor de código tipo VS Code de ThowiKit:
+// resaltado de sintaxis por lenguaje en un solo archivo JS autocontenido
+// (incluye su CSS), copiable a cualquier proyecto sin el resto del kit.
 package editor
 
 import _ "embed"

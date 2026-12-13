@@ -80,6 +80,41 @@
 </section>
 
 
+<section class="tk-card mt-3" id="demo-editor" aria-label="Editor de código del kit">
+  <div class="tk-card-head"><h2 class="tk-card-title">Editor de código</h2><span class="tk-chip info">editor</span>
+    <span class="ms-auto d-flex gap-2 flex-wrap" id="demoEditorLangs"></span></div>
+  <p class="tk-card-sub">Resaltado por lenguaje tipo VS Code en un solo archivo copiable. Prueba Tab, Ctrl+/ y Ctrl+S.</p>
+  <div id="demoEditor"></div>
+</section>
+<script src="/kit/assets/editor.js?v=0.3.9"></script>
+<script>
+(function () {
+  var samples = {
+    go: ['main.go', 'package main\n\nimport "fmt"\n\n// Saluda a quien entra\nfunc main() {\n\tnombre := "Siete"\n\tfor i := 0; i < 3; i++ {\n\t\tfmt.Printf("hola %s (%d)\\n", nombre, i)\n\t}\n}'],
+    javascript: ['app.js', 'const precios = [99, 199, 399];\n\nasync function total(moneda = "MXN") {\n  const suma = precios.reduce((a, b) => a + b, 0);\n  return `${moneda} ${suma}`; // plantilla\n}'],
+    html: ['index.html', '<section class="hero">\n  <h1>Tu agente crea tu web</h1>\n  <a class="btn" href="/registro">Empezar</a>\n</section>'],
+    css: ['estilo.css', '.hero { background: #000; color: #f5f5f7; }\n.hero h1 { font-size: 56px; letter-spacing: -0.02em; }'],
+    python: ['hola.py', 'def saluda(nombre="mundo"):\n    return f"hola {nombre}"\n\nprint(saluda("Siete"))'],
+    sql: ['consulta.sql', 'SELECT id, nombre, plan\nFROM cuentas\nWHERE activa = true\nORDER BY creado DESC\nLIMIT 10;'],
+    markdown: ['notas.md', '# Notas\n\n- **Editor** con resaltado\n- `Ctrl+S` guarda\n- [ThowiKit](https://example.com)']
+  };
+  var box = document.getElementById('demoEditorLangs');
+  var ed = null;
+  Object.keys(samples).forEach(function (lang, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn btn-ghost btn-sm';
+    b.textContent = ThowiEditor.languages[lang];
+    b.addEventListener('click', function () {
+      ed.setLanguage(lang); ed.setValue(samples[lang][1]); ed.focus();
+    });
+    box.appendChild(b);
+    if (i === 0) ed = ThowiEditor.mount(document.getElementById('demoEditor'), {
+      value: samples[lang][1], filename: samples[lang][0], height: '260px',
+      onSave: function () { ThowiModal.toast('Guardado (demo).'); }
+    });
+  });
+})();
+</script>
 <section class="tk-card mt-3" aria-label="Kanban del kit">
   <div class="tk-card-head"><h2 class="tk-card-title">Kanban</h2><span class="tk-chip info">kanban</span></div>
   <p class="tk-card-sub">Arrastra las tarjetas entre columnas.</p>
@@ -94,8 +129,8 @@
   </div>
 </section>
 
-<script src="/kit/assets/simulator.js?v=0.3.8"></script>
-<script src="/kit/assets/serveradmin.js?v=0.3.8"></script>
+<script src="/kit/assets/simulator.js?v=0.3.9"></script>
+<script src="/kit/assets/serveradmin.js?v=0.3.9"></script>
 <script>
   (function () {
     ThowiForms.dropzone(document.getElementById('demoDrop'), { maxMB: 50 });
