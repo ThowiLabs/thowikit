@@ -13,8 +13,8 @@
   <div id="filesTable"><div class="tk-skel-lines"><span class="tk-skel" style="width:88%"></span><span class="tk-skel" style="width:74%"></span><span class="tk-skel" style="width:80%"></span></div></div>
   <div class="mt-3" id="filesDrop"></div>
 </section>
-<script src="/kit/assets/tables.js?v=0.3.13"></script>
-<script src="/kit/assets/editor.js?v=0.3.13"></script>
+<script src="/kit/assets/tables.js?v=0.3.14"></script>
+<script src="/kit/assets/editor.js?v=0.3.14"></script>
 <script>
 (function () {
   var csrf = '{{.CSRFToken}}';
@@ -103,7 +103,7 @@
     if (window.ThowiEditor) return Promise.resolve();
     return new Promise(function (resolve, reject) {
       var s = document.createElement('script');
-      s.src = '/kit/assets/editor.js?v=0.3.13';
+      s.src = '/kit/assets/editor.js?v=0.3.14';
       s.onload = resolve;
       s.onerror = function () { reject(new Error('No se pudo cargar el editor. Recarga la página.')); };
       document.head.appendChild(s);

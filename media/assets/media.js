@@ -27,10 +27,10 @@
     '.tk-media-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:6px;padding:14px 18px;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);transition:opacity .25s;z-index:3}',
     '.tk-media-title{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:8px;text-shadow:0 1px 4px rgba(0,0,0,.6)}',
     '.tk-media-meta{color:rgba(255,255,255,.75);font-size:13px;white-space:nowrap}',
-    '.tk-media-icon{margin-left:auto;background:none;border:0;color:#fff;cursor:pointer;font-size:21px;line-height:1;padding:9px;border-radius:50%;text-decoration:none;text-shadow:0 1px 4px rgba(0,0,0,.6)}',
+    '.tk-media-icon{display:inline-flex;align-items:center;justify-content:center;margin-left:auto;background:none;border:0;color:#fff;cursor:pointer;font-size:21px;line-height:1;padding:9px;border-radius:50%;text-decoration:none;text-shadow:0 1px 4px rgba(0,0,0,.6)}',
     '.tk-media-icon:hover{background:rgba(255,255,255,.14)}',
     '.tk-media-icon+.tk-media-icon{margin-left:0}',
-    '.tk-media-nav{position:absolute;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:44px;line-height:1;padding:18px 14px;cursor:pointer;z-index:3;text-shadow:0 1px 6px rgba(0,0,0,.7);transition:opacity .25s}',
+    '.tk-media-nav{display:flex;position:absolute;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:44px;line-height:1;padding:18px 14px;cursor:pointer;z-index:3;text-shadow:0 1px 6px rgba(0,0,0,.7);transition:opacity .25s}',
     '.tk-media-nav:hover{background:rgba(255,255,255,.1);border-radius:50%}',
     '.tk-media-nav.prev{left:8px}.tk-media-nav.next{right:8px}',
     '.tk-media-back.idle .tk-media-top,.tk-media-back.idle .tk-media-nav,.tk-media-back.idle .tk-vcontrols{opacity:0;pointer-events:none}',
@@ -55,6 +55,30 @@
     '.tk-vbig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:none;border:0;cursor:pointer;z-index:2}',
     '.tk-vbig span{width:72px;height:72px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;padding-left:5px}'
   ].join('\n');
+
+
+  // Iconos SVG de trazo propios (estilo Lucide), sin fuentes ni emoji.
+  function svgIcon(paths, size) {
+    return '<svg width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+  }
+  var ICON = {
+    back: svgIcon('<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>'),
+    info: svgIcon('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'),
+    share: svgIcon('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/>'),
+    download: svgIcon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'),
+    trash: svgIcon('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'),
+    minus: svgIcon('<path d="M5 12h14"/>'),
+    plus: svgIcon('<path d="M12 5v14"/><path d="M5 12h14"/>'),
+    rotate: svgIcon('<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>'),
+    prev: svgIcon('<path d="m15 18-6-6 6-6"/>', 40),
+    next: svgIcon('<path d="m9 18 6-6-6-6"/>', 40),
+    play: svgIcon('<path d="M6 4.5v15l13-7.5z" fill="currentColor" stroke="none"/>', 20),
+    pause: svgIcon('<rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/>', 20),
+    vol: svgIcon('<path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.4 9.4 0 0 1 0 13"/>', 20),
+    mute: svgIcon('<path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="m16 9 6 6"/><path d="m22 9-6 6"/>', 20),
+    pip: svgIcon('<rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="12" width="7" height="5" rx="1" fill="currentColor" stroke="none"/>', 20),
+    full: svgIcon('<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>', 20)
+  };
 
   function injectCSS() {
     if (document.getElementById('thowi-media-css')) return;
@@ -90,24 +114,27 @@
     bar.innerHTML =
       '<input type="range" class="tk-vseek" min="0" max="1000" value="0" aria-label="Posición">' +
       '<div class="tk-vrow">' +
-        '<button type="button" class="tk-vbtn play" aria-label="Reproducir o pausar">▶</button>' +
-        '<button type="button" class="tk-vbtn mute" aria-label="Silenciar">🔊</button>' +
+        '<button type="button" class="tk-vbtn play" aria-label="Reproducir o pausar"></button>' +
+        '<button type="button" class="tk-vbtn mute" aria-label="Silenciar"></button>' +
         '<input type="range" class="tk-vvol" min="0" max="100" value="100" aria-label="Volumen">' +
         '<span class="tk-vtime">0:00 / 0:00</span>' +
         '<select class="tk-vspeed" aria-label="Velocidad">' +
           '<option value="0.5">0.5×</option><option value="1" selected>1×</option>' +
           '<option value="1.5">1.5×</option><option value="2">2×</option></select>' +
-        '<button type="button" class="tk-vbtn pip" aria-label="Miniatura flotante">🗔</button>' +
-        '<button type="button" class="tk-vbtn full" aria-label="Pantalla completa">⛶</button>' +
+        '<button type="button" class="tk-vbtn pip" aria-label="Miniatura flotante"></button>' +
+        '<button type="button" class="tk-vbtn full" aria-label="Pantalla completa"></button>' +
       '</div>';
     box.appendChild(bar);
     var play = bar.querySelector('.play'), seek = bar.querySelector('.tk-vseek');
     var time = bar.querySelector('.tk-vtime'), mute = bar.querySelector('.mute');
     var vol = bar.querySelector('.tk-vvol');
+    play.innerHTML = ICON.play; mute.innerHTML = ICON.vol;
+    bar.querySelector('.pip').innerHTML = ICON.pip;
+    bar.querySelector('.full').innerHTML = ICON.full;
     function toggle() { if (video.paused) video.play(); else video.pause(); }
     play.addEventListener('click', toggle);
-    video.addEventListener('play', function () { play.textContent = '⏸'; });
-    video.addEventListener('pause', function () { play.textContent = '▶'; });
+    video.addEventListener('play', function () { play.innerHTML = ICON.pause; });
+    video.addEventListener('pause', function () { play.innerHTML = ICON.play; });
     var seeking = false;
     function paintSeek() {
       var p = video.duration ? video.currentTime / video.duration * 100 : 0;
@@ -127,12 +154,12 @@
     });
     mute.addEventListener('click', function () {
       video.muted = !video.muted;
-      mute.textContent = video.muted ? '🔇' : '🔊';
+      mute.innerHTML = video.muted ? ICON.mute : ICON.vol;
     });
     vol.addEventListener('input', function () {
       video.volume = vol.value / 100;
       video.muted = video.volume === 0;
-      mute.textContent = video.muted ? '🔇' : '🔊';
+      mute.innerHTML = video.muted ? ICON.mute : ICON.vol;
     });
     bar.querySelector('.tk-vspeed').addEventListener('change', function (ev) {
       video.playbackRate = parseFloat(ev.target.value);
@@ -153,10 +180,11 @@
     injectCSS();
     el.innerHTML = '<div class="tk-video-embed"><video preload="metadata" playsinline' +
       (opts.poster ? ' poster="' + esc(opts.poster) + '"' : '') + '></video>' +
-      '<button type="button" class="tk-vbig" aria-label="Reproducir"><span>▶</span></button></div>';
+      '<button type="button" class="tk-vbig" aria-label="Reproducir"><span></span></button></div>';
     var box = el.querySelector('.tk-video-embed');
     var video = el.querySelector('video');
     var big = el.querySelector('.tk-vbig');
+    big.querySelector('span').innerHTML = ICON.play;
     video.src = opts.src;
     var ctl = videoControls(box, video);
     big.addEventListener('click', ctl.toggle);
@@ -179,11 +207,11 @@
     back.innerHTML =
       '<div class="tk-media-stage"></div>' +
       '<div class="tk-media-top">' +
-        '<button type="button" class="tk-media-icon back" aria-label="Volver" style="margin-left:0">←</button>' +
+        '<button type="button" class="tk-media-icon back" aria-label="Volver" style="margin-left:0"></button>' +
         '<span class="tk-media-title"></span><span class="tk-media-meta"></span>' +
       '</div>' +
-      '<button type="button" class="tk-media-nav prev" aria-label="Anterior">‹</button>' +
-      '<button type="button" class="tk-media-nav next" aria-label="Siguiente">›</button>';
+      '<button type="button" class="tk-media-nav prev" aria-label="Anterior"></button>' +
+      '<button type="button" class="tk-media-nav next" aria-label="Siguiente"></button>';
     document.body.appendChild(back);
     var stage = back.querySelector('.tk-media-stage');
     var top = back.querySelector('.tk-media-top');
@@ -202,7 +230,7 @@
 
     function icon(label, title, fn, href) {
       var b = document.createElement(href ? 'a' : 'button');
-      b.className = 'tk-media-icon'; b.textContent = label; b.title = title;
+      b.className = 'tk-media-icon'; b.innerHTML = label; b.title = title;
       if (href) { b.href = href; b.setAttribute('download', ''); }
       else { b.type = 'button'; b.addEventListener('click', fn); }
       top.appendChild(b);
@@ -215,6 +243,8 @@
       back.remove();
       if (opts.onClose) opts.onClose();
     }
+    back.querySelector('.back').innerHTML = ICON.back;
+    prevBtn.innerHTML = ICON.prev; nextBtn.innerHTML = ICON.next;
     back.querySelector('.back').addEventListener('click', close);
 
     function show(i) {
@@ -232,10 +262,10 @@
       video = null;
       stage.innerHTML = '';
       if (kind === 'video') showVideo(item); else showImage(item);
-      icon('ⓘ', 'Información', function () { toggleInfo(item, kind); });
-      if (opts.share !== false) icon('↗', 'Compartir', function () { share(item); });
-      if (opts.download !== false) icon('⬇', 'Descargar', null, item.src);
-      if (opts.onDelete) icon('🗑', 'Eliminar', function () {
+      icon(ICON.info, 'Información', function () { toggleInfo(item, kind); });
+      if (opts.share !== false) icon(ICON.share, 'Compartir', function () { share(item); });
+      if (opts.download !== false) icon(ICON.download, 'Descargar', null, item.src);
+      if (opts.onDelete) icon(ICON.trash, 'Eliminar', function () {
         var r = opts.onDelete(item);
         var done = function () {
           items.splice(index, 1);
@@ -274,9 +304,9 @@
       function paint() {
         img.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ') rotate(' + rot + 'deg)';
       }
-      icon('−', 'Alejar', function () { scale = Math.max(0.1, scale / 1.25); paint(); });
-      icon('+', 'Acercar', function () { scale = Math.min(8, scale * 1.25); paint(); });
-      icon('⟳', 'Girar', function () { rot = (rot + 90) % 360; paint(); });
+      icon(ICON.minus, 'Alejar', function () { scale = Math.max(0.1, scale / 1.25); paint(); });
+      icon(ICON.plus, 'Acercar', function () { scale = Math.min(8, scale * 1.25); paint(); });
+      icon(ICON.rotate, 'Girar', function () { rot = (rot + 90) % 360; paint(); });
       stage.onwheel = function (ev) {
         ev.preventDefault();
         var f = Math.exp(-ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0016));
@@ -350,7 +380,7 @@
       var ctl = videoControls(back, video);
       var big = document.createElement('button');
       big.type = 'button'; big.className = 'tk-vbig'; big.setAttribute('aria-label', 'Reproducir');
-      big.innerHTML = '<span>▶</span>';
+      big.innerHTML = '<span>' + ICON.play + '</span>';
       back.appendChild(big);
       big.addEventListener('click', ctl.toggle);
       video.addEventListener('click', ctl.toggle);

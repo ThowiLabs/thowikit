@@ -421,7 +421,7 @@
     '.tk-edwin-btn{margin-left:auto;background:#1d1d20;color:#f5f5f7;border:1px solid #34343b;border-radius:9px;padding:6px 12px;cursor:pointer;font-size:13px}',
     '.tk-edwin-btn:hover{border-color:#2997ff}',
     '.tk-edwin-btn.save{background:#0071e3;border-color:#0071e3;font-weight:700}',
-    '.tk-edwin-btn.icon{margin-left:0;padding:6px 10px}',
+    '.tk-edwin-btn.icon{margin-left:0;padding:7px 9px;display:inline-flex;align-items:center}',
     '.tk-edwin-body{flex:1;min-height:0;display:flex}',
     '.tk-edwin-body>.tk-editor{flex:1;border:0;border-radius:0}',
     '.tk-edwin-body .tk-editor-area{resize:none;min-height:0}'
@@ -449,8 +449,8 @@
           '<span class="tk-edwin-title"></span>' +
           '<span class="tk-edwin-dirty" hidden>● sin guardar</span>' +
           '<button type="button" class="tk-edwin-btn save">Guardar</button>' +
-          '<button type="button" class="tk-edwin-btn icon max" aria-label="Maximizar">⛶</button>' +
-          '<button type="button" class="tk-edwin-btn icon close" aria-label="Cerrar">✕</button>' +
+          '<button type="button" class="tk-edwin-btn icon max" aria-label="Maximizar"></button>' +
+          '<button type="button" class="tk-edwin-btn icon close" aria-label="Cerrar"></button>' +
         '</div>' +
         '<div class="tk-edwin-body"></div>' +
       '</div>';
@@ -483,7 +483,7 @@
       if (setDirty() && !confirmClose) {
         confirmClose = true;
         dirtyEl.hidden = false;
-        dirtyEl.textContent = '● cambios sin guardar: pulsa ✕ otra vez para cerrar';
+        dirtyEl.textContent = '● cambios sin guardar: pulsa cerrar otra vez';
         return;
       }
       document.removeEventListener('keydown', onKey);
@@ -492,6 +492,11 @@
     }
     function onKey(ev) { if (ev.key === 'Escape') close(); }
     document.addEventListener('keydown', onKey);
+    var svgI = function (paths) {
+      return '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+    };
+    back.querySelector('.max').innerHTML = svgI('<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>');
+    back.querySelector('.close').innerHTML = svgI('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>');
     back.querySelector('.save').addEventListener('click', doSave);
     back.querySelector('.close').addEventListener('click', close);
     back.querySelector('.max').addEventListener('click', function () {
