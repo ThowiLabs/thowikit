@@ -1,6 +1,6 @@
 {{define "content"}}
-<script src="/kit/assets/simulator.js?v=0.3.36"></script>
-<script src="/kit/assets/richeditor.js?v=0.3.36"></script>
+<script src="/kit/assets/simulator.js?v=0.3.37"></script>
+<script src="/kit/assets/richeditor.js?v=0.3.37"></script>
 <style>
   .main-wrap main:has(>.cmsed-top){max-width:none;width:100%;padding:0!important;margin:0}
   .cmsed-top{display:flex;align-items:center;gap:12px;margin-bottom:0;flex-wrap:wrap;background:#131316;color:#f5f5f7;padding:10px 14px;border:1px solid #2e2e33;border-bottom:0}
@@ -72,7 +72,18 @@
       '<label>Enlace permanente</label><input id="cmsSlug" placeholder="mi-entrada">' +
       '<label>Extracto</label><input id="cmsExcerpt" placeholder="Resumen corto">' +
       '<label>Imagen destacada</label><div id="cmsCover"></div>' +
-      '<button class="btn btn-ghost btn-sm mt-2" type="button" id="cmsCoverBtn">Elegir imagen</button>';
+      '<button class="btn btn-ghost btn-sm mt-2" type="button" id="cmsCoverBtn">Elegir imagen</button>' +
+      '<h5 style="margin-top:26px">SEO</h5>' +
+      '<label>Título SEO</label><input id="cmsSeoTitle" placeholder="Título para buscadores">' +
+      '<label>Meta descripción</label><input id="cmsSeoDesc" placeholder="Resumen para Google (150 caracteres)">' +
+      '<label>Palabra clave</label><input id="cmsSeoKeyword" placeholder="ej. pastelería">' +
+      '<label>URL canónica</label><input id="cmsSeoCanonical" placeholder="https://ejemplo.com/entrada">' +
+      '<label>Indexación</label><select id="cmsSeoIndex">' +
+        '<option value="index">Indexar en buscadores</option>' +
+        '<option value="noindex">No indexar (noindex)</option></select>' +
+      '<h5 style="margin-top:26px">Compartir</h5>' +
+      '<label>Título social</label><input id="cmsOgTitle" placeholder="Título para redes sociales">' +
+      '<label>Descripción social</label><input id="cmsOgDesc" placeholder="Descripción para redes sociales">';
     var editor = ThowiRich.mount(el('cmsEditor'), { html: item.body || '', documentHTML: documentHTML,
       titleHTML: '<input class="cmsed-title" id="cmsTitle" placeholder="Añade un título" aria-label="Título" value="' +
         String(item.title || '').replace(/"/g, '&quot;') + '">' });
@@ -87,6 +98,14 @@
             c.name.replace(/</g, '&lt;') + '</option>';
         }).join('');
       }
+      var seo = item.seo || {};
+      el('cmsSeoTitle').value = seo.title || '';
+      el('cmsSeoDesc').value = seo.description || '';
+      el('cmsSeoKeyword').value = seo.keyword || '';
+      el('cmsSeoCanonical').value = seo.canonical || '';
+      el('cmsSeoIndex').value = seo.index || 'index';
+      el('cmsOgTitle').value = seo.ogTitle || '';
+      el('cmsOgDesc').value = seo.ogDesc || '';
       paintCover();
       el('cmsCoverBtn').addEventListener('click', pickCover);
     }
@@ -102,7 +121,13 @@
       status: status || (el('cmsStatus') ? el('cmsStatus').value : item.status),
       category: el('cmsCategory') ? el('cmsCategory').value : item.category,
       excerpt: el('cmsExcerpt') ? el('cmsExcerpt').value : item.excerpt,
-      body: editor.html()
+      body: editor.html(),
+      seo: el('cmsSeoTitle') ? {
+        title: el('cmsSeoTitle').value, description: el('cmsSeoDesc').value,
+        keyword: el('cmsSeoKeyword').value, canonical: el('cmsSeoCanonical').value,
+        index: el('cmsSeoIndex').value, ogTitle: el('cmsOgTitle').value,
+        ogDesc: el('cmsOgDesc').value
+      } : item.seo
     });
     if (!item.slug) delete item.slug;
     store.save(item);

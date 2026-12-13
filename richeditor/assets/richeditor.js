@@ -444,6 +444,12 @@
           blockPanel += '<label>Altura (px)</label><input type="number" data-set="spacer" min="8" max="400" value="' +
             (parseInt(node.style.height, 10) || 48) + '">';
         }
+        if (kind === 'image' || kind === 'video' || kind === 'gallery') {
+          blockPanel += '<label>Texto alternativo</label><input data-set="alt" placeholder="Describe la imagen" value="' +
+            ((node.querySelector('img') || {}).alt || '') + '">';
+          blockPanel += '<button type="button" data-set-action="replace" style="margin-top:14px;width:100%;background:#1d1d20;color:#f5f5f7;border:1px solid #2e2e33;border-radius:2px;padding:9px;cursor:pointer">Reemplazar imagen</button>';
+          blockPanel += '<button type="button" data-set-action="url" style="margin-top:8px;width:100%;background:none;color:#2997ff;border:1px solid #2e2e33;border-radius:2px;padding:9px;cursor:pointer">Insertar desde URL</button>';
+        }
         blockPanel += '<label>Clase CSS adicional</label><input data-set="class" placeholder="mi-clase" value="' +
           (node.className || '').replace(/wp-block-[a-z]+/g, '').trim() + '">';
       }
@@ -459,7 +465,18 @@
     }
     settingsEl.addEventListener('click', function (ev) {
       var tab = ev.target.closest('[data-tab]');
-      if (tab) { settingsTab = tab.dataset.tab; paintSettings(); }
+      if (tab) { settingsTab = tab.dataset.tab; paintSettings(); return; }
+      var act = ev.target.closest('[data-set-action]');
+      if (!act || !selected) return;
+      var img = selected.children[1].querySelector('img');
+      if (!img) return;
+      if (act.dataset.setAction === 'replace') changeImage(img);
+      else if (act.dataset.setAction === 'url' && window.ThowiModal && ThowiModal.form) {
+        ThowiModal.form({ title: 'Insertar desde URL', confirmText: 'Insertar',
+          bodyHTML: '<label class="form-label" for="richImgUrl">URL de la imagen</label>' +
+            '<input class="form-control" id="richImgUrl" name="url" type="url" required placeholder="https://ejemplo.com/foto.jpg">'
+        }).then(function (v) { if (v && v.url) { img.src = v.url; snapshot(); } });
+      }
     });
     settingsEl.addEventListener('change', function (ev) {
       var input = ev.target.closest('[data-set]');
@@ -479,6 +496,8 @@
         node.style.textAlign = input.value;
       } else if (input.dataset.set === 'spacer') {
         node.style.height = Math.max(8, Number(input.value) || 48) + 'px';
+      } else if (input.dataset.set === 'alt') {
+        var img = node.querySelector('img'); if (img) img.alt = input.value;
       } else if (input.dataset.set === 'class') {
         var base = (node.className || '').match(/wp-block-[a-z]+/g) || [];
         node.className = base.concat(input.value.trim() ? [input.value.trim()] : []).join(' ');
