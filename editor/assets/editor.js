@@ -423,7 +423,7 @@
     '.tk-edwin-btn.save{background:#0071e3;border-color:#0071e3;font-weight:700}',
     '.tk-edwin-btn.icon{margin-left:0;padding:7px 9px;display:inline-flex;align-items:center}',
     '.tk-edwin-body{flex:1;min-height:0;display:flex}',
-    '.tk-edwin-body>.tk-editor{flex:1;border:0;border-radius:0}',
+    '.tk-edwin-code>.tk-editor{flex:1;min-width:0;border:0;border-radius:0}',
     '.tk-edwin-body .tk-editor-area{resize:none;min-height:0}',
     '.tk-edwin-tabs{display:flex;border:1px solid #34343b;border-radius:9px;overflow:hidden;margin-left:6px}',
     '.tk-edwin-tabs button{background:#1d1d20;color:#a1a1a6;border:0;padding:6px 14px;cursor:pointer;font-size:13px}',
