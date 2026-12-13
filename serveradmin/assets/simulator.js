@@ -668,6 +668,12 @@
       return agentApprovals.slice();
     },
     policies: function () { return agentPolicies.map(function (p) { return Object.assign({}, p); }); },
+    allowAll: function () {
+      agentPolicies.forEach(function (p) { p.mode = 'permitido'; });
+      agentPaths.forEach(function (p) { p.access = 'permitido'; });
+      agent.autonomy = 'autonomo';
+      return agent.policies();
+    },
     setPolicy: function (key, mode) {
       var p = agentPolicies.find(function (x) { return x.key === key; });
       if (p) p.mode = mode;

@@ -1,13 +1,13 @@
 {{define "content"}}
 {{template "page_header" .}}
-<script src="/kit/assets/simulator.js?v=0.3.23"></script>
+<script src="/kit/assets/simulator.js?v=0.3.24"></script>
 <section class="tk-card mb-3" aria-label="Solicitud de permiso">
   <div class="tk-card-head"><h2 class="tk-card-title">Solicitud de permiso</h2><span class="tk-chip warn">en pantalla</span></div>
   <p class="tk-card-sub">Así se ve cuando tu agente quiere hacer algo que requiere tu aprobación.</p>
   <button class="btn btn-primary btn-sm" type="button" id="permAsk">Simular solicitud del agente</button>
 </section>
 <section class="tk-card mb-3" aria-label="Autonomía y políticas">
-  <div class="tk-card-head"><h2 class="tk-card-title">Autonomía</h2><span class="tk-chip info">simulado en JS</span></div>
+  <div class="tk-card-head"><h2 class="tk-card-title">Autonomía</h2><span class="tk-chip info">simulado en JS</span><button class="btn btn-sm ms-auto" type="button" id="allowAllBtn" style="background:#ff3b30;color:#fff;font-weight:700">Permitir todo</button></div>
   <div class="d-flex gap-2 flex-wrap" id="autonomyBox" role="group" aria-label="Modo de autonomía">
     <button class="btn btn-ghost btn-sm" type="button" data-mode="manual">Manual · pregunta todo</button>
     <button class="btn btn-ghost btn-sm" type="button" data-mode="asistido">Asistido · pregunta lo sensible</button>
@@ -187,6 +187,17 @@
       renderApprovals();
       ThowiModal.toast(decision === 'denegado' ? 'Permiso denegado.' : 'Permiso concedido: ' + decision + '.');
     }
+  });
+  el('allowAllBtn').addEventListener('click', function () {
+    ThowiModal.confirm({
+      title: 'Permitir todo', danger: true, confirmText: 'Permitir todo',
+      message: 'Tu agente podrá hacer cualquier acción sin preguntar: todas las políticas y rutas quedan en permitido, incluidas las destructivas y las carpetas bloqueadas como ~/.ssh. Solo quedará el registro de actividad.'
+    }).then(function (ok) {
+      if (!ok) return;
+      ThowiSim.agent.allowAll();
+      paintAutonomy(); renderPolicies(); renderPaths();
+      ThowiModal.toast('Todo permitido. Tu agente actúa sin preguntar.');
+    });
   });
   paintAutonomy(); renderPolicies(); renderPaths(); renderRules(); renderApprovals();
 })();
