@@ -71,7 +71,7 @@ necesita:
 2. **Componentes** — piezas reutilizables, cada una en su carpeta:
    `charts`, `tables`, `modals`, `forms`, `palette`, `editor`,
    `datepicker`, `avatar`, `selector`, `wizard`, `kanban`, `gallery`, `media`,
-   `mapview`, `signature`, `terminal`, `serveradmin`.
+   `mapview`, `signature`, `drive`, `terminal`, `serveradmin`.
 3. **`templates`** — catálogo en código y plantillas completas con las
    capas anteriores conectadas: `servidor-admin`, `panel-saas`,
    `servidor-mcp`, `landing` (un solo HTML), `blog` y `analitica`.

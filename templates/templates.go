@@ -176,6 +176,11 @@ func Components() []Component {
 			Import:      "github.com/ThowiLabs/thowikit/mapview", Status: "lista", StatusLabel: "Listo",
 		},
 		{
+			Key: "drive", Name: "Explorador Drive",
+			Description: "Explorador de archivos tipo Google Drive para nubes privadas: cuadrícula/lista, miniaturas, selección, menú contextual y solo las acciones que tu API conecte.",
+			Import:      "github.com/ThowiLabs/thowikit/drive", Status: "lista", StatusLabel: "Listo",
+		},
+		{
 			Key: "media", Name: "Imágenes y video",
 			Description: "Visualizador de imágenes con zoom y reproductor de video con controles propios, en un solo archivo copiable; sirve con URL propia o de CDN.",
 			Import:      "github.com/ThowiLabs/thowikit/media", Status: "lista", StatusLabel: "Listo",

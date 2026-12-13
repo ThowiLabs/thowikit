@@ -29,6 +29,8 @@
     '.tk-media-meta{color:rgba(255,255,255,.75);font-size:13px;white-space:nowrap}',
     '.tk-media-icon{display:inline-flex;align-items:center;justify-content:center;margin-left:auto;background:none;border:0;color:#fff;cursor:pointer;font-size:21px;line-height:1;padding:9px;border-radius:50%;text-decoration:none;text-shadow:0 1px 4px rgba(0,0,0,.6)}',
     '.tk-media-icon:hover{background:rgba(255,255,255,.14)}',
+    '.tk-media-icon:disabled{opacity:.32;cursor:not-allowed}',
+    '.tk-media-icon:disabled:hover{background:none}',
     '.tk-media-icon+.tk-media-icon{margin-left:0}',
     '.tk-media-nav{display:flex;position:absolute;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:44px;line-height:1;padding:18px 14px;cursor:pointer;z-index:3;text-shadow:0 1px 6px rgba(0,0,0,.7);transition:opacity .25s}',
     '.tk-media-nav:hover{background:rgba(255,255,255,.1);border-radius:50%}',
@@ -263,7 +265,8 @@
       stage.innerHTML = '';
       if (kind === 'video') showVideo(item); else showImage(item);
       icon(ICON.info, 'Información', function () { toggleInfo(item, kind); });
-      if (opts.share !== false) icon(ICON.share, 'Compartir', function () { share(item); });
+      var shareBtn = icon(ICON.share, opts.share === true ? 'Compartir' : 'Compartir no está disponible', function () { share(item); });
+      if (opts.share !== true) shareBtn.disabled = true;
       if (opts.download !== false) icon(ICON.download, 'Descargar', null, item.src);
       if (opts.onDelete) icon(ICON.trash, 'Eliminar', function () {
         var r = opts.onDelete(item);

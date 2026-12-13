@@ -329,6 +329,94 @@ func MyFileRename(r *web.Request) *web.Response {
 	return web.JSON(map[string]bool{"ok": true})
 }
 
+// MyFileCopy crea una copia del archivo o carpeta en la misma
+// carpeta: "nombre (copia).ext", "nombre (copia 2).ext"...
+func MyFileCopy(r *web.Request) *web.Response {
+	_, root, fail := filesContext(r)
+	if fail != nil {
+		return fail
+	}
+	a := decodeFileAction(r)
+	abs, clean, err := resolveFilePath(root, a.Path)
+	if err != nil || clean == "" {
+		return kitJSONError(400, "Ruta no válida.")
+	}
+	info, err := os.Stat(abs)
+	if err != nil {
+		return kitJSONError(404, "Eso ya no existe.")
+	}
+	// La copia cuenta en la cuota como todo lo demás.
+	size := filesUsed(abs)
+	if !info.IsDir() {
+		size = info.Size()
+	}
+	if filesUsed(root)+size > filesMaxTotal {
+		return kitJSONError(413, "No cabe en tu espacio: la copia supera tu cuota.")
+	}
+	base := filepath.Base(abs)
+	ext := filepath.Ext(base)
+	stem := strings.TrimSuffix(base, ext)
+	if info.IsDir() {
+		stem, ext = base, ""
+	}
+	var target string
+	for i := 1; ; i++ {
+		suffix := " (copia)"
+		if i > 1 {
+			suffix = fmt.Sprintf(" (copia %d)", i)
+		}
+		target = filepath.Join(filepath.Dir(abs), stem+suffix+ext)
+		if _, err := os.Stat(target); os.IsNotExist(err) {
+			break
+		}
+	}
+	if err := copyFileTree(abs, target); err != nil {
+		_ = os.RemoveAll(target)
+		return kitJSONError(500, "No se pudo crear la copia.")
+	}
+	rel, _ := filepath.Rel(root, target)
+	return web.JSON(map[string]any{"ok": true, "path": filepath.ToSlash(rel)})
+}
+
+func copyFileTree(src, dst string) error {
+	info, err := os.Lstat(src)
+	if err != nil {
+		return err
+	}
+	if info.Mode()&os.ModeSymlink != 0 {
+		return fmt.Errorf("no se copian enlaces simbólicos")
+	}
+	if info.IsDir() {
+		if err := os.MkdirAll(dst, 0o755); err != nil {
+			return err
+		}
+		entries, err := os.ReadDir(src)
+		if err != nil {
+			return err
+		}
+		for _, e := range entries {
+			if err := copyFileTree(filepath.Join(src, e.Name()), filepath.Join(dst, e.Name())); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	out, err := os.OpenFile(dst, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(out, in); err != nil {
+		out.Close()
+		return err
+	}
+	return out.Close()
+}
+
 // MyFileDelete elimina un archivo o una carpeta con su contenido.
 func MyFileDelete(r *web.Request) *web.Response {
 	_, root, fail := filesContext(r)

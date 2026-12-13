@@ -136,6 +136,45 @@
   ThowiMedia.mountVideo(document.getElementById('demoMediaPlayer'), { src: vid, title: 'flor.mp4' });
 })();
 </script>
+<section class="tk-card mt-3" id="demo-drive" aria-label="Explorador Drive del kit">
+  <div class="tk-card-head"><h2 class="tk-card-title">Explorador Drive</h2><span class="tk-chip info">drive</span></div>
+  <p class="tk-card-sub">Tipo Google Drive para nubes privadas. Datos de ejemplo en el navegador; en Archivos es real.</p>
+  <div id="demoDrive"></div>
+</section>
+<script>
+(function () {
+  var data = {
+    '': [
+      { name: 'Documentos', path: 'Documentos', dir: true, modified: '2026-12-10T10:00:00Z' },
+      { name: 'Fotos', path: 'Fotos', dir: true, modified: '2026-12-11T10:00:00Z' },
+      { name: 'paisaje.jpg', path: 'paisaje.jpg', size: 2400000, modified: '2026-12-12T10:00:00Z' },
+      { name: 'flor.mp4', path: 'flor.mp4', size: 18000000, modified: '2026-12-12T11:00:00Z' },
+      { name: 'notas.md', path: 'notas.md', size: 1200, modified: '2026-12-12T12:00:00Z', editable: true }
+    ],
+    'Documentos': [{ name: 'contrato.pdf', path: 'Documentos/contrato.pdf', size: 340000, modified: '2026-12-09T10:00:00Z' }],
+    'Fotos': [{ name: 'paisaje.jpg', path: 'Fotos/paisaje.jpg', size: 2400000, modified: '2026-12-11T10:00:00Z' }]
+  };
+  ThowiDrive.mount(document.getElementById('demoDrive'), {
+    rootLabel: 'Mi unidad',
+    list: function (path) { return Promise.resolve({ items: data[path] || [], used: 20400000, quota: 209715200 }); },
+    thumbUrl: function (f) {
+      return f.name.endsWith('.mp4') ? 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
+        : 'https://picsum.photos/seed/thowikit/600/400';
+    },
+    downloadUrl: function (f) { return '#'; },
+    onOpen: function (f) { ThowiModal.toast('Abrir ' + f.name + ' (demo).'); },
+    onRename: function () { ThowiModal.toast('Renombrar (demo).'); },
+    onCopy: function () { ThowiModal.toast('Copia creada (demo).'); },
+    onDelete: function () { ThowiModal.toast('Eliminar (demo).'); },
+    confirm: function (o) { return ThowiModal.confirm(o); },
+    promptName: function (title, value) {
+      return ThowiModal.form({ title: title, confirmText: 'Guardar',
+        bodyHTML: '<input class="form-control" name="name" required value="' + value + '">' })
+        .then(function (v) { return v ? v.name : null; });
+    }
+  });
+})();
+</script>
 <section class="tk-card mt-3" aria-label="Kanban del kit">
   <div class="tk-card-head"><h2 class="tk-card-title">Kanban</h2><span class="tk-chip info">kanban</span></div>
   <p class="tk-card-sub">Arrastra las tarjetas entre columnas.</p>
@@ -150,8 +189,8 @@
   </div>
 </section>
 
-<script src="/kit/assets/simulator.js?v=0.3.14"></script>
-<script src="/kit/assets/serveradmin.js?v=0.3.14"></script>
+<script src="/kit/assets/simulator.js?v=0.3.15"></script>
+<script src="/kit/assets/serveradmin.js?v=0.3.15"></script>
 <script>
   (function () {
     ThowiForms.dropzone(document.getElementById('demoDrop'), { maxMB: 50 });
