@@ -1,6 +1,6 @@
 {{define "content"}}
-<script src="/kit/assets/simulator.js?v=0.3.34"></script>
-<script src="/kit/assets/richeditor.js?v=0.3.34"></script>
+<script src="/kit/assets/simulator.js?v=0.3.35"></script>
+<script src="/kit/assets/richeditor.js?v=0.3.35"></script>
 <style>
   .main-wrap main:has(>.cmsed-top){max-width:none;width:100%;padding:0!important;margin:0}
   .cmsed-top{display:flex;align-items:center;gap:12px;margin-bottom:0;flex-wrap:wrap;background:#fff;color:#1e1e1e;padding:10px 14px;border:1px solid #ddd;border-bottom:0}
@@ -11,7 +11,7 @@
   .cmsed-top .tk-chip{background:#f0f0f0;color:#757575;border:1px solid #ddd}
   .cmsed-layout{width:100%}
   @media (max-width:900px){.cmsed-layout{grid-template-columns:1fr}}
-  .cmsed-canvas{width:100%}
+  .cmsed-canvas{width:100%;max-width:none;padding:0;margin:0}
   @media (max-width:640px){.cmsed-canvas{padding:6px 0}}
   .cmsed-title{display:block;width:100%;max-width:840px;margin:0 auto;background:none;border:0;outline:none;color:#1e1e1e;font-size:42px;font-weight:700;line-height:1.15;padding:8px 0 18px;font-family:Georgia,"Noto Serif",serif}
   .cmsed-title::placeholder{color:#949494}
@@ -31,9 +31,9 @@
   </span>
 </div>
 <div class="cmsed-layout">
-  <main class="cmsed-canvas" aria-label="Editor visual">
+  <div class="cmsed-canvas" aria-label="Editor visual">
     <div id="cmsEditor"></div>
-      </main>
+      </div>
 </div>
 <script>
 (function () {
