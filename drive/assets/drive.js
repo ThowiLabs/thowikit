@@ -77,7 +77,10 @@
     '.tk-drive-menu .hint{margin-left:auto;color:#636366;font-size:12px}',
     '.tk-drive-quota{display:flex;align-items:center;gap:12px;margin-top:16px;color:#a1a1a6;font-size:13px}',
     '.tk-drive-meter{flex:1;height:7px;border-radius:99px;background:#232328;overflow:hidden}',
-    '.tk-drive-meter div{height:100%;background:#2997ff;border-radius:99px}'
+    '.tk-drive-meter div{height:100%;background:#2997ff;border-radius:99px}',
+    '.tk-drive{position:relative}',
+    '.tk-drive-drop{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(0,113,227,.14);border:2px dashed #2997ff;border-radius:16px;color:#f5f5f7;font-size:18px;font-weight:700;pointer-events:none}',
+    '.tk-drive.dragging .tk-drive-drop{display:flex}'
   ].join('\n');
 
   function injectCSS() {
@@ -112,6 +115,9 @@
     code: '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
     file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
     music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+    newFile: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="M9 15h6"/>',
+    newFolder: '<path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
     archive: '<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>'
   };
   var EXT_ICON = [
@@ -162,6 +168,7 @@
       '</div>' +
       '<div class="tk-drive-sel"></div>' +
       '<div class="tk-drive-body"></div>' +
+      '<div class="tk-drive-drop">Suelta para subir a esta carpeta</div>' +
       '<div class="tk-drive-quota" hidden><span class="tk-drive-meter"><div></div></span><span class="tk-drive-quota-text"></span></div>' +
     '</div>';
     var crumbsEl = el.querySelector('.tk-drive-crumbs');
@@ -359,6 +366,69 @@
       });
     }
 
+    function paintSelection() {
+      bodyEl.querySelectorAll('[data-path]').forEach(function (node) {
+        node.classList.toggle('sel', selected.has(node.dataset.path));
+      });
+      renderSelBar();
+    }
+    function openEmptyMenu(x, y) {
+      closeMenu();
+      var rows = [];
+      if (opts.onUpload) rows.push(['upload', I.upload, 'Subir archivos']);
+      if (opts.onCreateFile) rows.push(['newFile', I.newFile, 'Nuevo archivo']);
+      if (opts.onCreateFolder) rows.push(['newFolder', I.newFolder, 'Nueva carpeta']);
+      if (!rows.length) return;
+      menuEl = document.createElement('div');
+      menuEl.className = 'tk-drive-menu';
+      menuEl.innerHTML = rows.map(function (r) {
+        return '<button type="button" data-act="' + r[0] + '">' + svg(r[1], 19) + esc(r[2]) + '</button>';
+      }).join('');
+      document.body.appendChild(menuEl);
+      menuEl.style.left = Math.min(x, innerWidth - 272) + 'px';
+      menuEl.style.top = Math.min(y, innerHeight - menuEl.offsetHeight - 12) + 'px';
+      menuEl.addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-act]');
+        if (!b) return;
+        closeMenu();
+        if (b.dataset.act === 'upload') pickFiles();
+        if (b.dataset.act === 'newFile') opts.onCreateFile(path);
+        if (b.dataset.act === 'newFolder') opts.onCreateFolder(path);
+      });
+    }
+    function pickFiles() {
+      var input = document.createElement('input');
+      input.type = 'file'; input.multiple = true; input.hidden = true;
+      document.body.appendChild(input);
+      input.addEventListener('change', function () {
+        var files = Array.from(input.files || []);
+        input.remove();
+        if (files.length) uploadFiles(files);
+      });
+      input.click();
+    }
+    function uploadFiles(files) {
+      if (!opts.onUpload) return;
+      Promise.resolve(opts.onUpload(files, path)).then(refresh);
+    }
+    var dragDepth = 0;
+    el.addEventListener('dragenter', function (ev) {
+      if (!opts.onUpload || !ev.dataTransfer || !Array.from(ev.dataTransfer.types || []).includes('Files')) return;
+      ev.preventDefault(); dragDepth++;
+      el.querySelector('.tk-drive').classList.add('dragging');
+    });
+    el.addEventListener('dragover', function (ev) { if (opts.onUpload) ev.preventDefault(); });
+    el.addEventListener('dragleave', function () {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (!dragDepth) el.querySelector('.tk-drive').classList.remove('dragging');
+    });
+    el.addEventListener('drop', function (ev) {
+      if (!opts.onUpload) return;
+      ev.preventDefault(); dragDepth = 0;
+      el.querySelector('.tk-drive').classList.remove('dragging');
+      var files = Array.from((ev.dataTransfer && ev.dataTransfer.files) || []);
+      if (files.length) uploadFiles(files);
+    });
     function byPath(p) { return items.find(function (f) { return f.path === p; }); }
     bodyEl.addEventListener('click', function (ev) {
       var menuBtn = ev.target.closest('[data-menu]');
@@ -376,7 +446,7 @@
       } else {
         selected.clear(); selected.add(f.path);
       }
-      render();
+      paintSelection();
     });
     bodyEl.addEventListener('dblclick', function (ev) {
       var card = ev.target.closest('[data-path]');
@@ -384,10 +454,10 @@
     });
     bodyEl.addEventListener('contextmenu', function (ev) {
       var card = ev.target.closest('[data-path]');
-      if (!card) return;
+      if (!card) { ev.preventDefault(); openEmptyMenu(ev.clientX, ev.clientY); return; }
       ev.preventDefault();
       var f = byPath(card.dataset.path);
-      if (!selected.has(f.path)) { selected.clear(); selected.add(f.path); render(); }
+      if (!selected.has(f.path)) { selected.clear(); selected.add(f.path); paintSelection(); }
       openMenu(f, ev.clientX, ev.clientY);
     });
     bodyEl.addEventListener('keydown', function (ev) {
@@ -417,7 +487,7 @@
       var b = ev.target.closest('[data-sel]');
       if (!b || b.disabled) return;
       var files = selectedFiles();
-      if (b.dataset.sel === 'clear') { selected.clear(); render(); }
+      if (b.dataset.sel === 'clear') { selected.clear(); paintSelection(); }
       if (b.dataset.sel === 'download' && files[0]) download(files[0]);
       if (b.dataset.sel === 'rename' && files[0]) rename(files[0]);
       if (b.dataset.sel === 'delete') removeFiles(files);

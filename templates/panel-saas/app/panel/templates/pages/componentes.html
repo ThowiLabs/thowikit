@@ -166,6 +166,9 @@
     onRename: function () { ThowiModal.toast('Renombrar (demo).'); },
     onCopy: function () { ThowiModal.toast('Copia creada (demo).'); },
     onDelete: function () { ThowiModal.toast('Eliminar (demo).'); },
+    onUpload: function (files) { ThowiModal.toast(files.length + ' archivo(s) para subir (demo).'); },
+    onCreateFile: function () { ThowiModal.toast('Nuevo archivo (demo).'); },
+    onCreateFolder: function () { ThowiModal.toast('Nueva carpeta (demo).'); },
     confirm: function (o) { return ThowiModal.confirm(o); },
     promptName: function (title, value) {
       return ThowiModal.form({ title: title, confirmText: 'Guardar',
@@ -189,8 +192,8 @@
   </div>
 </section>
 
-<script src="/kit/assets/simulator.js?v=0.3.15"></script>
-<script src="/kit/assets/serveradmin.js?v=0.3.15"></script>
+<script src="/kit/assets/simulator.js?v=0.3.16"></script>
+<script src="/kit/assets/serveradmin.js?v=0.3.16"></script>
 <script>
   (function () {
     ThowiForms.dropzone(document.getElementById('demoDrop'), { maxMB: 50 });

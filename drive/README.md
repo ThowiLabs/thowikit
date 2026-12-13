@@ -35,6 +35,9 @@ con barra de acciones, menú ⋮ y clic derecho (Abrir, Descargar,
 Cambiar nombre, Crear una copia, Compartir deshabilitado si tu
 producto no comparte, Información, Eliminar), buscador, migas de
 pan y medidor de espacio. Doble clic o Enter abre; Ctrl+clic
-selecciona varios.
+selecciona varios. Con `onUpload(files, path)` se puede arrastrar
+archivos encima del explorador para subirlos y el clic derecho en
+una zona vacía ofrece Subir/Nuevo archivo/Nueva carpeta
+(`onCreateFile`/`onCreateFolder`).
 
 En Go: `drive.JS()` devuelve los bytes para servirlos donde quieras.
