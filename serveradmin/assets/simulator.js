@@ -759,14 +759,14 @@
       .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sin-titulo';
   }
   var cmsPosts = [
-    { id: 1, title: 'Bienvenidos al nuevo sitio', slug: 'bienvenidos', category: 'Noticias', status: 'publicado', author: 'Admin', updated: Date.now() - 86400000, views: 1240, body: '# Bienvenidos\n\nEste es el primer artículo de ejemplo.' },
-    { id: 2, title: 'Guía de inicio rápido', slug: 'guia-inicio', category: 'Guías', status: 'publicado', author: 'Admin', updated: Date.now() - 259200000, views: 860, body: '# Guía\n\nPasos para empezar.' },
-    { id: 3, title: 'Borrador: novedades de diciembre', slug: 'novedades-diciembre', category: 'Noticias', status: 'borrador', author: 'Admin', updated: Date.now() - 3600000, views: 0, body: '# Novedades\n\nPendiente de revisar.' }
+    { id: 1, title: 'Bienvenidos al nuevo sitio', slug: 'bienvenidos', category: 'Noticias', status: 'publicado', author: 'Admin', updated: Date.now() - 86400000, views: 1240, body: '<h1>Bienvenidos</h1><p>Contenido de ejemplo editable con el editor visual.</p>' },
+    { id: 2, title: 'Guía de inicio rápido', slug: 'guia-inicio', category: 'Guías', status: 'publicado', author: 'Admin', updated: Date.now() - 259200000, views: 860, body: '<h1>Guía</h1><p>Contenido de ejemplo editable con el editor visual.</p>' },
+    { id: 3, title: 'Borrador: novedades de diciembre', slug: 'novedades-diciembre', category: 'Noticias', status: 'borrador', author: 'Admin', updated: Date.now() - 3600000, views: 0, body: '<h1>Novedades</h1><p>Contenido de ejemplo editable con el editor visual.</p>' }
   ];
   var cmsPages = [
-    { id: 1, title: 'Inicio', slug: 'inicio', status: 'publicado', updated: Date.now() - 172800000, body: '# Inicio\n\nPágina principal.' },
-    { id: 2, title: 'Nosotros', slug: 'nosotros', status: 'publicado', updated: Date.now() - 604800000, body: '# Nosotros\n\nQuiénes somos.' },
-    { id: 3, title: 'Contacto', slug: 'contacto', status: 'publicado', updated: Date.now() - 1209600000, body: '# Contacto\n\nEscríbenos.' }
+    { id: 1, title: 'Inicio', slug: 'inicio', status: 'publicado', updated: Date.now() - 172800000, body: '<h1>Inicio</h1><p>Contenido de ejemplo editable con el editor visual.</p>' },
+    { id: 2, title: 'Nosotros', slug: 'nosotros', status: 'publicado', updated: Date.now() - 604800000, body: '<h1>Nosotros</h1><p>Contenido de ejemplo editable con el editor visual.</p>' },
+    { id: 3, title: 'Contacto', slug: 'contacto', status: 'publicado', updated: Date.now() - 1209600000, body: '<h1>Contacto</h1><p>Contenido de ejemplo editable con el editor visual.</p>' }
   ];
   var cmsCategories = [
     { id: 1, name: 'Noticias', slug: 'noticias' },

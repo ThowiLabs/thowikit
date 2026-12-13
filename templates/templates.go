@@ -196,6 +196,11 @@ func Components() []Component {
 			Import:      "github.com/ThowiLabs/thowikit/speedtest", Status: "lista", StatusLabel: "Listo",
 		},
 		{
+			Key: "richeditor", Name: "Editor visual",
+			Description: "Editor por bloques tipo WordPress en un solo archivo: títulos de varios tamaños, imágenes, citas, listas, botones y código; edita y devuelve HTML.",
+			Import:      "github.com/ThowiLabs/thowikit/richeditor", Status: "lista", StatusLabel: "Listo",
+		},
+		{
 			Key: "templates", Name: "Catálogo de plantillas",
 			Description: "Plantillas y componentes en código como única fuente de verdad para el apartado Plantillas del panel.",
 			Import:      "github.com/ThowiLabs/thowikit/templates", Status: "lista", StatusLabel: "Listo",

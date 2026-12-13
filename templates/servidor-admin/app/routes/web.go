@@ -42,6 +42,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/kit/assets/media.js", handlers.KitMediaJS)
 	route.Get("/kit/assets/drive.js", handlers.KitDriveJS)
 	route.Get("/kit/assets/speedtest.js", handlers.KitSpeedJS)
+	route.Get("/kit/assets/richeditor.js", handlers.KitRichJS)
 	route.Get("/kit/assets/signature.js", handlers.KitSignatureJS)
 	route.Get("/kit/assets/mapview.js", handlers.KitMapviewJS)
 	route.Get("/kit/assets/gallery.js", handlers.KitGalleryJS)

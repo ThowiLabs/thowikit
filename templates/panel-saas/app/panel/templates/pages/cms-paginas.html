@@ -1,7 +1,8 @@
 {{define "content"}}
 {{template "page_header" .}}
-<script src="/kit/assets/simulator.js?v=0.3.26"></script>
-<script src="/kit/assets/tables.js?v=0.3.26"></script>
+<script src="/kit/assets/simulator.js?v=0.3.27"></script>
+<script src="/kit/assets/tables.js?v=0.3.27"></script>
+<script src="/kit/assets/richeditor.js?v=0.3.27"></script>
 <section class="tk-card" aria-label="Páginas del CMS">
   <div class="tk-card-head"><h2 class="tk-card-title">Páginas</h2><span class="tk-chip info">simulado en JS</span>
     <button class="btn btn-primary btn-sm ms-auto" type="button" id="pageNew">Nueva página</button></div>
@@ -38,7 +39,7 @@
     }).then(function (v) {
       if (!v) return;
       try {
-        ThowiSim.cms.pages.save(Object.assign({}, post || { body: '# ' + v.title }, v));
+        ThowiSim.cms.pages.save(Object.assign({}, post || { body: '<h1>' + v.title + '</h1><p>Escribe aquí…</p>' }, v));
         refresh(); ThowiModal.toast('Página guardada.');
       } catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
     });
@@ -53,8 +54,7 @@
     if (!post) return;
     if (edit) form(post);
     if (body) {
-      ThowiEditor.openWindow({
-        title: post.title, filename: post.slug + '.md', value: post.body || '',
+      ThowiRich.openWindow({ title: post.title, html: post.body || '',
         onSave: function (value) {
           ThowiSim.cms.pages.save(Object.assign({}, post, { body: value }));
           refresh(); ThowiModal.toast('Contenido guardado.');
