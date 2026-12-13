@@ -9,11 +9,11 @@
 (function () {
   'use strict';
   var CSS = [
-    '.tk-rich{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1e1e1e;display:flex;flex-direction:column;min-height:0;background:#f0f0f0;border:1px solid #ddd;border-radius:2px;overflow:hidden}',
+    '.tk-rich{border-radius:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1e1e1e;display:flex;flex-direction:column;min-height:0;background:#f0f0f0;border:1px solid #ddd;border-radius:2px;overflow:hidden}',
     '.tk-rich-top{display:flex;align-items:center;gap:2px;background:#fff;border-bottom:1px solid #ddd;padding:6px 10px;position:sticky;top:0;z-index:30}',
     '.tk-rich-tbtn{background:none;border:0;color:#1e1e1e;width:36px;height:36px;border-radius:2px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}',
     '.tk-rich-tbtn:hover{color:#3858e9}',
-    '.tk-rich-tbtn.on{background:#1e1e1e;color:#fff}',
+    '.tk-rich-tbtn.on{background:#f0f0f0;color:#1e1e1e}',
     '.tk-rich-tbtn[data-top="inserter"]{background:#3858e9;color:#fff;border-radius:2px}',
     '.tk-rich-tbtn[data-top="inserter"]:hover{background:#2145e6;color:#fff}',
     '.tk-rich-tbtn:disabled{opacity:.3;cursor:default}',
@@ -29,7 +29,7 @@
     '.tk-rich-item svg{color:#1e1e1e}',
     '.tk-rich-item:hover svg{color:#3858e9}',
     '.tk-rich-canvas{flex:1;min-width:0;background:#fff;padding:56px 24px 80px;font-family:Georgia,"Noto Serif",serif}',
-    '.tk-rich-blocks{max-width:840px;margin:0 auto}',
+    '.tk-rich-blocks{max-width:840px;margin:28px auto 0}',
     '.tk-rich-block{position:relative;border:1px solid transparent;padding:2px 0;margin:0}',
     '.tk-rich-block:hover{border-color:#ddd}',
     '.tk-rich-block.sel{border-color:#3858e9;box-shadow:0 0 0 1px #3858e9}',
@@ -410,7 +410,7 @@
     }
     function paintCrumbs() {
       crumbsEl.innerHTML = selected
-        ? 'Documento <span>›</span> <strong style="color:#f5f5f7">' + BLOCKS[selected.dataset.kind].label + '</strong>'
+        ? 'Documento <span>›</span> <strong style="color:#1e1e1e">' + BLOCKS[selected.dataset.kind].label + '</strong>'
         : 'Documento';
     }
     function paintSettings() {
