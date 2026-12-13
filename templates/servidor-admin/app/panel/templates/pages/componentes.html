@@ -85,6 +85,7 @@
     <span class="ms-auto d-flex gap-2 flex-wrap" id="demoEditorLangs"></span></div>
   <p class="tk-card-sub">Resaltado por lenguaje tipo VS Code en un solo archivo copiable. Prueba Tab, Ctrl+/ y Ctrl+S.</p>
   <div id="demoEditor"></div>
+  <button type="button" class="btn btn-ghost btn-sm mt-3" id="demoHtmlPreview">Abrir HTML (pestaña Vista previa)</button>
 </section>
 <script>
 (function () {
@@ -109,6 +110,13 @@
     box.appendChild(b);
     if (i === 0) ed = ThowiEditor.mount(document.getElementById('demoEditor'), {
       value: samples[lang][1], filename: samples[lang][0], height: '260px',
+      onSave: function () { ThowiModal.toast('Guardado (demo).'); }
+    });
+  });
+  document.getElementById('demoHtmlPreview').addEventListener('click', function () {
+    ThowiEditor.openWindow({
+      title: 'index.html', filename: 'index.html',
+      value: '<!DOCTYPE html>\n<html lang="es">\n<head><meta charset="utf-8">\n<style>body{font-family:system-ui;background:#000;color:#f5f5f7;text-align:center;padding:60px 20px}h1{font-size:44px}h1 span{color:#2997ff}a{color:#2997ff}</style></head>\n<body>\n<h1>Tu agente crea <span>tu web</span></h1>\n<p>Cambia a la pestaña Vista previa para verlo renderizado.</p>\n<a href="#">Empezar</a>\n</body>\n</html>',
       onSave: function () { ThowiModal.toast('Guardado (demo).'); }
     });
   });
@@ -192,8 +200,8 @@
   </div>
 </section>
 
-<script src="/kit/assets/simulator.js?v=0.3.16"></script>
-<script src="/kit/assets/serveradmin.js?v=0.3.16"></script>
+<script src="/kit/assets/simulator.js?v=0.3.17"></script>
+<script src="/kit/assets/serveradmin.js?v=0.3.17"></script>
 <script>
   (function () {
     ThowiForms.dropzone(document.getElementById('demoDrop'), { maxMB: 50 });

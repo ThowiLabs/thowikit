@@ -424,7 +424,14 @@
     '.tk-edwin-btn.icon{margin-left:0;padding:7px 9px;display:inline-flex;align-items:center}',
     '.tk-edwin-body{flex:1;min-height:0;display:flex}',
     '.tk-edwin-body>.tk-editor{flex:1;border:0;border-radius:0}',
-    '.tk-edwin-body .tk-editor-area{resize:none;min-height:0}'
+    '.tk-edwin-body .tk-editor-area{resize:none;min-height:0}',
+    '.tk-edwin-tabs{display:flex;border:1px solid #34343b;border-radius:9px;overflow:hidden;margin-left:6px}',
+    '.tk-edwin-tabs button{background:#1d1d20;color:#a1a1a6;border:0;padding:6px 14px;cursor:pointer;font-size:13px}',
+    '.tk-edwin-tabs button.on{background:rgba(41,151,255,.22);color:#2997ff;font-weight:700}',
+    '.tk-edwin-code{flex:1;min-width:0;display:flex}',
+    '.tk-edwin-preview{flex:1;min-width:0;display:none;background:#fff}',
+    '.tk-edwin-preview.open{display:flex}',
+    '.tk-edwin-preview iframe{flex:1;width:100%;border:0;background:#fff}'
   ].join('\n');
 
   // Ventana flotante con el editor dentro, tipo VS Code:
@@ -447,12 +454,16 @@
           '<span class="tk-edwin-dot" style="background:#febc2e"></span>' +
           '<span class="tk-edwin-dot" style="background:#28c840"></span>' +
           '<span class="tk-edwin-title"></span>' +
+          '<span class="tk-edwin-tabs" hidden>' +
+            '<button type="button" class="tab-code on">Código</button>' +
+            '<button type="button" class="tab-preview">Vista previa</button></span>' +
           '<span class="tk-edwin-dirty" hidden>● sin guardar</span>' +
           '<button type="button" class="tk-edwin-btn save">Guardar</button>' +
           '<button type="button" class="tk-edwin-btn icon max" aria-label="Maximizar"></button>' +
           '<button type="button" class="tk-edwin-btn icon close" aria-label="Cerrar"></button>' +
         '</div>' +
-        '<div class="tk-edwin-body"></div>' +
+        '<div class="tk-edwin-body"><div class="tk-edwin-code"></div>' +
+        '<div class="tk-edwin-preview"><iframe title="Vista previa" sandbox="allow-scripts allow-modals"></iframe></div></div>' +
       '</div>';
     document.body.appendChild(back);
     var win = back.querySelector('.tk-edwin');
@@ -475,10 +486,34 @@
         if (r && r.then) r.then(done); else done();
       } else done();
     }
-    var ed = mount(back.querySelector('.tk-edwin-body'), {
+    var ed = mount(back.querySelector('.tk-edwin-code'), {
       value: opts.value, filename: opts.filename, language: opts.language,
       onSave: doSave, onChange: setDirty
     });
+    // Pestañas Código | Vista previa (solo HTML, como el Preview de
+    // GitHub): opcional, la vista previa ocupa toda el área.
+    var isHTML = (opts.language || languageFor(opts.filename || '')) === 'html';
+    if (isHTML) {
+      var tabs = back.querySelector('.tk-edwin-tabs');
+      var codePane = back.querySelector('.tk-edwin-code');
+      var previewPane = back.querySelector('.tk-edwin-preview');
+      var frame = previewPane.querySelector('iframe');
+      tabs.hidden = false;
+      tabs.querySelector('.tab-code').addEventListener('click', function () {
+        tabs.querySelector('.tab-code').classList.add('on');
+        tabs.querySelector('.tab-preview').classList.remove('on');
+        previewPane.classList.remove('open');
+        codePane.style.display = 'flex';
+        ed.focus();
+      });
+      tabs.querySelector('.tab-preview').addEventListener('click', function () {
+        tabs.querySelector('.tab-preview').classList.add('on');
+        tabs.querySelector('.tab-code').classList.remove('on');
+        frame.srcdoc = ed.value();
+        codePane.style.display = 'none';
+        previewPane.classList.add('open');
+      });
+    }
     function close() {
       if (setDirty() && !confirmClose) {
         confirmClose = true;
