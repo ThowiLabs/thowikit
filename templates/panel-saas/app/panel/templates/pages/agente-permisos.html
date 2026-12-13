@@ -1,6 +1,6 @@
 {{define "content"}}
 {{template "page_header" .}}
-<script src="/kit/assets/simulator.js?v=0.3.22"></script>
+<script src="/kit/assets/simulator.js?v=0.3.23"></script>
 <section class="tk-card mb-3" aria-label="Solicitud de permiso">
   <div class="tk-card-head"><h2 class="tk-card-title">Solicitud de permiso</h2><span class="tk-chip warn">en pantalla</span></div>
   <p class="tk-card-sub">Así se ve cuando tu agente quiere hacer algo que requiere tu aprobación.</p>
@@ -14,6 +14,12 @@
     <button class="btn btn-ghost btn-sm" type="button" data-mode="autonomo">Autónomo · solo registra</button>
   </div>
   <div id="policiesBox" class="mt-3"></div>
+</section>
+<section class="tk-card mb-3" aria-label="Carpetas y archivos">
+  <div class="tk-card-head"><h2 class="tk-card-title">Carpetas y archivos</h2>
+    <button class="btn btn-ghost btn-sm ms-auto" type="button" id="pathNew">Nueva ruta</button></div>
+  <p class="tk-card-sub">Qué puede leer o tocar tu agente en el servidor. La regla más específica manda: <code>/opt/app/.env</code> gana sobre <code>/opt/app</code>.</p>
+  <div id="pathsBox"></div>
 </section>
 <section class="tk-card mb-3" aria-label="Reglas por comando">
   <div class="tk-card-head"><h2 class="tk-card-title">Reglas por comando</h2>
@@ -57,6 +63,51 @@
     if (!s) return;
     ThowiSim.agent.setPolicy(s.dataset.policy, s.value);
     ThowiModal.toast('Política actualizada.');
+  });
+  var accessLabels = { permitido: 'Permitido', lectura: 'Solo lectura', preguntar: 'Preguntar', bloqueado: 'Bloqueado' };
+  var accessChips = { permitido: 'ok', lectura: 'info', preguntar: 'warn', bloqueado: 'danger' };
+  function renderPaths() {
+    el('pathsBox').innerHTML = ThowiSim.agent.paths().map(function (p) {
+      return '<div class="d-flex align-items-center gap-3 py-2 flex-wrap" style="border-bottom:1px solid #1b1b1f">' +
+        '<span class="tk-chip ' + accessChips[p.access] + '">' + accessLabels[p.access] + '</span>' +
+        '<code>' + esc(p.path) + '</code>' +
+        '<small class="text-secondary" style="flex:1">' + esc(p.note) + '</small>' +
+        '<select class="form-select form-select-sm" data-path-access="' + p.id + '" style="width:auto" aria-label="Acceso a ' + esc(p.path) + '">' +
+        Object.keys(accessLabels).map(function (m) {
+          return '<option value="' + m + '"' + (p.access === m ? ' selected' : '') + '>' + accessLabels[m] + '</option>';
+        }).join('') + '</select>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-path-del="' + p.id + '">Quitar</button></div>';
+    }).join('');
+  }
+  el('pathsBox').addEventListener('change', function (ev) {
+    var s = ev.target.closest('[data-path-access]');
+    if (!s) return;
+    ThowiSim.agent.setPathAccess(Number(s.dataset.pathAccess), s.value);
+    renderPaths();
+    ThowiModal.toast('Acceso actualizado.');
+  });
+  el('pathsBox').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-path-del]');
+    if (!b) return;
+    ThowiSim.agent.removePath(Number(b.dataset.pathDel));
+    renderPaths();
+  });
+  el('pathNew').addEventListener('click', function () {
+    ThowiModal.form({
+      title: 'Nueva ruta', confirmText: 'Guardar',
+      bodyHTML: '<label class="form-label" for="pPath">Ruta</label>' +
+        '<input class="form-control" id="pPath" name="path" required placeholder="/opt/app/storage">' +
+        '<label class="form-label mt-3" for="pAccess">Acceso del agente</label>' +
+        '<select class="form-select" id="pAccess" name="access">' +
+        '<option value="permitido">Permitido</option><option value="lectura">Solo lectura</option>' +
+        '<option value="preguntar">Preguntar antes</option><option value="bloqueado">Bloqueado</option></select>' +
+        '<label class="form-label mt-3" for="pNote">Nota (opcional)</label>' +
+        '<input class="form-control" id="pNote" name="note" placeholder="Para qué es">'
+    }).then(function (v) {
+      if (!v) return;
+      try { ThowiSim.agent.addPath(v.path, v.access, v.note); renderPaths(); ThowiModal.toast('Ruta guardada.'); }
+      catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
+    });
   });
   function renderRules() {
     el('rulesBox').innerHTML = ThowiSim.agent.rules().map(function (r) {
@@ -137,7 +188,7 @@
       ThowiModal.toast(decision === 'denegado' ? 'Permiso denegado.' : 'Permiso concedido: ' + decision + '.');
     }
   });
-  paintAutonomy(); renderPolicies(); renderRules(); renderApprovals();
+  paintAutonomy(); renderPolicies(); renderPaths(); renderRules(); renderApprovals();
 })();
 </script>
 {{end}}

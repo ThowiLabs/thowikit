@@ -611,6 +611,14 @@
     { id: 3, pattern: 'rm -rf*', action: 'bloquear' },
     { id: 4, pattern: 'shutdown*', action: 'bloquear' }
   ];
+  var agentPaths = [
+    { id: 1, path: '/opt/app', access: 'permitido', note: 'Proyecto principal' },
+    { id: 2, path: '/var/log', access: 'lectura', note: 'Solo leer logs' },
+    { id: 3, path: '/opt/app/.env', access: 'preguntar', note: 'Secretos de la app' },
+    { id: 4, path: '~/.ssh', access: 'bloqueado', note: 'Claves privadas' },
+    { id: 5, path: '/etc/shadow', access: 'bloqueado', note: 'Contraseñas del sistema' },
+    { id: 6, path: '/etc', access: 'preguntar', note: 'Configuración del sistema' }
+  ];
   var agentApprovals = [
     { id: 1, at: Date.now() - 240000, cmd: 'docker restart web', decision: 'permitido una vez', by: 'Tú' },
     { id: 2, at: Date.now() - 7200000, cmd: 'docker rm -f db', decision: 'denegado', by: 'Tú' },
@@ -674,6 +682,21 @@
     removeRule: function (id) {
       agentRules = agentRules.filter(function (r) { return r.id !== id; });
       return agent.rules();
+    },
+    paths: function () { return agentPaths.slice(); },
+    addPath: function (path, access, note) {
+      if (!path || path[0] !== '/' && path.indexOf('~/') !== 0) throw new Error('La ruta debe empezar con / o ~/');
+      agentPaths.push({ id: Date.now(), path: path, access: access, note: note || '' });
+      return agent.paths();
+    },
+    setPathAccess: function (id, access) {
+      var p = agentPaths.find(function (x) { return x.id === id; });
+      if (p) p.access = access;
+      return agent.paths();
+    },
+    removePath: function (id) {
+      agentPaths = agentPaths.filter(function (p) { return p.id !== id; });
+      return agent.paths();
     },
     approvals: function () { return agentApprovals.slice(); },
     revokeApproval: function (id) {
