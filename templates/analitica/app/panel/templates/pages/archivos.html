@@ -28,7 +28,7 @@
     if (window.ThowiEditor) return Promise.resolve();
     return new Promise(function (resolve, reject) {
       var s = document.createElement('script');
-      s.src = '/kit/assets/editor.js?v=0.3.18';
+      s.src = '/kit/assets/editor.js?v=0.3.19';
       s.onload = resolve;
       s.onerror = function () { reject(new Error('No se pudo cargar el editor. Recarga la página.')); };
       document.head.appendChild(s);
@@ -72,6 +72,42 @@
       return api('/archivos/datos?path=' + encodeURIComponent(path));
     },
     onUpload: function (files, path) { return uploadFiles(files, path); },
+    onDownloadZip: function (files) {
+      fetch('/archivos/zip', {
+        method: 'POST',
+        headers: { 'X-CSRF-TOKEN': csrf, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paths: files.map(function (f) { return f.path; }) })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('No se pudo crear el ZIP.');
+        return r.blob();
+      }).then(function (blob) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'archivos.zip';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      }).catch(fail);
+    },
+    onMove: function (files) {
+      return api('/archivos/carpetas').then(function (d) {
+        var options = '<option value="">Mi carpeta (raíz)</option>' + d.folders.map(function (folder) {
+          return '<option value="' + folder.replace(/"/g, '&quot;') + '">' + folder + '</option>';
+        }).join('');
+        return ThowiModal.form({
+          title: files.length > 1 ? 'Mover ' + files.length + ' elementos a…' : 'Mover ' + files[0].name + ' a…',
+          confirmText: 'Mover',
+          bodyHTML: '<label class="form-label" for="fDest">Carpeta destino</label>' +
+            '<select class="form-select" id="fDest" name="dest">' + options + '</select>'
+        }).then(function (v) {
+          if (!v) return;
+          return post('/archivos/mover', {
+            paths: files.map(function (f) { return f.path; }), dest: v.dest
+          }).then(function (r) {
+            ThowiModal.toast(r.moved === 1 ? '1 elemento movido.' : r.moved + ' elementos movidos.');
+          });
+        });
+      }).catch(fail);
+    },
     onCreateFile: function () { create(false); },
     onCreateFolder: function () { create(true); },
     thumbUrl: downloadUrl,

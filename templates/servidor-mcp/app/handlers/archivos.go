@@ -9,6 +9,7 @@ package handlers
 // guarda, se lista, se descarga y se edita como texto.
 
 import (
+	"archive/zip"
 	"bytes"
 	"encoding/json"
 	"fmt"
@@ -230,7 +231,9 @@ type fileAction struct {
 	Name    string `json:"name"`
 	NewName string `json:"newName"`
 	Dir     bool   `json:"dir"`
-	Content string `json:"content"`
+	Content string   `json:"content"`
+	Paths   []string `json:"paths"`
+	Dest    string   `json:"dest"`
 }
 
 func decodeFileAction(r *web.Request) fileAction {
@@ -500,4 +503,116 @@ func MyFileUpload(r *web.Request) *web.Response {
 		saved = append(saved, filepath.Base(target))
 	}
 	return web.JSON(map[string]any{"ok": true, "saved": saved})
+}
+// MyFoldersList devuelve todas las carpetas del usuario (para Mover a).
+func MyFoldersList(r *web.Request) *web.Response {
+	_, root, fail := filesContext(r)
+	if fail != nil {
+		return fail
+	}
+	folders := []string{}
+	_ = filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
+		if err != nil || !d.IsDir() || p == root {
+			return nil
+		}
+		rel, _ := filepath.Rel(root, p)
+		folders = append(folders, filepath.ToSlash(rel))
+		return nil
+	})
+	sort.Strings(folders)
+	return web.JSON(map[string]any{"folders": folders})
+}
+
+// MyFilesMove mueve archivos/carpetas a otra carpeta ("" = raíz).
+// Conflictos de nombre se resuelven con sufijo " (1)".
+func MyFilesMove(r *web.Request) *web.Response {
+	_, root, fail := filesContext(r)
+	if fail != nil {
+		return fail
+	}
+	a := decodeFileAction(r)
+	destAbs, destClean, err := resolveFilePath(root, a.Dest)
+	if err != nil {
+		return kitJSONError(400, "Carpeta destino no válida.")
+	}
+	if info, err := os.Stat(destAbs); err != nil || !info.IsDir() {
+		return kitJSONError(404, "La carpeta destino ya no existe.")
+	}
+	moved := 0
+	for _, p := range a.Paths {
+		abs, clean, err := resolveFilePath(root, p)
+		if err != nil || clean == "" {
+			continue
+		}
+		if destClean == clean || strings.HasPrefix(destClean, clean+"/") {
+			continue // no mover una carpeta dentro de sí misma
+		}
+		if filepath.Dir(clean) == destClean || (filepath.Dir(clean) == "." && destClean == "") {
+			continue // ya está ahí
+		}
+		target := filepath.Join(destAbs, filepath.Base(abs))
+		if _, err := os.Stat(target); err == nil {
+			ext := filepath.Ext(target)
+			stem := strings.TrimSuffix(target, ext)
+			for i := 1; ; i++ {
+				candidate := fmt.Sprintf("%s (%d)%s", stem, i, ext)
+				if _, err := os.Stat(candidate); os.IsNotExist(err) {
+					target = candidate
+					break
+				}
+			}
+		}
+		if err := os.Rename(abs, target); err == nil {
+			moved++
+		}
+	}
+	return web.JSON(map[string]any{"ok": true, "moved": moved})
+}
+
+// MyFilesZip descarga varios archivos/carpetas como un ZIP.
+func MyFilesZip(r *web.Request) *web.Response {
+	_, root, fail := filesContext(r)
+	if fail != nil {
+		return fail
+	}
+	a := decodeFileAction(r)
+	if len(a.Paths) == 0 {
+		return kitJSONError(400, "Nada seleccionado.")
+	}
+	var buf bytes.Buffer
+	zw := zip.NewWriter(&buf)
+	added := 0
+	for _, p := range a.Paths {
+		abs, clean, err := resolveFilePath(root, p)
+		if err != nil || clean == "" {
+			continue
+		}
+		base := filepath.Base(abs)
+		_ = filepath.WalkDir(abs, func(path string, d os.DirEntry, err error) error {
+			if err != nil || d.IsDir() {
+				return nil
+			}
+			rel, _ := filepath.Rel(abs, path)
+			name := base
+			if rel != "." {
+				name = filepath.Join(base, rel)
+			}
+			w, err := zw.Create(filepath.ToSlash(name))
+			if err != nil {
+				return nil
+			}
+			f, err := os.Open(path)
+			if err != nil {
+				return nil
+			}
+			_, _ = io.Copy(w, f)
+			f.Close()
+			added++
+			return nil
+		})
+	}
+	if err := zw.Close(); err != nil || added == 0 {
+		return kitJSONError(500, "No se pudo crear el ZIP.")
+	}
+	return web.Attachment("archivos.zip", bytes.NewReader(buf.Bytes()))
 }

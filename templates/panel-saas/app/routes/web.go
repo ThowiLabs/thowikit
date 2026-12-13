@@ -101,6 +101,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/archivos/renombrar", handlers.MyFileRename)
 		route.Post("/archivos/eliminar", handlers.MyFileDelete)
 		route.Post("/archivos/copiar", handlers.MyFileCopy)
+		route.Get("/archivos/carpetas", handlers.MyFoldersList)
+		route.Post("/archivos/mover", handlers.MyFilesMove)
+		route.Post("/archivos/zip", handlers.MyFilesZip)
 
 		// ThowiKit: servidor, terminal, plantillas y componentes (solo admin).
 		route.Get("/servidor", handlers.AdminPage("servidor"))

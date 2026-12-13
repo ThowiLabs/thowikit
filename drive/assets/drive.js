@@ -118,6 +118,7 @@
     upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
     newFile: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="M9 15h6"/>',
     newFolder: '<path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+    move: '<path d="M5 9l-3 3 3 3"/><path d="M9 5l3-3 3 3"/><path d="M15 19l-3 3-3-3"/><path d="M19 9l3 3-3 3"/><path d="M2 12h20"/><path d="M12 2v20"/>',
     archive: '<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>'
   };
   var EXT_ICON = [
@@ -156,6 +157,7 @@
     var view = 'grid';
     try { view = localStorage.getItem('thowi-drive-view') || 'grid'; } catch (e) {}
     var query = '';
+    var lastClicked = null;
 
     el.innerHTML = '<div class="tk-drive">' +
       '<div class="tk-drive-bar">' +
@@ -280,6 +282,10 @@
         '<button type="button" class="tk-drive-act" data-sel="share" title="Compartir no está disponible" disabled>' + svg(I.share, 19) + '</button>' +
         (one && !one.dir && (opts.onDownload || opts.downloadUrl)
           ? '<button type="button" class="tk-drive-act" data-sel="download" title="Descargar">' + svg(I.download, 19) + '</button>' : '') +
+        (!one && opts.onDownloadZip
+          ? '<button type="button" class="tk-drive-act" data-sel="zip" title="Descargar como ZIP">' + svg(I.archive, 19) + '</button>' : '') +
+        (opts.onMove
+          ? '<button type="button" class="tk-drive-act" data-sel="move" title="Mover a…">' + svg(I.move, 19) + '</button>' : '') +
         (one && opts.onRename
           ? '<button type="button" class="tk-drive-act" data-sel="rename" title="Cambiar nombre">' + svg(I.rename, 19) + '</button>' : '') +
         (opts.onDelete
@@ -334,14 +340,24 @@
       closeMenu();
       menuEl = document.createElement('div');
       menuEl.className = 'tk-drive-menu';
+      var sel = selectedFiles();
+      var multi = sel.length > 1 && selected.has(f.path);
       var rows = [];
+      if (multi) {
+        if (opts.onDownloadZip) rows.push(['zip', I.archive, 'Descargar como ZIP', '']);
+        if (opts.onMove) rows.push(['move', I.move, 'Mover a…', '']);
+        rows.push(['share', I.share, 'Compartir', 'disabled']);
+        if (opts.onDelete) { rows.push(['-', '', '', '']); rows.push(['delete', I.trash, 'Eliminar ' + sel.length + ' elementos', 'danger']); }
+      } else {
       rows.push(['open', I.open, f.dir ? 'Abrir carpeta' : 'Abrir', '']);
       if (!f.dir && (opts.onDownload || opts.downloadUrl)) rows.push(['download', I.download, 'Descargar', '']);
       if (opts.onRename) rows.push(['rename', I.rename, 'Cambiar nombre', '']);
       if (opts.onCopy) rows.push(['copy', I.copy, 'Crear una copia', '']);
       rows.push(['share', I.share, 'Compartir', 'disabled']);
       rows.push(['info', I.info, f.dir ? 'Información de la carpeta' : 'Información del archivo', '']);
+      if (opts.onMove) rows.push(['move', I.move, 'Mover a…', '']);
       if (opts.onDelete) { rows.push(['-', '', '', '']); rows.push(['delete', I.trash, 'Eliminar', 'danger']); }
+      }
       menuEl.innerHTML = rows.map(function (r) {
         if (r[0] === '-') return '<hr>';
         return '<button type="button" data-act="' + r[0] + '" class="' + (r[3] === 'danger' ? 'danger' : '') + '"' +
@@ -362,7 +378,9 @@
         if (b.dataset.act === 'rename') rename(f);
         if (b.dataset.act === 'copy') Promise.resolve(opts.onCopy(f)).then(refresh);
         if (b.dataset.act === 'info') info(f);
-        if (b.dataset.act === 'delete') removeFiles([f]);
+        if (b.dataset.act === 'delete') removeFiles(multi ? sel : [f]);
+        if (b.dataset.act === 'zip') opts.onDownloadZip(sel);
+        if (b.dataset.act === 'move') Promise.resolve(opts.onMove(multi ? sel : [f])).then(refresh);
       });
     }
 
@@ -443,10 +461,19 @@
       var f = byPath(card.dataset.path);
       if (ev.ctrlKey || ev.metaKey) {
         if (selected.has(f.path)) selected.delete(f.path); else selected.add(f.path);
-      } else {
-        selected.clear(); selected.add(f.path);
+        lastClicked = f.path;
+        paintSelection();
+      } else if (ev.shiftKey && lastClicked) {
+        var paths = items.map(function (i) { return i.path; });
+        var a = paths.indexOf(lastClicked), b = paths.indexOf(f.path);
+        if (a >= 0 && b >= 0) {
+          for (var i = Math.min(a, b); i <= Math.max(a, b); i++) selected.add(paths[i]);
+          paintSelection();
+        }
+      } else if (selected.size) {
+        selected.clear();
+        paintSelection();
       }
-      paintSelection();
     });
     bodyEl.addEventListener('dblclick', function (ev) {
       var card = ev.target.closest('[data-path]');
@@ -457,7 +484,6 @@
       if (!card) { ev.preventDefault(); openEmptyMenu(ev.clientX, ev.clientY); return; }
       ev.preventDefault();
       var f = byPath(card.dataset.path);
-      if (!selected.has(f.path)) { selected.clear(); selected.add(f.path); paintSelection(); }
       openMenu(f, ev.clientX, ev.clientY);
     });
     bodyEl.addEventListener('keydown', function (ev) {
@@ -491,6 +517,8 @@
       if (b.dataset.sel === 'download' && files[0]) download(files[0]);
       if (b.dataset.sel === 'rename' && files[0]) rename(files[0]);
       if (b.dataset.sel === 'delete') removeFiles(files);
+      if (b.dataset.sel === 'zip') opts.onDownloadZip(files);
+      if (b.dataset.sel === 'move') Promise.resolve(opts.onMove(files)).then(refresh);
     });
 
     refresh();
