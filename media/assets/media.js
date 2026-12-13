@@ -18,6 +18,13 @@
 
   var CSS = [
     '.tk-media-back{position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(4px);z-index:1210;display:flex;align-items:center;justify-content:center;padding:18px}',
+    '.tk-media-back.max{padding:0}',
+    '.tk-media-win.max{width:100%;height:100dvh;max-height:none;border:0;border-radius:0}',
+    '.tk-media-body{display:flex;flex-direction:column;flex:1;min-height:0}',
+    '.tk-media-win.max .tk-img-stage{flex:1}',
+    '.tk-media-win.max .tk-img-stage img{max-height:100%}',
+    '.tk-media-win.max .tk-video{flex:1;display:flex;align-items:center}',
+    '.tk-media-win.max .tk-video video{max-height:calc(100dvh - 118px)}',
     '.tk-media-win{width:min(1060px,100%);max-height:92vh;display:flex;flex-direction:column;background:#0b0b0d;border:1px solid #34343b;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.65);color:#f5f5f7}',
     '.tk-media-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#131316;border-bottom:1px solid #232328;font-size:14px}',
     '.tk-media-title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
@@ -92,6 +99,10 @@
       document.removeEventListener('keydown', onKey);
       back.remove();
     }
+    addBtn('⛶', 'Extender a toda la pantalla', function () {
+      back.classList.toggle('max');
+      back.querySelector('.tk-media-win').classList.toggle('max');
+    });
     function onKey(ev) { if (ev.key === 'Escape') close(); }
     document.addEventListener('keydown', onKey);
     back.addEventListener('mousedown', function (ev) { if (ev.target === back) close(); });
@@ -122,27 +133,66 @@
     sh.addBtn('−', 'Alejar', function () { zoom(1 / 1.25); });
     sh.addBtn('+', 'Acercar', function () { zoom(1.25); });
     sh.addBtn('⟳', 'Girar', function () { rot = (rot + 90) % 360; paint(); });
-    sh.addBtn('⛶', 'Pantalla completa', function () {
-      if (stage.requestFullscreen) stage.requestFullscreen();
-    });
     if (opts.download !== false) sh.addBtn('⬇', 'Descargar', null, opts.src);
     sh.addBtn('✕', 'Cerrar', sh.close);
     stage.addEventListener('wheel', function (ev) {
-      ev.preventDefault(); zoom(ev.deltaY < 0 ? 1.12 : 1 / 1.12);
+      ev.preventDefault();
+      var f = Math.exp(-ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0016));
+      var r = stage.getBoundingClientRect();
+      var cx = ev.clientX - r.left - r.width / 2;
+      var cy = ev.clientY - r.top - r.height / 2;
+      var next = Math.min(8, Math.max(0.1, scale * f));
+      var k = next / scale;
+      tx = cx - (cx - tx) * k;
+      ty = cy - (cy - ty) * k;
+      scale = next;
+      paint();
     }, { passive: false });
     stage.addEventListener('dblclick', function () {
       scale = scale > 1 ? 1 : 2; tx = ty = 0; paint();
     });
-    var drag = null;
+    var pointers = new Map();
+    var drag = null, pinch = null;
     stage.addEventListener('pointerdown', function (ev) {
-      drag = { x: ev.clientX - tx, y: ev.clientY - ty };
+      pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
       stage.setPointerCapture(ev.pointerId);
+      if (pointers.size === 1) drag = { x: ev.clientX - tx, y: ev.clientY - ty };
+      if (pointers.size === 2) {
+        var pts = Array.from(pointers.values());
+        pinch = { d: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), scale: scale, tx: tx, ty: ty,
+                  mx: (pts[0].x + pts[1].x) / 2, my: (pts[0].y + pts[1].y) / 2 };
+        drag = null;
+      }
     });
     stage.addEventListener('pointermove', function (ev) {
-      if (!drag) return;
-      tx = ev.clientX - drag.x; ty = ev.clientY - drag.y; paint();
+      if (!pointers.has(ev.pointerId)) return;
+      pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (pinch && pointers.size === 2) {
+        var pts = Array.from(pointers.values());
+        var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        var mx = (pts[0].x + pts[1].x) / 2, my = (pts[0].y + pts[1].y) / 2;
+        var r = stage.getBoundingClientRect();
+        var cx = pinch.mx - r.left - r.width / 2;
+        var cy = pinch.my - r.top - r.height / 2;
+        scale = Math.min(8, Math.max(0.1, pinch.scale * d / pinch.d));
+        var k = scale / pinch.scale;
+        tx = cx - (cx - pinch.tx) * k + (mx - pinch.mx);
+        ty = cy - (cy - pinch.ty) * k + (my - pinch.my);
+        paint();
+      } else if (drag) {
+        tx = ev.clientX - drag.x; ty = ev.clientY - drag.y; paint();
+      }
     });
-    stage.addEventListener('pointerup', function () { drag = null; });
+    function endPointer(ev) {
+      pointers.delete(ev.pointerId);
+      if (pointers.size < 2) pinch = null;
+      if (pointers.size === 1) {
+        var pt = Array.from(pointers.values())[0];
+        drag = { x: pt.x - tx, y: pt.y - ty };
+      } else drag = null;
+    }
+    stage.addEventListener('pointerup', endPointer);
+    stage.addEventListener('pointercancel', endPointer);
     paint();
     return { close: sh.close };
   }

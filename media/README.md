@@ -16,8 +16,10 @@ desde un CDN.
 </script>
 ```
 
-Imagen: zoom con rueda y botones, arrastrar para mover, doble clic
-para acercar, girar, pantalla completa y descargar.
+Imagen: zoom con rueda del mouse, pellizco de touchpad (ctrl+rueda)
+y gesto de dos dedos en Android, arrastrar para mover, doble clic
+para acercar, girar y descargar. Imagen y video tienen botón ⛶
+para extender la ventana a toda la pantalla, como el editor.
 Video: controles propios (play/pausa, barra de posición, tiempos,
 volumen, velocidad 0.5–2×, miniatura flotante PiP, pantalla
 completa), espacio pausa y flechas ±5 s. Esc o clic fuera cierra.
