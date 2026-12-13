@@ -849,8 +849,52 @@
     }
   };
 
+  var gitState = {
+    repos: [
+      { name: 'thowikit', path: '/workspace/thowikit', remote: 'github.com/ThowiLabs/thowikit', branch: 'main', ahead: 1, behind: 0 },
+      { name: 'musite', path: '/workspace/musite', remote: 'github.com/ThowiLabs/musite', branch: 'main', ahead: 0, behind: 2 },
+      { name: 'openthowilabs-mcp', path: '/workspace/openthowilabs-mcp', remote: 'github.com/ThowiLabs/openthowilabs-mcp', branch: 'piloto/musite-ai', ahead: 3, behind: 0 }
+    ],
+    branches: [
+      { name: 'main', current: true, ahead: 1, behind: 0, last: 'hace 12 min' },
+      { name: 'piloto/musite-ai', current: false, ahead: 3, behind: 5, last: 'ayer' },
+      { name: 'feature/cliente-git', current: false, ahead: 0, behind: 1, last: 'hace 2 días' },
+      { name: 'fix/terminal-movil', current: false, ahead: 0, behind: 0, last: 'hace 5 días' }
+    ],
+    changes: [
+      { path: 'richeditor/assets/richeditor.js', status: 'modificado', staged: true, add: 84, del: 21, diff: '@@ -120,7 +120,9 @@\n-    background:#fff;\n+    background:#131316;\n+    color:#f5f5f7;' },
+      { path: 'templates/servidor-admin/app/panel/templates/pages/cms-editor.html', status: 'modificado', staged: false, add: 32, del: 8, diff: '@@ -8,6 +8,8 @@\n-  .cmsed-canvas{width:100%}\n+  .cmsed-canvas{width:100%;max-width:none;padding:0}' },
+      { path: 'git/assets/git.js', status: 'nuevo', staged: false, add: 210, del: 0, diff: '@@ -0,0 +1,4 @@\n+(function () {\n+  // Cliente Git simulado\n+})();' },
+      { path: 'docs/ci.yml.example', status: 'eliminado', staged: false, add: 0, del: 18, diff: '@@ -1,3 +0,0 @@\n-- name: CI\n-  on: [push]' }
+    ],
+    commits: [
+      { hash: '5552857', msg: 'Medios y ajustes SEO en el editor CMS', author: 'ThowiLabs', when: 'hace 12 min', refs: 'HEAD → main' },
+      { hash: '54211ef', msg: 'Editor Gutenberg en modo oscuro', author: 'ThowiLabs', when: 'hace 20 min', refs: '' },
+      { hash: '4ffc677', msg: 'Editor sin el límite del main anidado', author: 'ThowiLabs', when: 'hace 24 min', refs: '' },
+      { hash: 'd2b539a', msg: 'Editor con el aspecto visual de WordPress/Gutenberg', author: 'ThowiLabs', when: 'hace 1 h', refs: 'origin/main' },
+      { hash: 'b793075', msg: 'Editor de bloques estilo Gutenberg completo', author: 'ThowiLabs', when: 'hace 2 h', refs: '' },
+      { hash: 'e022b20', msg: 'Editor sin el límite de 1180px del contenido', author: 'ThowiLabs', when: 'ayer', refs: 'tag: v0.3.30' }
+    ]
+  };
+  var git = {
+    state: function () { return JSON.parse(JSON.stringify(gitState)); },
+    stage: function (path, staged) { gitState.changes.forEach(function (c) { if (c.path === path) c.staged = staged; }); return this.state(); },
+    commit: function (msg) {
+      var staged = gitState.changes.filter(function (c) { return c.staged; });
+      if (!msg || !staged.length) throw new Error('Escribe un mensaje y prepara al menos un cambio.');
+      gitState.changes = gitState.changes.filter(function (c) { return !c.staged; });
+      gitState.commits.unshift({ hash: Math.random().toString(16).slice(2, 9), msg: msg, author: 'ThowiLabs', when: 'ahora', refs: 'HEAD → main' });
+      if (gitState.commits[1]) gitState.commits[1].refs = '';
+      gitState.repos[0].ahead += 1;
+      return this.state();
+    },
+    checkout: function (branch) { gitState.branches.forEach(function (b) { b.current = b.name === branch; }); gitState.repos[0].branch = branch; return this.state(); },
+    push: function () { gitState.repos[0].ahead = 0; return this.state(); },
+    pull: function () { gitState.repos[0].behind = 0; return this.state(); }
+  };
+
   window.ThowiSim = {
     snapshot: snapshot, liveTick: liveTick,
-    firewall: firewall, processes: processes, honeypot: honeypot, logs: logs, cron: cron, files: files, backups: backups, uptime: uptime, domains: domains, database: database, queue: queue, sshkeys: sshkeys, sysusers: sysusers, network: network, updates: updates, webhooks: webhooks, env: env, agent: agent, cms: cms
+    firewall: firewall, processes: processes, honeypot: honeypot, logs: logs, cron: cron, files: files, backups: backups, uptime: uptime, domains: domains, database: database, queue: queue, sshkeys: sshkeys, sysusers: sysusers, network: network, updates: updates, webhooks: webhooks, env: env, agent: agent, cms: cms, git: git
   };
 })();

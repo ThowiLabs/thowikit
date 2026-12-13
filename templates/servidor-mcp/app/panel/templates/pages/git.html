@@ -1,0 +1,108 @@
+{{define "content"}}
+<script src="/kit/assets/simulator.js?v=0.3.38"></script>
+<style>
+  .git-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+  .git-grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}
+  @media(max-width:1000px){.git-grid{grid-template-columns:1fr}}
+  .git-file{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;color:#f5f5f7;padding:10px;border-radius:10px;cursor:pointer}
+  .git-file:hover,.git-file.on{background:#1d1d20}
+  .git-diff{background:#000;border:1px solid #2e2e33;border-radius:12px;padding:16px;overflow:auto;font-size:13px;line-height:1.65;white-space:pre}
+  .git-diff .add{color:#30d158}.git-diff .del{color:#ff6961}.git-diff .hunk{color:#2997ff}
+  .git-commit{display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid #232328}
+  .git-dot{width:10px;height:10px;border-radius:50%;background:#2997ff;margin-top:6px;flex:none;box-shadow:0 0 0 4px rgba(41,151,255,.15)}
+</style>
+<div class="git-top">
+  <select class="form-control" id="gitRepo" style="max-width:280px" aria-label="Repositorio"></select>
+  <span class="tk-chip info" id="gitBranchChip"></span>
+  <span class="tk-chip" id="gitSyncChip"></span>
+  <span class="tk-chip">simulado en JS</span>
+  <span class="ms-auto d-flex gap-2">
+    <button class="btn btn-ghost btn-sm" type="button" id="gitPull">Pull</button>
+    <button class="btn btn-primary btn-sm" type="button" id="gitPush">Push</button>
+  </span>
+</div>
+<div class="git-grid">
+  <section class="tk-card">
+    <h3 style="font-size:15px;margin:0 0 6px">Cambios</h3>
+    <p class="text-secondary" style="font-size:13px">Marca para preparar (stage) y haz commit.</p>
+    <div id="gitChanges"></div>
+    <input class="form-control mt-3" id="gitMsg" placeholder="Mensaje del commit">
+    <button class="btn btn-primary w-100 mt-2" type="button" id="gitCommit">Hacer commit</button>
+    <h3 style="font-size:15px;margin:26px 0 8px">Ramas</h3>
+    <div id="gitBranches"></div>
+  </section>
+  <div>
+    <section class="tk-card mb-3">
+      <h3 style="font-size:15px;margin:0 0 12px" id="gitDiffTitle">Diff</h3>
+      <div class="git-diff" id="gitDiff">Selecciona un archivo cambiado.</div>
+    </section>
+    <section class="tk-card">
+      <h3 style="font-size:15px;margin:0 0 8px">Historial de commits</h3>
+      <div id="gitCommits"></div>
+    </section>
+  </div>
+</div>
+<script>
+(function () {
+  function el(i) { return document.getElementById(i); }
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  var selected = null;
+  function paint() {
+    var st = ThowiSim.git.state();
+    var repo = st.repos[0];
+    el('gitRepo').innerHTML = st.repos.map(function (r) {
+      return '<option>' + esc(r.name) + ' · ' + esc(r.remote) + '</option>';
+    }).join('');
+    el('gitBranchChip').textContent = '⎇ ' + repo.branch;
+    el('gitSyncChip').textContent = '↑' + repo.ahead + ' por subir · ↓' + repo.behind + ' por bajar';
+    el('gitChanges').innerHTML = st.changes.length ? st.changes.map(function (c) {
+      var chip = c.status === 'nuevo' ? 'ok' : c.status === 'eliminado' ? 'danger' : 'warn';
+      return '<div class="git-file' + (selected === c.path ? ' on' : '') + '" data-file="' + esc(c.path) + '">' +
+        '<input type="checkbox" data-stage="' + esc(c.path) + '"' + (c.staged ? ' checked' : '') + ' aria-label="Preparar ' + esc(c.path) + '">' +
+        '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px">' + esc(c.path) + '</span>' +
+        '<span class="tk-chip ' + chip + '">' + c.status + '</span>' +
+        '<span style="font-size:12px"><span style="color:#30d158">+' + c.add + '</span> <span style="color:#ff6961">−' + c.del + '</span></span></div>';
+    }).join('') : '<p class="text-secondary">Sin cambios. Árbol limpio.</p>';
+    el('gitBranches').innerHTML = st.branches.map(function (b) {
+      return '<div class="d-flex align-items-center gap-2 py-2" style="border-bottom:1px solid #232328">' +
+        '<span style="flex:1;font-size:14px">' + (b.current ? '<strong>' + esc(b.name) + '</strong> <span class="tk-chip info">actual</span>' : esc(b.name)) +
+        '<br><span class="text-secondary" style="font-size:12px">↑' + b.ahead + ' ↓' + b.behind + ' · ' + b.last + '</span></span>' +
+        (b.current ? '' : '<button class="btn btn-ghost btn-sm" type="button" data-checkout="' + esc(b.name) + '">Cambiar</button>') + '</div>';
+    }).join('');
+    el('gitCommits').innerHTML = st.commits.map(function (c) {
+      return '<div class="git-commit"><span class="git-dot"></span><div style="flex:1;min-width:0">' +
+        '<div style="font-size:14.5px">' + esc(c.msg) + (c.refs ? ' <span class="tk-chip info">' + esc(c.refs) + '</span>' : '') + '</div>' +
+        '<div class="text-secondary" style="font-size:12.5px"><code>' + c.hash + '</code> · ' + esc(c.author) + ' · ' + c.when + '</div></div></div>';
+    }).join('');
+    var cur = st.changes.find(function (c) { return c.path === selected; });
+    if (cur) {
+      el('gitDiffTitle').textContent = cur.path;
+      el('gitDiff').innerHTML = cur.diff.split('\n').map(function (line) {
+        var cls = line.indexOf('+') === 0 ? 'add' : line.indexOf('-') === 0 ? 'del' : line.indexOf('@@') === 0 ? 'hunk' : '';
+        return '<span class="' + cls + '">' + esc(line) + '</span>';
+      }).join('\n');
+    }
+  }
+  document.addEventListener('click', function (ev) {
+    var file = ev.target.closest('[data-file]');
+    if (file && !ev.target.closest('[data-stage]')) { selected = file.dataset.file; paint(); }
+    var co = ev.target.closest('[data-checkout]');
+    if (co) { ThowiSim.git.checkout(co.dataset.checkout); ThowiModal.toast('Rama ' + co.dataset.checkout + ' activa.'); paint(); }
+  });
+  document.addEventListener('change', function (ev) {
+    var st = ev.target.closest('[data-stage]');
+    if (st) { ThowiSim.git.stage(st.dataset.stage, st.checked); }
+  });
+  el('gitCommit').addEventListener('click', function () {
+    try {
+      ThowiSim.git.commit(el('gitMsg').value.trim());
+      el('gitMsg').value = ''; selected = null;
+      ThowiModal.toast('Commit creado.'); paint();
+    } catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
+  });
+  el('gitPush').addEventListener('click', function () { ThowiSim.git.push(); ThowiModal.toast('Push completado.'); paint(); });
+  el('gitPull').addEventListener('click', function () { ThowiSim.git.pull(); ThowiModal.toast('Pull completado.'); paint(); });
+  paint();
+})();
+</script>
+{{end}}

@@ -199,6 +199,7 @@ var pageList = []PageDef{
 	{Key: "agente-permisos", File: "agente-permisos.html", Title: "Permisos del agente", Active: "agente-permisos", Breadcrumb: "Agente", Eyebrow: "Agente", Heading: "Permisos del agente", Subheading: "Autonomía, políticas y aprobaciones de tu agente."},
 	{Key: "agente-contenedores", File: "agente-contenedores.html", Title: "Contenedores", Active: "agente-contenedores", Breadcrumb: "Agente", Eyebrow: "Agente", Heading: "Contenedores", Subheading: "Contenedores e imágenes que administra tu agente."},
 	{Key: "agente-sesiones", File: "agente-sesiones.html", Title: "Sesiones del agente", Active: "agente-sesiones", Breadcrumb: "Agente", Eyebrow: "Agente", Heading: "Sesiones del agente", Subheading: "Sesiones activas y tokens con alcances."},
+	{Key: "git", File: "git.html", Title: "Git", Active: "git", Breadcrumb: "Git", Eyebrow: "Desarrollo", Heading: "Cliente Git", Subheading: "Cambios, commits y ramas del proyecto."},
 	{Key: "cms-entradas", File: "cms-entradas.html", Title: "Entradas", Active: "cms-entradas", Breadcrumb: "CMS", Eyebrow: "CMS", Heading: "Entradas", Subheading: "Artículos del blog: borrador o publicado."},
 	{Key: "cms-paginas", File: "cms-paginas.html", Title: "Páginas", Active: "cms-paginas", Breadcrumb: "CMS", Eyebrow: "CMS", Heading: "Páginas", Subheading: "Páginas fijas del sitio."},
 	{Key: "cms-categorias", File: "cms-categorias.html", Title: "Categorías", Active: "cms-categorias", Breadcrumb: "CMS", Eyebrow: "CMS", Heading: "Categorías", Subheading: "Categorías de las entradas."},

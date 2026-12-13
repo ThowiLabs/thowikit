@@ -92,6 +92,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/agente/permisos", handlers.Page("agente-permisos"))
 		route.Get("/agente/contenedores", handlers.Page("agente-contenedores"))
 		route.Get("/agente/sesiones", handlers.Page("agente-sesiones"))
+		route.Get("/git", handlers.Page("git"))
 		route.Get("/cms/entradas", handlers.Page("cms-entradas"))
 		route.Get("/cms/paginas", handlers.Page("cms-paginas"))
 		route.Get("/cms/categorias", handlers.Page("cms-categorias"))
