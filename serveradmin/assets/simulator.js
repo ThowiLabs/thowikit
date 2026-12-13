@@ -773,6 +773,28 @@
     { id: 2, name: 'Guías', slug: 'guias' },
     { id: 3, name: 'Sin categoría', slug: 'sin-categoria' }
   ];
+  var cmsTags = [
+    { id: 1, name: 'tecnología', slug: 'tecnologia', count: 12 },
+    { id: 2, name: 'inteligencia artificial', slug: 'ia', count: 8 },
+    { id: 3, name: 'local', slug: 'local', count: 21 },
+    { id: 4, name: 'deportes', slug: 'deportes', count: 5 }
+  ];
+  var cmsMedia = [
+    { id: 1, name: 'portada-ciudad.jpg', kind: 'imagen', size: '482 KB', when: 'hoy', url: 'https://picsum.photos/seed/noticia1/600/400' },
+    { id: 2, name: 'conferencia.mp4', kind: 'video', size: '18 MB', when: 'ayer', url: 'https://picsum.photos/seed/noticia2/600/400' },
+    { id: 3, name: 'mercado.jpg', kind: 'imagen', size: '356 KB', when: 'ayer', url: 'https://picsum.photos/seed/noticia3/600/400' },
+    { id: 4, name: 'grafica-ventas.png', kind: 'imagen', size: '121 KB', when: 'hace 2 días', url: 'https://picsum.photos/seed/noticia4/600/400' }
+  ];
+  var cmsComments = [
+    { id: 1, author: 'María G.', post: 'Bienvenidos al nuevo sitio', text: 'Excelente nota, muy clara.', status: 'aprobado', when: 'hace 1 h' },
+    { id: 2, author: 'Anónimo', post: 'Bienvenidos al nuevo sitio', text: 'Compra seguidores baratos aquí', status: 'pendiente', when: 'hace 2 h' },
+    { id: 3, author: 'Luis R.', post: 'Segunda entrada', text: '¿Habrá segunda parte?', status: 'pendiente', when: 'ayer' }
+  ];
+  var cmsAuthors = [
+    { id: 1, name: 'Yahir', role: 'Administrador', posts: 24, email: 'yahir@ejemplo.com' },
+    { id: 2, name: 'Redacción', role: 'Editor', posts: 58, email: 'redaccion@ejemplo.com' },
+    { id: 3, name: 'Agente IA', role: 'Autor', posts: 112, email: 'agente@ejemplo.com' }
+  ];
   var cmsMenu = [
     { id: 1, label: 'Inicio', url: '/' },
     { id: 2, label: 'Blog', url: '/blog' },
@@ -825,6 +847,10 @@
     posts: cmsCrud(cmsPosts),
     pages: cmsCrud(cmsPages),
     categories: cmsCrud(cmsCategories),
+    tags: cmsCrud(cmsTags),
+    media: cmsCrud(cmsMedia),
+    comments: cmsCrud(cmsComments),
+    authors: cmsCrud(cmsAuthors),
     menu: {
       list: function () { return cmsMenu.map(function (x) { return Object.assign({}, x); }); },
       add: function (label, url) {

@@ -1,0 +1,39 @@
+{{define "content"}}
+<script src="/kit/assets/simulator.js?v=0.3.41"></script>
+<div class="d-flex align-items-center gap-2 mb-3">
+  <span class="tk-chip info">simulado en JS</span>
+  <button class="btn btn-primary btn-sm ms-auto" type="button" id="cmsNew">Nuevo</button>
+</div>
+<section class="tk-card"><div id="cmsTable"></div></section>
+<script>
+(function () {
+  var store = ThowiSim.cms.media;
+  var cols = [['Archivo','name'],['Tipo','kind'],['Tamaño','size'],['Subido','when']];
+  var fields = [['name','Nombre','text'],['kind','Tipo','text']];
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  function paint() {
+    var rows = store.list();
+    document.getElementById('cmsTable').innerHTML =
+      '<table class="table"><thead><tr>' + cols.map(function(c){return '<th>'+c[0]+'</th>';}).join('') + '<th></th></tr></thead><tbody>' +
+      rows.map(function(r){
+        return '<tr>' + cols.map(function(c){return '<td>'+esc(r[c[1]])+'</td>';}).join('') +
+          '<td class="text-end"><button class="btn btn-ghost btn-sm" type="button" data-del="'+r.id+'">Eliminar</button></td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+  document.getElementById('cmsNew').addEventListener('click', function () {
+    ThowiModal.form({ title: 'Nuevo', confirmText: 'Crear',
+      bodyHTML: fields.map(function(f){
+        return '<label class="form-label" for="f_'+f[0]+'">'+f[1]+'</label><input class="form-control mb-3" id="f_'+f[0]+'" name="'+f[0]+'" type="'+f[2]+'" required>';
+      }).join('')
+    }).then(function(v){ if(v){ store.save(v); ThowiModal.toast('Creado.'); paint(); } });
+  });
+  document.addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-del]');
+    if(!b) return;
+    ThowiModal.confirm({ title:'Eliminar', message:'¿Eliminar este elemento?', danger:true, confirmText:'Eliminar' })
+      .then(function(ok){ if(ok){ store.remove(Number(b.dataset.del)); paint(); } });
+  });
+  paint();
+})();
+</script>
+{{end}}

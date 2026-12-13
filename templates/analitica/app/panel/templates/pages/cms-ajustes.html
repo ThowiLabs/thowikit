@@ -1,0 +1,31 @@
+{{define "content"}}
+<script src="/kit/assets/simulator.js?v=0.3.41"></script>
+<div class="mb-3"><span class="tk-chip info">simulado en JS</span></div>
+<section class="tk-card" style="max-width:720px">
+  <h3 style="font-size:16px;margin:0 0 16px">Ajustes del sitio de noticias</h3>
+  <label class="form-label" for="siteName">Nombre del sitio</label>
+  <input class="form-control mb-3" id="siteName" value="Noticias Thowi">
+  <label class="form-label" for="siteDesc">Descripción</label>
+  <input class="form-control mb-3" id="siteDesc" value="Noticias locales y tecnología">
+  <label class="form-label" for="siteLang">Idioma</label>
+  <select class="form-control mb-3" id="siteLang"><option>Español (México)</option><option>English</option></select>
+  <label class="form-label" for="siteTz">Zona horaria</label>
+  <select class="form-control mb-3" id="siteTz"><option>America/Mexico_City</option><option>UTC</option></select>
+  <h3 style="font-size:16px;margin:26px 0 16px">Publicación</h3>
+  <label class="form-label" for="siteComments">Comentarios</label>
+  <select class="form-control mb-3" id="siteComments"><option>Moderar antes de publicar</option><option>Publicar directo</option><option>Desactivados</option></select>
+  <label class="form-label" for="sitePerPage">Notas por página</label>
+  <input class="form-control mb-3" id="sitePerPage" type="number" value="12" min="1" max="100">
+  <h3 style="font-size:16px;margin:26px 0 16px">SEO</h3>
+  <label class="form-label" for="siteSeoTitle">Título SEO por defecto</label>
+  <input class="form-control mb-3" id="siteSeoTitle" value="Noticias Thowi | Local y tecnología">
+  <label class="form-label" for="siteIndex">Indexación</label>
+  <select class="form-control mb-4" id="siteIndex"><option>Indexar en buscadores</option><option>No indexar</option></select>
+  <button class="btn btn-primary" type="button" id="siteSave">Guardar ajustes</button>
+</section>
+<script>
+document.getElementById('siteSave').addEventListener('click', function () {
+  ThowiModal.toast('Ajustes guardados.');
+});
+</script>
+{{end}}
