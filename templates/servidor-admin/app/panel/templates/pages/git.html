@@ -1,44 +1,69 @@
 {{define "content"}}
-<script src="/kit/assets/simulator.js?v=0.3.39"></script>
+<script src="/kit/assets/simulator.js?v=0.3.40"></script>
 <style>
-  .gh{max-width:1012px;margin:0 auto}
-  .gh-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .gh{max-width:1012px;margin:0 auto;font-size:14px}
+  .gh-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .gh-head h2{font-size:20px;font-weight:400;margin:0}
-  .gh-head h2 a{color:#2997ff;text-decoration:none}
-  .gh-head h2 strong{font-weight:700}
-  .gh-desc{color:#a1a1a6;font-size:14px;margin:0 0 18px}
-  .gh-tabs{display:flex;gap:4px;border-bottom:1px solid #2e2e33;margin-bottom:20px;overflow-x:auto}
-  .gh-tabs button{background:none;border:0;color:#a1a1a6;padding:10px 14px;font-size:14px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
-  .gh-tabs button.on{color:#f5f5f7;font-weight:600;border-bottom-color:#ff9f0a}
-  .gh-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
-  .gh-box{border:1px solid #2e2e33;border-radius:12px;overflow:hidden}
-  .gh-row{display:flex;gap:12px;align-items:center;padding:11px 16px;border-bottom:1px solid #232328;font-size:14px}
+  .gh-head a{color:#2997ff;text-decoration:none}
+  .gh-head a:hover{text-decoration:underline}
+  .gh-label{border:1px solid #2e2e33;border-radius:999px;color:#a1a1a6;font-size:12px;padding:1px 8px}
+  .gh-desc{color:#a1a1a6;margin:8px 0 16px}
+  .gh-tabs{display:flex;gap:2px;border-bottom:1px solid #2e2e33;overflow-x:auto}
+  .gh-tabs button{background:none;border:0;color:#f5f5f7;padding:8px 12px;font-size:14px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;display:flex;gap:7px;align-items:center}
+  .gh-tabs button:hover{border-bottom-color:#3a3a40}
+  .gh-tabs button.on{font-weight:600;border-bottom-color:#ff9f0a}
+  .gh-count{background:#1d1d20;border-radius:999px;padding:0 7px;font-size:12px;color:#a1a1a6}
+  .gh-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:20px 0 14px}
+  .gh-btn{background:#1d1d20;border:1px solid #2e2e33;color:#f5f5f7;border-radius:6px;padding:6px 14px;font-size:14px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+  .gh-btn:hover{background:#232328}
+  .gh-btn.green{background:#238636;border-color:#238636;color:#fff;font-weight:600}
+  .gh-box{border:1px solid #2e2e33;border-radius:6px;overflow:hidden}
+  .gh-latest{display:flex;gap:10px;align-items:center;background:#131316;padding:11px 16px;border-bottom:1px solid #2e2e33;flex-wrap:wrap}
+  .gh-avatar{width:22px;height:22px;border-radius:50%;background:#0071e3;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none}
+  .gh-row{display:flex;gap:12px;align-items:center;padding:9px 16px;border-bottom:1px solid #232328}
   .gh-row:last-child{border-bottom:0}
   .gh-row:hover{background:#131316}
-  .gh-name{color:#f5f5f7;text-decoration:none;min-width:220px}
-  .gh-msg{color:#a1a1a6;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gh-name{color:#f5f5f7;text-decoration:none;min-width:200px}
+  .gh-name:hover{color:#2997ff;text-decoration:underline}
+  .gh-msg{color:#a1a1a6;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+  .gh-msg:hover{color:#2997ff;text-decoration:underline}
   .gh-when{color:#8a8a92;font-size:13px;white-space:nowrap}
-  .gh-readme{border:1px solid #2e2e33;border-radius:12px;padding:28px;margin-top:18px;line-height:1.7}
-  .gh-readme h1{font-size:28px;border-bottom:1px solid #2e2e33;padding-bottom:12px}
-  .gh-diff{background:#000;border:1px solid #2e2e33;border-radius:12px;padding:16px;overflow:auto;font-size:13px;line-height:1.65;white-space:pre;margin-top:14px}
+  .gh-readme{border:1px solid #2e2e33;border-radius:6px;margin-top:18px}
+  .gh-readme-head{background:#131316;border-bottom:1px solid #2e2e33;padding:10px 16px;font-weight:600}
+  .gh-readme-body{padding:28px;line-height:1.7}
+  .gh-readme-body h1{font-size:30px;border-bottom:1px solid #2e2e33;padding-bottom:12px}
+  .gh-crumb{font-size:16px;margin:20px 0 14px}
+  .gh-crumb a{color:#2997ff;text-decoration:none}
+  .gh-filehead{display:flex;gap:8px;align-items:center;background:#131316;border:1px solid #2e2e33;border-bottom:0;border-radius:6px 6px 0 0;padding:9px 14px;flex-wrap:wrap}
+  .gh-code{border:1px solid #2e2e33;border-radius:0 0 6px 6px;overflow:auto;background:#000}
+  .gh-code table{border-collapse:collapse;width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.6}
+  .gh-code td{padding:0 14px;vertical-align:top;white-space:pre}
+  .gh-code td.ln{color:#55555c;text-align:right;user-select:none;width:1%;border-right:1px solid #232328}
+  .gh-md{border:1px solid #2e2e33;border-radius:0 0 6px 6px;padding:32px;line-height:1.7;background:#000}
+  .gh-md h1{font-size:30px;border-bottom:1px solid #2e2e33;padding-bottom:12px}
+  .gh-md h2{font-size:22px;border-bottom:1px solid #232328;padding-bottom:8px;margin-top:28px}
+  .gh-md code{background:#1d1d20;border-radius:5px;padding:2px 6px;font-size:13px}
+  .gh-group{color:#a1a1a6;font-weight:600;margin:24px 0 10px}
+  .gh-commitrow{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #232328}
+  .gh-commitrow:last-child{border-bottom:0}
+  .gh-hash{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#1d1d20;border:1px solid #2e2e33;color:#2997ff;border-radius:6px;padding:4px 9px;cursor:pointer}
+  .gh-diff{background:#000;border:1px solid #2e2e33;border-radius:6px;padding:16px;overflow:auto;font-size:13px;line-height:1.65;white-space:pre;margin-top:14px}
   .gh-diff .add{color:#30d158}.gh-diff .del{color:#ff6961}.gh-diff .hunk{color:#2997ff}
-  .gh-commit{display:flex;gap:12px;padding:14px 4px;border-bottom:1px solid #232328}
-  .gh-dot{width:10px;height:10px;border-radius:50%;background:#2997ff;margin-top:6px;flex:none}
 </style>
 <div class="gh">
   <div class="gh-head">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a1a1a6" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-    <h2><a href="#" id="ghOwner">ThowiLabs</a> / <a href="#"><strong id="ghRepo">thowikit</strong></a></h2>
-    <span class="tk-chip">Privado</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a1a1a6" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    <h2><a href="#">ThowiLabs</a> / <a href="#"><strong id="ghRepo">thowikit</strong></a></h2>
+    <span class="gh-label">Privado</span>
     <span class="ms-auto d-flex gap-2">
-      <button class="btn btn-ghost btn-sm" type="button" id="ghPull">Pull</button>
-      <button class="btn btn-primary btn-sm" type="button" id="ghPush">Push</button>
+      <button class="gh-btn" type="button" id="ghPull">Pull</button>
+      <button class="gh-btn" type="button" id="ghPush">Push</button>
     </span>
   </div>
-  <p class="gh-desc">Kit reutilizable de componentes y plantillas. <span class="tk-chip">simulado en JS</span></p>
+  <p class="gh-desc">Kit reutilizable de componentes y plantillas. <span class="gh-label">simulado en JS</span></p>
   <nav class="gh-tabs" id="ghTabs">
-    <button type="button" data-tab="code" class="on">Código</button>
-    <button type="button" data-tab="changes">Cambios <span class="tk-chip warn" id="ghChangeCount"></span></button>
+    <button type="button" data-tab="code" class="on">&lt;&gt; Código</button>
+    <button type="button" data-tab="changes">Cambios <span class="gh-count" id="ghChangeCount"></span></button>
     <button type="button" data-tab="commits">Commits</button>
     <button type="button" data-tab="branches">Ramas</button>
   </nav>
@@ -48,39 +73,75 @@
 (function () {
   function el(i) { return document.getElementById(i); }
   function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
-  var tab = 'code', selected = null;
+  var tab = 'code', selected = null, openFile = null;
   var files = [
-    ['design/', 'Apple dark y tokens del kit', 'hace 2 días'],
-    ['richeditor/', 'Editor de bloques estilo Gutenberg en oscuro', 'hace 12 min'],
-    ['drive/', 'Explorador tipo Google Drive', 'ayer'],
-    ['media/', 'Visor imagen/video estilo Google Photos', 'ayer'],
-    ['serveradmin/', 'Simulador y administración de servidor', 'hace 3 días'],
-    ['templates/', 'Plantillas: servidor, SaaS, MCP, landing, blog', 'hace 1 h'],
-    ['tests/', 'Pruebas JS del kit', 'hace 5 días'],
-    ['README.md', 'Cómo importar cada componente', 'hace 2 días'],
-    ['design.md', 'Reglas de diseño obligatorias', 'hace 2 días']
+    ['design', true, 'Apple dark y tokens del kit', 'hace 2 días'],
+    ['richeditor', true, 'Editor de bloques estilo Gutenberg en oscuro', 'hace 12 min'],
+    ['drive', true, 'Explorador tipo Google Drive', 'ayer'],
+    ['media', true, 'Visor imagen/video estilo Google Photos', 'ayer'],
+    ['serveradmin', true, 'Simulador y administración de servidor', 'hace 3 días'],
+    ['templates', true, 'Plantillas: servidor, SaaS, MCP, landing, blog', 'hace 1 h'],
+    ['tests', true, 'Pruebas JS del kit', 'hace 5 días'],
+    ['README.md', false, 'Cómo importar cada componente', 'hace 2 días'],
+    ['design.md', false, 'Reglas de diseño obligatorias', 'hace 2 días'],
+    ['go.mod', false, 'Módulo del kit', 'hace 6 días']
   ];
+  var contents = {
+    'README.md': { md: true, lines: ['# ThowiKit', '', 'Componentes y plantillas reutilizables para sacar varios proyectos sin diseñar cada uno desde cero.', '', '## Uso', '', 'Importa solo el componente que necesites:', '', '`import "github.com/ThowiLabs/thowikit/design"`', '', '## Reglas', '', '- Modo oscuro Apple dark en todo.', '- Lo de servidor se simula en JS en las plantillas.', '- Crear/editar junto a una tabla va en modal.'] },
+    'design.md': { md: true, lines: ['# Reglas de diseño', '', 'Lectura obligatoria al importar el kit.', '', '## Estilo', '', 'Fondo negro, azul #2997ff, Roboto, paneles #131316 con radios grandes.', '', '## Componentes', '', 'Iconos SVG de trazo propios, cero emoji. Acciones sin función se ocultan o deshabilitan.'] },
+    'go.mod': { md: false, lines: ['module github.com/ThowiLabs/thowikit', '', 'go 1.27'] }
+  };
+  function folderIcon() { return '<svg width="16" height="16" viewBox="0 0 24 24" fill="#2997ff"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'; }
+  function fileIcon() { return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a1a1a6" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>'; }
+  function mdRender(lines) {
+    return lines.map(function (l) {
+      if (l.indexOf('# ') === 0) return '<h1>' + esc(l.slice(2)) + '</h1>';
+      if (l.indexOf('## ') === 0) return '<h2>' + esc(l.slice(3)) + '</h2>';
+      if (l.indexOf('- ') === 0) return '<li>' + esc(l.slice(2)) + '</li>';
+      if (!l) return '';
+      return '<p>' + esc(l).replace(/`([^`]+)`/g, '<code>$1</code>') + '</p>';
+    }).join('');
+  }
   function paint() {
     var st = ThowiSim.git.state();
     var repo = st.repos[0];
     el('ghRepo').textContent = repo.name;
     el('ghChangeCount').textContent = st.changes.length;
     document.querySelectorAll('#ghTabs button').forEach(function (b) {
-      b.classList.toggle('on', b.dataset.tab === tab);
+      b.classList.toggle('on', b.dataset.tab === tab && !openFile);
     });
     var html = '';
-    if (tab === 'code') {
-      html = '<div class="gh-bar"><span class="tk-chip info">⎇ ' + esc(repo.branch) + '</span>' +
-        '<span class="text-secondary" style="font-size:13px">↑' + repo.ahead + ' por subir · ↓' + repo.behind + ' por bajar</span>' +
-        '<span class="ms-auto text-secondary" style="font-size:13px">' + st.commits.length + ' commits</span></div>' +
-        '<div class="gh-box">' + files.map(function (f) {
-          return '<div class="gh-row"><span>' + (f[0].endsWith('/') ? '📁' : '📄') + '</span>' +
-            '<a class="gh-name" href="#">' + f[0] + '</a><span class="gh-msg">' + f[1] + '</span>' +
-            '<span class="gh-when">' + f[2] + '</span></div>';
+    if (openFile) {
+      var c = contents[openFile] || { md: false, lines: ['// ' + openFile, '// Contenido de ejemplo del componente.', '', 'package ' + openFile.replace(/[^a-z]/gi, '')] };
+      html = '<div class="gh-crumb"><a href="#" data-back="1">' + esc(repo.name) + '</a> / <strong>' + esc(openFile) + '</strong></div>' +
+        '<div class="gh-filehead"><span class="text-secondary">' + c.lines.length + ' líneas</span>' +
+        '<span class="ms-auto d-flex gap-2"><button class="gh-btn" type="button">Raw</button>' +
+        '<button class="gh-btn" type="button">Blame</button>' +
+        '<button class="gh-btn" type="button" data-goto="commits">Historial</button></span></div>' +
+        (c.md ? '<div class="gh-md">' + mdRender(c.lines) + '</div>'
+              : '<div class="gh-code"><table>' + c.lines.map(function (l, i) {
+                  return '<tr><td class="ln">' + (i + 1) + '</td><td>' + esc(l) + '</td></tr>';
+                }).join('') + '</table></div>');
+    } else if (tab === 'code') {
+      var latest = st.commits[0];
+      html = '<div class="gh-bar"><button class="gh-btn" type="button" data-goto="branches">⎇ ' + esc(repo.branch) + ' ▾</button>' +
+        '<span class="text-secondary">' + st.branches.length + ' ramas</span>' +
+        '<span class="ms-auto d-flex gap-2"><button class="gh-btn" type="button">Ir a archivo</button>' +
+        '<button class="gh-btn green" type="button">&lt;&gt; Código ▾</button></span></div>' +
+        '<div class="gh-box"><div class="gh-latest"><span class="gh-avatar">T</span>' +
+        '<strong>' + esc(latest.author) + '</strong><a class="gh-msg" href="#" data-goto="commits">' + esc(latest.msg) + '</a>' +
+        '<code style="color:#a1a1a6">' + latest.hash + '</code><span class="gh-when">' + latest.when + '</span>' +
+        '<a href="#" data-goto="commits" style="color:#f5f5f7;text-decoration:none;font-weight:600">◷ ' + st.commits.length + ' commits</a></div>' +
+        files.map(function (f) {
+          return '<div class="gh-row">' + (f[1] ? folderIcon() : fileIcon()) +
+            '<a class="gh-name" href="#" data-open="' + esc(f[0]) + '">' + f[0] + '</a>' +
+            '<a class="gh-msg" href="#" data-goto="commits">' + f[2] + '</a>' +
+            '<span class="gh-when">' + f[3] + '</span></div>';
         }).join('') + '</div>' +
-        '<div class="gh-readme"><h1>ThowiKit</h1><p>Componentes y plantillas reutilizables para sacar varios proyectos sin diseñar cada uno desde cero. Importa solo lo que necesites.</p></div>';
+        '<div class="gh-readme"><div class="gh-readme-head">README.md</div><div class="gh-readme-body">' +
+        mdRender(contents['README.md'].lines) + '</div></div>';
     } else if (tab === 'changes') {
-      html = '<div class="gh-box">' + (st.changes.length ? st.changes.map(function (c) {
+      html = '<div class="gh-box" style="margin-top:20px">' + (st.changes.length ? st.changes.map(function (c) {
         var chip = c.status === 'nuevo' ? 'ok' : c.status === 'eliminado' ? 'danger' : 'warn';
         return '<div class="gh-row" data-file="' + esc(c.path) + '" style="cursor:pointer">' +
           '<input type="checkbox" data-stage="' + esc(c.path) + '"' + (c.staged ? ' checked' : '') + '>' +
@@ -89,20 +150,24 @@
           '<span style="font-size:12px"><span style="color:#30d158">+' + c.add + '</span> <span style="color:#ff6961">−' + c.del + '</span></span></div>';
       }).join('') : '<div class="gh-row">Sin cambios. Árbol limpio.</div>') + '</div>' +
       '<div class="d-flex gap-2 mt-3"><input class="form-control" id="ghMsg" placeholder="Mensaje del commit">' +
-      '<button class="btn btn-primary" type="button" id="ghCommit">Commit</button></div><div id="ghDiff"></div>';
+      '<button class="gh-btn green" type="button" id="ghCommit">Commit</button></div><div id="ghDiff"></div>';
     } else if (tab === 'commits') {
-      html = st.commits.map(function (c) {
-        return '<div class="gh-commit"><span class="gh-dot"></span><div style="flex:1">' +
-          '<div>' + esc(c.msg) + (c.refs ? ' <span class="tk-chip info">' + esc(c.refs) + '</span>' : '') + '</div>' +
-          '<div class="text-secondary" style="font-size:13px"><code>' + c.hash + '</code> · ' + esc(c.author) + ' · ' + c.when + '</div></div></div>';
-      }).join('');
+      html = '<div class="gh-bar"><button class="gh-btn" type="button" data-goto="branches">⎇ ' + esc(repo.branch) + ' ▾</button></div>' +
+        '<p class="gh-group">Commits</p><div class="gh-box">' + st.commits.map(function (c) {
+          return '<div class="gh-commitrow"><span class="gh-avatar">T</span><div style="flex:1;min-width:0">' +
+            '<div><a href="#" style="color:#f5f5f7;text-decoration:none;font-weight:600">' + esc(c.msg) + '</a>' +
+            (c.refs ? ' <span class="gh-label" style="color:#2997ff;border-color:#2997ff">' + esc(c.refs) + '</span>' : '') + '</div>' +
+            '<div class="text-secondary" style="font-size:13px"><strong>' + esc(c.author) + '</strong> hizo commit ' + c.when + '</div></div>' +
+            '<button class="gh-hash" type="button" title="Copiar hash">' + c.hash + '</button>' +
+            '<button class="gh-btn" type="button" title="Ver el código en este commit">&lt;&gt;</button></div>';
+        }).join('') + '</div>';
     } else {
-      html = '<div class="gh-box">' + st.branches.map(function (b) {
+      html = '<div class="gh-box" style="margin-top:20px">' + st.branches.map(function (b) {
         return '<div class="gh-row"><span class="gh-name">⎇ ' + esc(b.name) + '</span>' +
-          (b.current ? '<span class="tk-chip info">actual</span>' : '') +
+          (b.current ? '<span class="gh-label" style="color:#2997ff;border-color:#2997ff">actual</span>' : '') +
           '<span class="gh-msg">↑' + b.ahead + ' ↓' + b.behind + '</span>' +
           '<span class="gh-when">' + b.last + '</span>' +
-          (b.current ? '' : '<button class="btn btn-ghost btn-sm" type="button" data-checkout="' + esc(b.name) + '">Cambiar</button>') + '</div>';
+          (b.current ? '' : '<button class="gh-btn" type="button" data-checkout="' + esc(b.name) + '">Cambiar</button>') + '</div>';
       }).join('') + '</div>';
     }
     el('ghView').innerHTML = html;
@@ -115,17 +180,21 @@
     }
     var commitBtn = el('ghCommit');
     if (commitBtn) commitBtn.addEventListener('click', function () {
-      try {
-        ThowiSim.git.commit(el('ghMsg').value.trim());
-        selected = null; ThowiModal.toast('Commit creado.'); paint();
-      } catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
+      try { ThowiSim.git.commit(el('ghMsg').value.trim()); selected = null; ThowiModal.toast('Commit creado.'); paint(); }
+      catch (e) { ThowiModal.message({ kind: 'error', message: e.message }); }
     });
   }
   el('ghTabs').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-tab]');
-    if (b) { tab = b.dataset.tab; paint(); }
+    if (b) { tab = b.dataset.tab; openFile = null; paint(); }
   });
   document.addEventListener('click', function (ev) {
+    var open = ev.target.closest('[data-open]');
+    if (open) { ev.preventDefault(); openFile = open.dataset.open; paint(); return; }
+    var back = ev.target.closest('[data-back]');
+    if (back) { ev.preventDefault(); openFile = null; tab = 'code'; paint(); return; }
+    var go = ev.target.closest('[data-goto]');
+    if (go) { ev.preventDefault(); openFile = null; tab = go.dataset.goto; paint(); return; }
     var file = ev.target.closest('[data-file]');
     if (file && !ev.target.closest('[data-stage]')) { selected = file.dataset.file; paint(); }
     var co = ev.target.closest('[data-checkout]');
