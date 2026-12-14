@@ -594,16 +594,12 @@
           for (var i = Math.min(a, b); i <= Math.max(a, b); i++) selected.add(paths[i]);
           paintSelection();
         }
-      } else if (view === 'photos') {
-        openFile(f);
-      } else if (selected.size) {
+      } else {
+        // Un clic abre, como en Google Drive. Ctrl/Cmd+clic selecciona.
         selected.clear();
         paintSelection();
+        openFile(f);
       }
-    });
-    bodyEl.addEventListener('dblclick', function (ev) {
-      var card = ev.target.closest('[data-path]');
-      if (card) openFile(byPath(card.dataset.path));
     });
     bodyEl.addEventListener('contextmenu', function (ev) {
       var card = ev.target.closest('[data-path]');

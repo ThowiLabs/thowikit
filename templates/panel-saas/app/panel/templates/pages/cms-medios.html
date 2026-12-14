@@ -1,6 +1,6 @@
 {{define "content"}}
-<script src="/kit/assets/simulator.js?v=0.3.42"></script>
-<script src="/kit/assets/media.js?v=0.3.42"></script>
+<script src="/kit/assets/simulator.js?v=0.3.43"></script>
+<script src="/kit/assets/media.js?v=0.3.43"></script>
 <style>
   .media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
   .media-card{background:#131316;border:1px solid #2e2e33;border-radius:16px;overflow:hidden;cursor:pointer}
@@ -10,7 +10,7 @@
 </style>
 <div class="d-flex align-items-center gap-2 mb-3">
   <span class="tk-chip info">simulado en JS</span>
-  <span class="text-secondary" style="font-size:13px">Doble clic para visualizar</span>
+  <span class="text-secondary" style="font-size:13px">Clic para visualizar</span>
   <button class="btn btn-primary btn-sm ms-auto" type="button" id="mediaNew">Subir medio</button>
 </div>
 <div class="media-grid" id="mediaGrid"></div>
@@ -21,14 +21,14 @@
   function paint() {
     var items = store.list();
     document.getElementById('mediaGrid').innerHTML = items.map(function (m, i) {
-      return '<article class="media-card" data-index="' + i + '" title="Doble clic para visualizar">' +
+      return '<article class="media-card" data-index="' + i + '" title="Clic para visualizar">' +
         '<img class="media-thumb" src="' + esc(m.url) + '" alt="' + esc(m.name) + '" loading="lazy">' +
         '<div class="media-meta"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(m.name) + '</div>' +
         '<div class="text-secondary">' + esc(m.kind) + ' · ' + esc(m.size) + ' · ' + esc(m.when) + '</div>' +
         '<button class="btn btn-ghost btn-sm mt-2" type="button" data-del="' + m.id + '">Eliminar</button></div></article>';
     }).join('');
   }
-  document.getElementById('mediaGrid').addEventListener('dblclick', function (ev) {
+  document.getElementById('mediaGrid').addEventListener('click', function (ev) {
     var card = ev.target.closest('[data-index]');
     if (!card || ev.target.closest('[data-del]')) return;
     var items = store.list().map(function (m) {
