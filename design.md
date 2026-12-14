@@ -301,3 +301,20 @@ siempre los datos de usuario.
    desde el primer día; no los dejes «para después».
 5. Si aprendes una regla nueva trabajando, añádela a este archivo en
    el mismo commit que la aplica.
+
+## 12. Espaciados y revisión visual (2026-12-14)
+
+- **Ninguna clase sin CSS**: toda clase usada en una página debe estar
+  definida en el CSS del kit o en la propia página. Una clase huérfana
+  se ve cruda y pega elementos (pasó con `tk-page-head`, `avatar-xl`,
+  `tk-skel-rows`). Al crear una página, verificar sus clases contra
+  `design/assets/thowikit.css`.
+- **Encabezado de página**: `tk-page-head` (título izquierda, acción
+  derecha, 20px abajo). Nada de cabeceras improvisadas por página.
+- **Tarjetas apiladas**: llevan separación siempre
+  (`.tk-card + .tk-card`); dentro de grid manda el gap.
+- **Botón junto a input/buscador**: separación mínima de 12px;
+  cabecera de tarjeta `tk-card-head` con aire antes de la tabla.
+- **Antes de entregar una página nueva**: revisar visualmente el
+  espaciado completo (botones, inputs, tarjetas) y, en cambios de
+  layout compartido, revisar página por página, no solo la tocada.
