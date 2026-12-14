@@ -603,3 +603,7 @@ main > .tk-card{margin-bottom:16px}
 .tk-skel-rows{height:180px}
 .tk-skel-card{height:140px;border-radius:18px}
 .tk-mono{word-break:break-all}
+/* Texto nunca se sale de su caja: truncar con elipsis */
+.tk-card,.surface-card{min-width:0;overflow:hidden}
+.tk-card p,.surface-card p,.activity-list p{overflow:hidden;text-overflow:ellipsis}
+.kpi-card,.connect-card{min-width:0;overflow:hidden}
