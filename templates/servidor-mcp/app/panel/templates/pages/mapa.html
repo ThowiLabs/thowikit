@@ -13,10 +13,10 @@
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
 .srv-dot{width:16px;height:16px;border-radius:50%;border:2px solid #000;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 14px currentColor;cursor:pointer}
 .srv-ok{background:#30d158;color:#30d158}.srv-warn{background:#ff9f0a;color:#ff9f0a}.srv-down{background:#ff453a;color:#ff453a}
-.mapa-info{position:absolute;z-index:1000;right:14px;bottom:14px;width:min(320px,calc(100% - 28px));background:rgba(19,19,22,.95);border:1px solid #2e2e33;border-radius:18px;padding:18px;color:#f5f5f7;display:none}
-.mapa-info.show{display:block}.mapa-info h3{margin:0 0 4px;font-size:20px}.mapa-info .loc{color:#a1a1a6;margin-bottom:12px}
+.mapa-info{position:absolute;z-index:1000;left:50%;transform:translateX(-50%);bottom:14px;width:min(520px,calc(100% - 28px));background:rgba(19,19,22,.78);backdrop-filter:blur(14px);border:1px solid #2e2e33;border-radius:18px;padding:18px;color:#f5f5f7;display:none}
+.mapa-info.show{display:block}.mapa-close{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid #2e2e33;background:rgba(0,0,0,.4);color:#f5f5f7;cursor:pointer;display:grid;place-items:center}.mapa-close svg{width:16px;height:16px}.mapa-info h3{margin:0 0 4px;font-size:20px}.mapa-info .loc{color:#a1a1a6;margin-bottom:12px}
 .mapa-info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}.mapa-info dt{color:#a1a1a6}.mapa-info dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
-.mapa-fs{position:absolute;z-index:1000;left:14px;bottom:14px;background:#0071e3;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer}
+.mapa-btn{position:absolute;z-index:1000;width:42px;height:42px;border-radius:50%;background:rgba(19,19,22,.92);border:1px solid #2e2e33;color:#f5f5f7;cursor:pointer;display:grid;place-items:center}.mapa-btn svg{width:20px;height:20px}.mapa-fs{left:14px;bottom:14px}.mapa-gear{left:66px;bottom:14px}.mapa-settings{position:absolute;z-index:1001;left:14px;bottom:66px;background:rgba(19,19,22,.95);border:1px solid #2e2e33;border-radius:16px;padding:16px;color:#f5f5f7;display:none;min-width:240px}.mapa-settings.show{display:block}.mapa-settings label{display:flex;gap:10px;align-items:center;margin:10px 0;cursor:pointer}
 </style>
 <div class="mapa-wrap">
   <div id="mapa"></div>
@@ -24,7 +24,7 @@
     <div class="mapa-title"><b>Mapa de servidores</b><small>Ubicación y estado en vivo · simulado en JS</small></div>
     <div class="mapa-legend"><span><i class="dot" style="background:#30d158"></i>En línea</span><span><i class="dot" style="background:#ff9f0a"></i>Degradado</span><span><i class="dot" style="background:#ff453a"></i>Caído</span></div>
   </div>
-  <button class="mapa-fs" id="mapaFs" type="button">Pantalla completa</button>
+  <button class="mapa-btn mapa-fs" id="mapaFs" type="button" title="Pantalla completa" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button><button class="mapa-btn mapa-gear" id="mapaGear" type="button" title="Ajustes del mapa" aria-label="Ajustes del mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div class="mapa-settings" id="mapaSettings"><b>Ajustes del mapa</b><label><input type="checkbox" id="cfgFit" checked> Ajustar zoom a los servidores</label><label><input type="checkbox" id="cfgLabels"> Mostrar nombres siempre</label></div>
   <aside class="mapa-info" id="mapaInfo" aria-live="polite"></aside>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -52,15 +52,23 @@
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
   var info=document.getElementById('mapaInfo');
   function show(s){
-    info.innerHTML='<h3>'+s.name+'</h3><div class="loc">'+s.loc+'</div><dl>'+
+    info.innerHTML='<button class="mapa-close" id="mapaClose" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button><h3>'+s.name+'</h3><div class="loc">'+s.loc+'</div><dl>'+
       '<dt>IP</dt><dd>'+s.ip+'</dd><dt>Estado</dt><dd>'+labels[s.status]+'</dd>'+
       '<dt>CPU</dt><dd>'+s.cpu+'%</dd><dt>Memoria</dt><dd>'+s.ram+'%</dd><dt>Uptime</dt><dd>'+s.up+'</dd></dl>';
     info.classList.add('show');
   }
   servers.forEach(function(s){
     var icon=L.divIcon({className:'',html:'<div class="srv-dot srv-'+s.status+'" title="'+s.name+'"></div>',iconSize:[16,16],iconAnchor:[8,8]});
-    L.marker([s.lat,s.lng],{icon:icon}).addTo(map).on('click',function(){show(s);});
+    var mk=L.marker([s.lat,s.lng],{icon:icon}).addTo(map).bindTooltip(s.name,{permanent:false,direction:'top',offset:[0,-10]}).on('click',function(){show(s);}); s._mk=mk;
   });
+  function fitServers(){ if(!document.getElementById('cfgFit').checked) return; var b=L.latLngBounds(servers.map(function(s){return [s.lat,s.lng];})); map.fitBounds(b.pad(0.15)); }
+  fitServers();
+  var settings=document.getElementById('mapaSettings');
+  document.getElementById('mapaGear').addEventListener('click',function(){settings.classList.toggle('show');});
+  document.getElementById('cfgFit').addEventListener('change',fitServers);
+  document.getElementById('cfgLabels').addEventListener('change',function(e){ servers.forEach(function(s){ if(s._mk){ s._mk.unbindTooltip(); s._mk.bindTooltip(s.name,{permanent:e.target.checked,direction:'top',offset:[0,-10]}); } }); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ info.classList.remove('show'); settings.classList.remove('show'); } });
+  info.addEventListener('click',function(e){ if(e.target.closest('#mapaClose')) info.classList.remove('show'); });
   document.getElementById('mapaFs').addEventListener('click',function(){
     var el=document.querySelector('.mapa-wrap');
     if(document.fullscreenElement) document.exitFullscreen(); else if(el.requestFullscreen) el.requestFullscreen();
