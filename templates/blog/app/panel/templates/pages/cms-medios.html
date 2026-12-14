@@ -1,37 +1,62 @@
 {{define "content"}}
-<script src="/kit/assets/simulator.js?v=0.3.41"></script>
+<script src="/kit/assets/simulator.js?v=0.3.42"></script>
+<script src="/kit/assets/media.js?v=0.3.42"></script>
+<style>
+  .media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+  .media-card{background:#131316;border:1px solid #2e2e33;border-radius:16px;overflow:hidden;cursor:pointer}
+  .media-card:hover{border-color:#3a3a40}
+  .media-thumb{width:100%;height:150px;object-fit:cover;display:block;background:#000}
+  .media-meta{padding:12px 14px;font-size:13px}
+</style>
 <div class="d-flex align-items-center gap-2 mb-3">
   <span class="tk-chip info">simulado en JS</span>
-  <button class="btn btn-primary btn-sm ms-auto" type="button" id="cmsNew">Nuevo</button>
+  <span class="text-secondary" style="font-size:13px">Doble clic para visualizar</span>
+  <button class="btn btn-primary btn-sm ms-auto" type="button" id="mediaNew">Subir medio</button>
 </div>
-<section class="tk-card"><div id="cmsTable"></div></section>
+<div class="media-grid" id="mediaGrid"></div>
 <script>
 (function () {
   var store = ThowiSim.cms.media;
-  var cols = [['Archivo','name'],['Tipo','kind'],['Tamaño','size'],['Subido','when']];
-  var fields = [['name','Nombre','text'],['kind','Tipo','text']];
   function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
   function paint() {
-    var rows = store.list();
-    document.getElementById('cmsTable').innerHTML =
-      '<table class="table"><thead><tr>' + cols.map(function(c){return '<th>'+c[0]+'</th>';}).join('') + '<th></th></tr></thead><tbody>' +
-      rows.map(function(r){
-        return '<tr>' + cols.map(function(c){return '<td>'+esc(r[c[1]])+'</td>';}).join('') +
-          '<td class="text-end"><button class="btn btn-ghost btn-sm" type="button" data-del="'+r.id+'">Eliminar</button></td></tr>';
-      }).join('') + '</tbody></table>';
+    var items = store.list();
+    document.getElementById('mediaGrid').innerHTML = items.map(function (m, i) {
+      return '<article class="media-card" data-index="' + i + '" title="Doble clic para visualizar">' +
+        '<img class="media-thumb" src="' + esc(m.url) + '" alt="' + esc(m.name) + '" loading="lazy">' +
+        '<div class="media-meta"><div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(m.name) + '</div>' +
+        '<div class="text-secondary">' + esc(m.kind) + ' · ' + esc(m.size) + ' · ' + esc(m.when) + '</div>' +
+        '<button class="btn btn-ghost btn-sm mt-2" type="button" data-del="' + m.id + '">Eliminar</button></div></article>';
+    }).join('');
   }
-  document.getElementById('cmsNew').addEventListener('click', function () {
-    ThowiModal.form({ title: 'Nuevo', confirmText: 'Crear',
-      bodyHTML: fields.map(function(f){
-        return '<label class="form-label" for="f_'+f[0]+'">'+f[1]+'</label><input class="form-control mb-3" id="f_'+f[0]+'" name="'+f[0]+'" type="'+f[2]+'" required>';
-      }).join('')
-    }).then(function(v){ if(v){ store.save(v); ThowiModal.toast('Creado.'); paint(); } });
+  document.getElementById('mediaGrid').addEventListener('dblclick', function (ev) {
+    var card = ev.target.closest('[data-index]');
+    if (!card || ev.target.closest('[data-del]')) return;
+    var items = store.list().map(function (m) {
+      return { src: m.url, filename: m.name, title: m.name };
+    });
+    ThowiMedia.open({ items: items, index: Number(card.dataset.index) });
   });
-  document.addEventListener('click', function(ev){
+  document.getElementById('mediaNew').addEventListener('click', function () {
+    var input = document.createElement('input');
+    input.type = 'file'; input.accept = 'image/*,video/*';
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        store.save({ name: file.name, kind: file.type.indexOf('video') === 0 ? 'video' : 'imagen',
+          size: Math.round(file.size / 1024) + ' KB', when: 'ahora', url: reader.result });
+        paint(); ThowiModal.toast('Medio subido.');
+      };
+      reader.readAsDataURL(file);
+    });
+    input.click();
+  });
+  document.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-del]');
-    if(!b) return;
-    ThowiModal.confirm({ title:'Eliminar', message:'¿Eliminar este elemento?', danger:true, confirmText:'Eliminar' })
-      .then(function(ok){ if(ok){ store.remove(Number(b.dataset.del)); paint(); } });
+    if (!b) return;
+    ThowiModal.confirm({ title: 'Eliminar medio', message: '¿Eliminar este medio?', danger: true, confirmText: 'Eliminar' })
+      .then(function (ok) { if (ok) { store.remove(Number(b.dataset.del)); paint(); } });
   });
   paint();
 })();

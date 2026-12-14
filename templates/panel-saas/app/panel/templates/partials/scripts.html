@@ -2,6 +2,18 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/assets/js/base.{{.AssetVersion}}.js"></script>
 <script>
+  // Sidebar: expandir el dropdown de la página activa y desplazarlo a la vista.
+  (function () {
+    var active = document.querySelector('.sidebar-nav .nav-link.active');
+    if (!active) return;
+    var drop = active.closest('details.nav-dropdown');
+    if (drop) drop.open = true;
+    requestAnimationFrame(function () {
+      active.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+  })();
+</script>
+<script>
   ThowiPalette.register([
     { group: 'Ir a', title: 'Inicio', icon: 'bi-house', href: '/dashboard' },
     { group: 'Ir a', title: 'Conecta tu agente', hint: 'Conexión MCP guiada', icon: 'bi-plug', href: '/conectar' },
