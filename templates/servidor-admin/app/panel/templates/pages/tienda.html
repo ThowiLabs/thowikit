@@ -1,0 +1,49 @@
+{{define "content"}}
+<section class="tk-page-head"><div><h1 class="h3 mb-1">Tienda</h1><p class="text-secondary mb-0">Skills, plugins, módulos e integraciones. Simulado en JS (plantilla).</p></div></section>
+<div class="tk-table-tools"><input id="tienda-q" class="form-control" placeholder="Buscar en la tienda" style="max-width:360px"><select id="tienda-cat" class="form-select" style="max-width:200px"><option value="">Todo</option><option>Skill</option><option>Plugin</option><option>Módulo</option><option>Integración</option></select></div>
+<div id="tienda-grid" class="row g-3"></div>
+<div id="tienda-pager" class="d-flex gap-2 align-items-center mt-3"></div>
+<script>
+(function(){
+  var items=[]; var cats=['Skill','Plugin','Módulo','Integración']; var authors=['ThowiLabs','Comunidad','Siete','OpenSource MX'];
+  var names=['SEO Pro','Pagos Stripe','Chat en vivo','Analítica avanzada','Formularios','Reservas','Correo transaccional','Copias S3','Mapa interactivo','Galería','Boletín','CRM ligero','Facturación','Traducciones','Notificaciones push','Búsqueda rápida','Calendario','Comentarios','Tienda mini','API REST','Webhooks Pro','Multimedia','Seguridad 2FA','Importador CSV'];
+  names.forEach(function(n,i){ items.push({id:i+1,name:n,cat:cats[i%4],author:authors[i%4],rating:(3.8+(i%12)/10).toFixed(1),reviews:12+i*7,date:'2026-'+String(1+(i%12)).padStart(2,'0')+'-'+String(1+(i%27)).padStart(2,'0'),img:'https://picsum.photos/seed/tienda'+i+'/640/360',desc:'Extiende tu proyecto con '+n.toLowerCase()+': instalación en un clic, ajustes desde el panel y actualizaciones automáticas.',installed:i%5===0}); });
+  var page=1, per=8;
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function filtered(){ var q=document.getElementById('tienda-q').value.toLowerCase(); var c=document.getElementById('tienda-cat').value;
+    return items.filter(function(it){ return (!c||it.cat===c)&&(!q||it.name.toLowerCase().includes(q)||it.author.toLowerCase().includes(q)); }); }
+  function stars(r){ var full=Math.round(r); return '★'.repeat(full)+'☆'.repeat(5-full); }
+  function render(){
+    var list=filtered(); var pages=Math.max(1,Math.ceil(list.length/per)); if(page>pages)page=pages;
+    var slice=list.slice((page-1)*per,page*per);
+    document.getElementById('tienda-grid').innerHTML=slice.map(function(it){
+      return '<div class="col-sm-6 col-xl-3"><article class="tk-card" data-id="'+it.id+'" style="cursor:pointer;padding:0;overflow:hidden">'
+      +'<img src="'+it.img+'" alt="" style="width:100%;height:140px;object-fit:cover;display:block">'
+      +'<div style="padding:14px"><span class="tk-chip">'+esc(it.cat)+'</span><h2 class="h6 mt-2 mb-1">'+esc(it.name)+'</h2>'
+      +'<p class="text-secondary small mb-1">'+esc(it.author)+' · '+it.date+'</p>'
+      +'<p class="small mb-2" style="color:#ffd60a">'+stars(it.rating)+' <span class="text-secondary">'+it.rating+' ('+it.reviews+')</span></p>'
+      +(it.installed?'<span class="tk-chip ok">Instalado</span>':'<span class="tk-chip info">Disponible</span>')+'</div></article></div>';
+    }).join('')||'<p class="text-secondary">Sin resultados.</p>';
+    document.getElementById('tienda-pager').innerHTML='<button class="btn btn-outline-secondary btn-sm" id="tp-prev" '+(page<=1?'disabled':'')+'>Anterior</button><span class="text-secondary small">Página '+page+' de '+pages+' · '+list.length+' elementos</span><button class="btn btn-outline-secondary btn-sm" id="tp-next" '+(page>=pages?'disabled':'')+'>Siguiente</button>';
+    var prev=document.getElementById('tp-prev'),next=document.getElementById('tp-next');
+    if(prev)prev.onclick=function(){page--;render();}; if(next)next.onclick=function(){page++;render();};
+    document.querySelectorAll('#tienda-grid [data-id]').forEach(function(card){ card.addEventListener('click',function(){ openDetail(+card.dataset.id); }); });
+  }
+  function openDetail(id){
+    var it=items.find(function(x){return x.id===id;}); if(!it)return;
+    ThowiModal.form({title:it.name,confirmText:it.installed?'Desinstalar':'Instalar',
+      bodyHTML:'<img src="'+it.img+'" alt="" style="width:100%;border-radius:12px;margin-bottom:12px">'
+      +'<p><span class="tk-chip">'+esc(it.cat)+'</span> '+(it.installed?'<span class="tk-chip ok">Instalado</span>':'')+'</p>'
+      +'<p class="text-secondary">'+esc(it.desc)+'</p>'
+      +'<dl class="tk-kv"><dt>Autor</dt><dd>'+esc(it.author)+'</dd><dt>Publicado</dt><dd>'+it.date+'</dd><dt>Calificación</dt><dd><span style="color:#ffd60a">'+stars(it.rating)+'</span> '+it.rating+' · '+it.reviews+' reseñas</dd></dl>',
+      validate:function(){ return true; }}).then(function(v){ if(v===null)return;
+        if(it.installed){ ThowiModal.confirm({title:'Desinstalar '+it.name,message:'Se quitará de tu proyecto. Tus datos se conservan.',danger:true,confirmText:'Desinstalar'}).then(function(ok){ if(ok){it.installed=false;ThowiModal.toast(it.name+' desinstalado');render();} }); }
+        else { it.installed=true; ThowiModal.toast(it.name+' instalado'); render(); }
+      });
+  }
+  document.getElementById('tienda-q').addEventListener('input',function(){page=1;render();});
+  document.getElementById('tienda-cat').addEventListener('change',function(){page=1;render();});
+  render();
+})();
+</script>
+{{end}}

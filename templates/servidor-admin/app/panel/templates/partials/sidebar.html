@@ -32,7 +32,7 @@
     <a class="nav-link {{if eq .Active "agente-contenedores"}}active{{end}}" href="/agente/contenedores" style="padding-left:2.6rem"><i class="bi bi-box"></i><span>Contenedores</span></a>
     <a class="nav-link {{if eq .Active "agente-sesiones"}}active{{end}}" href="/agente/sesiones" style="padding-left:2.6rem"><i class="bi bi-broadcast"></i><span>Sesiones</span></a>
   </details>
-  <a class="nav-link {{if eq .Active "git"}}active{{end}}" href="/git"><i class="bi bi-git"></i><span>Git</span></a>
+  <a class="nav-link {{if eq .Active "tienda"}}active{{end}}" href="/tienda"><i class="bi bi-shop"></i><span>Tienda</span></a></li><li><a class="nav-link" href="/git"><i class="bi bi-git"></i><span>Git</span></a>
   <details class="nav-dropdown"{{if or (eq .Active "cms-entradas") (eq .Active "cms-paginas") (eq .Active "cms-categorias") (eq .Active "cms-menus")}} open{{end}}>
     <summary class="nav-link"><i class="bi bi-journal-richtext"></i><span>CMS</span><i class="bi bi-chevron-down ms-auto"></i></summary>
     <a class="nav-link {{if eq .Active "cms-entradas"}}active{{end}}" href="/cms/entradas" style="padding-left:2.6rem"><i class="bi bi-file-text"></i><span>Entradas</span></a>
