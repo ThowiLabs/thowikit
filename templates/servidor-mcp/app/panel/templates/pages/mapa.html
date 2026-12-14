@@ -21,7 +21,6 @@
 <div class="mapa-wrap">
   <div id="mapa"></div>
   <div class="mapa-top">
-    <div class="mapa-title"><b>Mapa de servidores</b><small>Ubicación y estado en vivo · simulado en JS</small></div>
     <div class="mapa-legend"><span><i class="dot" style="background:#30d158"></i>En línea</span><span><i class="dot" style="background:#ff9f0a"></i>Degradado</span><span><i class="dot" style="background:#ff453a"></i>Caído</span></div>
   </div>
   <button class="mapa-btn mapa-fs" id="mapaFs" type="button" title="Pantalla completa" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button><button class="mapa-btn mapa-gear" id="mapaGear" type="button" title="Ajustes del mapa" aria-label="Ajustes del mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div class="mapa-settings" id="mapaSettings"><b>Ajustes del mapa</b><label><input type="checkbox" id="cfgFit" checked> Ajustar zoom a los servidores</label><label><input type="checkbox" id="cfgLabels"> Mostrar nombres siempre</label></div>
@@ -48,7 +47,7 @@
     {name:'ap-se-01',ip:'192.0.2.88',loc:'Sídney, Australia',lat:-33.87,lng:151.21,status:'warn',cpu:78,ram:74,up:'99.80%'}
   ];
   var labels={ok:'En línea',warn:'Degradado',down:'Caído'};
-  var map=L.map('mapa',{worldCopyJump:true,attributionControl:false}).setView([22,-30],2);
+  var map=L.map('mapa',{worldCopyJump:true,attributionControl:false,minZoom:2,maxBounds:[[-85,-Infinity],[85,Infinity]]}).setView([22,-30],2);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
   var info=document.getElementById('mapaInfo');
   function show(s){
@@ -62,7 +61,7 @@
     var mk=L.marker([s.lat,s.lng],{icon:icon}).addTo(map).bindTooltip(s.name,{permanent:false,direction:'top',offset:[0,-10]}).on('click',function(){show(s);}); s._mk=mk;
   });
   function fitServers(){ if(!document.getElementById('cfgFit').checked) return; var b=L.latLngBounds(servers.map(function(s){return [s.lat,s.lng];})); map.fitBounds(b.pad(0.15)); }
-  fitServers();
+  fitServers(); setTimeout(function(){map.invalidateSize(); fitServers();},200); window.addEventListener("resize",function(){map.invalidateSize();});
   var settings=document.getElementById('mapaSettings');
   document.getElementById('mapaGear').addEventListener('click',function(){settings.classList.toggle('show');});
   document.getElementById('cfgFit').addEventListener('change',fitServers);
