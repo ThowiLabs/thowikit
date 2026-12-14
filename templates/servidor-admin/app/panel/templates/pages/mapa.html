@@ -3,6 +3,7 @@
 <style>
 .mapa-wrap{position:relative;height:calc(100dvh - 64px);background:#000}
 #mapa{position:absolute;inset:0;background:#0a0a0c}
+.leaflet-tile{filter:invert(90%) hue-rotate(180deg) brightness(.95) contrast(.9)}
 .leaflet-container{background:#0a0a0c;font-family:Roboto,system-ui,sans-serif}
 .mapa-top{position:absolute;z-index:1000;top:14px;left:14px;right:14px;display:flex;gap:10px;align-items:center;pointer-events:none}
 .mapa-top>*{pointer-events:auto}
@@ -48,7 +49,7 @@
   ];
   var labels={ok:'En línea',warn:'Degradado',down:'Caído'};
   var map=L.map('mapa',{worldCopyJump:true,attributionControl:false}).setView([22,-30],2);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:18}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
   var info=document.getElementById('mapaInfo');
   function show(s){
     info.innerHTML='<h3>'+s.name+'</h3><div class="loc">'+s.loc+'</div><dl>'+
