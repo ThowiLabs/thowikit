@@ -28,7 +28,7 @@
     if (window.ThowiEditor) return Promise.resolve();
     return new Promise(function (resolve, reject) {
       var s = document.createElement('script');
-      s.src = '/kit/assets/editor.js?v=0.3.59';
+      s.src = '/kit/assets/editor.js?v=0.3.60';
       s.onload = resolve;
       s.onerror = function () { reject(new Error('No se pudo cargar el editor. Recarga la página.')); };
       document.head.appendChild(s);
@@ -72,9 +72,9 @@
           body.innerHTML='';
           var chain=Promise.resolve();
           for(var n=1;n<=pdf.numPages;n++){(function(n){ chain=chain.then(function(){ return pdf.getPage(n).then(function(page){
-            var w=Math.min(body.clientWidth-24,900); var vp=page.getViewport({scale:w/page.getViewport({scale:1}).width});
+            var cssW=Math.min(body.clientWidth-24,900); var dpr=Math.min(window.devicePixelRatio||1,2.5); var vp=page.getViewport({scale:(cssW*dpr)/page.getViewport({scale:1}).width});
             var cv=document.createElement('canvas'); cv.width=vp.width; cv.height=vp.height;
-            cv.style.cssText='display:block;margin:12px auto;max-width:calc(100% - 24px);height:auto;background:#fff;border-radius:6px';
+            cv.style.cssText='display:block;margin:12px auto;width:'+cssW+'px;max-width:calc(100% - 24px);height:auto;background:#fff;border-radius:6px';
             body.appendChild(cv);
             return page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
           }); }); })(n);}
