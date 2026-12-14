@@ -583,3 +583,5 @@ body.tk-modal-open { overflow: hidden; }
 }
 
 .main-wrap main:has(>.cmsed-top){max-width:none;width:100%;padding:0!important;margin:0}
+
+.main-wrap main:has(>.mapa-wrap){max-width:none!important;padding:0!important}

@@ -1,0 +1,70 @@
+{{define "content"}}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+.mapa-wrap{position:relative;height:calc(100dvh - 64px);background:#000}
+#mapa{position:absolute;inset:0;background:#0a0a0c}
+.leaflet-container{background:#0a0a0c;font-family:Roboto,system-ui,sans-serif}
+.mapa-top{position:absolute;z-index:1000;top:14px;left:14px;right:14px;display:flex;gap:10px;align-items:center;pointer-events:none}
+.mapa-top>*{pointer-events:auto}
+.mapa-title{background:rgba(19,19,22,.92);border:1px solid #2e2e33;border-radius:14px;padding:10px 16px;color:#f5f5f7}
+.mapa-title b{font-size:17px}.mapa-title small{display:block;color:#a1a1a6}
+.mapa-legend{margin-left:auto;background:rgba(19,19,22,.92);border:1px solid #2e2e33;border-radius:999px;padding:8px 14px;color:#f5f5f7;font-size:13px;display:flex;gap:14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.srv-dot{width:16px;height:16px;border-radius:50%;border:2px solid #000;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 14px currentColor;cursor:pointer}
+.srv-ok{background:#30d158;color:#30d158}.srv-warn{background:#ff9f0a;color:#ff9f0a}.srv-down{background:#ff453a;color:#ff453a}
+.mapa-info{position:absolute;z-index:1000;right:14px;bottom:14px;width:min(320px,calc(100% - 28px));background:rgba(19,19,22,.95);border:1px solid #2e2e33;border-radius:18px;padding:18px;color:#f5f5f7;display:none}
+.mapa-info.show{display:block}.mapa-info h3{margin:0 0 4px;font-size:20px}.mapa-info .loc{color:#a1a1a6;margin-bottom:12px}
+.mapa-info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}.mapa-info dt{color:#a1a1a6}.mapa-info dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.mapa-fs{position:absolute;z-index:1000;left:14px;bottom:14px;background:#0071e3;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer}
+</style>
+<div class="mapa-wrap">
+  <div id="mapa"></div>
+  <div class="mapa-top">
+    <div class="mapa-title"><b>Mapa de servidores</b><small>Ubicación y estado en vivo · simulado en JS</small></div>
+    <div class="mapa-legend"><span><i class="dot" style="background:#30d158"></i>En línea</span><span><i class="dot" style="background:#ff9f0a"></i>Degradado</span><span><i class="dot" style="background:#ff453a"></i>Caído</span></div>
+  </div>
+  <button class="mapa-fs" id="mapaFs" type="button">Pantalla completa</button>
+  <aside class="mapa-info" id="mapaInfo" aria-live="polite"></aside>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+  // Evita que la pantalla se apague mientras esta página está abierta.
+  var wakeLock=null;
+  function keepAwake(){ if('wakeLock' in navigator){ navigator.wakeLock.request('screen').then(function(w){wakeLock=w;}).catch(function(){}); } }
+  keepAwake();
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') keepAwake(); });
+  window.addEventListener('pagehide',function(){ if(wakeLock) wakeLock.release().catch(function(){}); });
+
+  var servers=[
+    {name:'hircoir-01',ip:'203.0.113.10',loc:'Ciudad de México, México',lat:19.43,lng:-99.13,status:'ok',cpu:34,ram:58,up:'99.98%'},
+    {name:'us-east-01',ip:'198.51.100.21',loc:'Virginia, Estados Unidos',lat:38.9,lng:-77.4,status:'ok',cpu:52,ram:64,up:'99.95%'},
+    {name:'us-west-01',ip:'198.51.100.32',loc:'Oregón, Estados Unidos',lat:45.5,lng:-122.6,status:'warn',cpu:87,ram:81,up:'99.71%'},
+    {name:'eu-west-01',ip:'192.0.2.44',loc:'Fráncfort, Alemania',lat:50.11,lng:8.68,status:'ok',cpu:41,ram:55,up:'99.99%'},
+    {name:'eu-south-01',ip:'192.0.2.55',loc:'Madrid, España',lat:40.42,lng:-3.7,status:'ok',cpu:29,ram:47,up:'99.92%'},
+    {name:'sa-east-01',ip:'203.0.113.66',loc:'São Paulo, Brasil',lat:-23.55,lng:-46.63,status:'down',cpu:0,ram:0,up:'98.40%'},
+    {name:'ap-ne-01',ip:'198.51.100.77',loc:'Tokio, Japón',lat:35.68,lng:139.69,status:'ok',cpu:47,ram:60,up:'99.97%'},
+    {name:'ap-se-01',ip:'192.0.2.88',loc:'Sídney, Australia',lat:-33.87,lng:151.21,status:'warn',cpu:78,ram:74,up:'99.80%'}
+  ];
+  var labels={ok:'En línea',warn:'Degradado',down:'Caído'};
+  var map=L.map('mapa',{worldCopyJump:true,attributionControl:false}).setView([22,-30],2);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:18}).addTo(map);
+  var info=document.getElementById('mapaInfo');
+  function show(s){
+    info.innerHTML='<h3>'+s.name+'</h3><div class="loc">'+s.loc+'</div><dl>'+
+      '<dt>IP</dt><dd>'+s.ip+'</dd><dt>Estado</dt><dd>'+labels[s.status]+'</dd>'+
+      '<dt>CPU</dt><dd>'+s.cpu+'%</dd><dt>Memoria</dt><dd>'+s.ram+'%</dd><dt>Uptime</dt><dd>'+s.up+'</dd></dl>';
+    info.classList.add('show');
+  }
+  servers.forEach(function(s){
+    var icon=L.divIcon({className:'',html:'<div class="srv-dot srv-'+s.status+'" title="'+s.name+'"></div>',iconSize:[16,16],iconAnchor:[8,8]});
+    L.marker([s.lat,s.lng],{icon:icon}).addTo(map).on('click',function(){show(s);});
+  });
+  document.getElementById('mapaFs').addEventListener('click',function(){
+    var el=document.querySelector('.mapa-wrap');
+    if(document.fullscreenElement) document.exitFullscreen(); else if(el.requestFullscreen) el.requestFullscreen();
+    setTimeout(function(){map.invalidateSize();},300);
+  });
+})();
+</script>
+{{end}}
