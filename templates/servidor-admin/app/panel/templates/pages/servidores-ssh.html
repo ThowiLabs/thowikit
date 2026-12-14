@@ -1,0 +1,81 @@
+{{define "content"}}
+<style>
+.ssh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.ssh-card{background:#131316;border:1px solid #2e2e33;border-radius:18px;padding:18px;color:#f5f5f7}
+.ssh-card h3{margin:0 0 4px;font-size:17px}.ssh-card .sub{color:#a1a1a6;font-size:13px}
+.ssh-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ssh-actions{display:flex;gap:8px;margin-top:16px}
+.drop-key{border:1.5px dashed #3a3a40;border-radius:14px;padding:22px;text-align:center;color:#a1a1a6;cursor:pointer;transition:.2s}
+.drop-key.over{border-color:#2997ff;color:#2997ff;background:rgba(41,151,255,.08)}
+.validating{text-align:center;padding:18px 0}.validating .spin{width:44px;height:44px;margin:0 auto 14px;border:4px solid #2e2e33;border-top-color:#2997ff;border-radius:50%;animation:sshspin .8s linear infinite}
+@keyframes sshspin{to{transform:rotate(360deg)}}
+.hostkey{background:#000;border:1px solid #2e2e33;border-radius:12px;padding:14px;font-family:ui-monospace,monospace;font-size:12.5px;color:#a1a1a6;white-space:pre-wrap;word-break:break-all}
+</style>
+<div class="tk-page-head"><div><p class="tk-kicker">Servidor</p><h2>Servidores SSH</h2><p class="tk-muted">Conexiones SSH guardadas · simulado en JS</p></div>
+<button class="btn btn-primary" id="sshNew" type="button">Nuevo servidor</button></div>
+<div class="ssh-grid" id="sshGrid"></div>
+<script>
+(function(){
+  var KEY='thowi-ssh-servers';
+  var servers=[]; try{servers=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){}
+  if(!servers.length) servers=[{name:'servidor-1',host:'203.0.113.10',port:22,user:'root',auth:'key',status:'ok'}];
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(servers));}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}
+  function render(){
+    document.getElementById('sshGrid').innerHTML=servers.map(function(s,i){
+      return '<article class="ssh-card"><h3>'+esc(s.name)+' <i class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+(s.status==='ok'?'#30d158':'#ff9f0a')+'"></i></h3>'
+      +'<div class="sub">'+esc(s.user)+'@'+esc(s.host)+':'+s.port+'</div>'
+      +'<div class="ssh-meta"><span class="tk-chip">'+(s.auth==='key'?'Llave SSH':'Contraseña')+'</span><span class="tk-chip">'+(s.status==='ok'?'Conectado':'Sin verificar')+'</span></div>'
+      +'<div class="ssh-actions"><button class="btn btn-sm btn-primary" data-connect="'+i+'" type="button">Conectar</button>'
+      +'<button class="btn btn-sm btn-outline-danger" data-del="'+i+'" type="button">Eliminar</button></div></article>';
+    }).join('')||'<p class="tk-muted">Sin servidores todavía.</p>';
+  }
+  render();
+  document.getElementById('sshGrid').addEventListener('click',function(e){
+    var del=e.target.closest('[data-del]'), con=e.target.closest('[data-connect]');
+    if(del){ ThowiModal.confirm({title:'Eliminar servidor',message:'Se quitará de la lista.',danger:true,confirmText:'Eliminar'}).then(function(ok){ if(ok){servers.splice(+del.dataset.del,1);save();render();} }); }
+    if(con){ var s=servers[+con.dataset.connect]; ThowiModal.toast('Conectando a '+s.name+'… (simulado)','ok'); }
+  });
+  function fingerprint(){ var h=''; for(var i=0;i<32;i++){ h+='0123456789abcdef'[Math.floor(Math.random()*16)]; if(i%2===1&&i<31)h+=':'; } return h; }
+  document.getElementById('sshNew').addEventListener('click',function(){
+    var keyName='';
+    ThowiModal.form({title:'Nuevo servidor SSH',confirmText:'Conectar',bodyHTML:
+      '<label class="form-label">Nombre</label><input class="form-control mb-3" name="name" required placeholder="servidor-1">'
+      +'<label class="form-label">IP o dominio</label><input class="form-control mb-3" name="host" required placeholder="203.0.113.10">'
+      +'<div class="row"><div class="col"><label class="form-label">Puerto</label><input class="form-control mb-3" name="port" type="number" value="22"></div>'
+      +'<div class="col"><label class="form-label">Usuario</label><input class="form-control mb-3" name="user" value="root" required></div></div>'
+      +'<label class="form-label">Autenticación</label><select class="form-select mb-3" name="auth" id="sshAuth"><option value="key">Llave SSH (key)</option><option value="password">Contraseña</option></select>'
+      +'<div id="sshKeyBox"><div class="drop-key" id="sshDrop">Arrastra tu llave privada aquí<br><small>o haz clic para seleccionarla</small></div><input type="file" id="sshFile" hidden></div>'
+      +'<div id="sshPassBox" style="display:none"><label class="form-label">Contraseña</label><input class="form-control" name="password" type="password" autocomplete="off"></div>',
+      onOpen:function(overlay){
+        var sel=overlay.querySelector('#sshAuth'), drop=overlay.querySelector('#sshDrop'), file=overlay.querySelector('#sshFile');
+        sel.addEventListener('change',function(){
+          overlay.querySelector('#sshKeyBox').style.display=sel.value==='key'?'':'none';
+          overlay.querySelector('#sshPassBox').style.display=sel.value==='password'?'':'none';
+        });
+        drop.addEventListener('click',function(){file.click();});
+        file.addEventListener('change',function(){ if(file.files[0]){keyName=file.files[0].name; drop.innerHTML='Llave seleccionada<br><b>'+esc(keyName)+'</b>';} });
+        ['dragover','dragenter'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over');});});
+        ['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over');});});
+        drop.addEventListener('drop',function(e){ var f=e.dataTransfer.files[0]; if(f){keyName=f.name; drop.innerHTML='Llave seleccionada<br><b>'+esc(keyName)+'</b>';} });
+      }
+    }).then(function(v){
+      if(!v) return;
+      // Animación de validación + huella del host (yes/no)
+      var ov=document.createElement('div'); ov.className='tk-modal-overlay'; ov.innerHTML='<div class="tk-modal"><div class="validating"><div class="spin"></div><p><b>Validando datos</b></p><p class="tk-muted">Conectando a '+esc(v.host)+' y validando credenciales…</p></div></div>'; document.body.appendChild(ov);
+      setTimeout(function(){
+        ov.remove();
+        ThowiModal.confirm({title:'Verificar huella del servidor',confirmText:'Aceptar (yes)',cancelText:'Rechazar (no)',
+          message:'La autenticidad de '+v.host+' no puede establecerse.\nHuella ED25519: '+fingerprint()+'\n¿Seguro que quieres continuar?'
+        }).then(function(ok){
+          if(!ok){ ThowiModal.toast('Conexión rechazada: huella no aceptada','danger'); return; }
+          servers.push({name:v.name,host:v.host,port:+v.port||22,user:v.user,auth:v.auth,status:'ok'});
+          save(); render();
+          ThowiModal.toast('Servidor '+v.name+' configurado y conectado','ok');
+        });
+      },1600);
+    });
+  });
+})();
+</script>
+{{end}}

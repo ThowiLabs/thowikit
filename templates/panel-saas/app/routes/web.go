@@ -129,6 +129,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		// ThowiKit: servidor, terminal, plantillas y componentes (solo admin).
 		route.Get("/servidor", handlers.AdminPage("servidor"))
 		route.Get("/mapa", handlers.AdminPage("mapa"))
+		route.Get("/servidores-ssh", handlers.AdminPage("servidores-ssh"))
 		route.Get("/firewall", handlers.AdminPage("firewall"))
 		route.Get("/procesos", handlers.AdminPage("procesos"))
 		route.Get("/honeypot", handlers.AdminPage("honeypot"))
