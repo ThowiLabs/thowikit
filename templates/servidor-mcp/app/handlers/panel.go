@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
@@ -117,8 +118,9 @@ func extractFlash(d *panel.PageData) flashData {
 
 func flashCookie(r *web.Request, f flashData) *http.Cookie {
 	raw, _ := json.Marshal(f)
+	payload := base64.RawURLEncoding.EncodeToString(raw)
 	return &http.Cookie{
-		Name: flashCookieName, Value: base64.RawURLEncoding.EncodeToString(raw), Path: "/",
+		Name: flashCookieName, Value: payload + "." + signValue(r, payload), Path: "/",
 		MaxAge: 300, HttpOnly: true, SameSite: http.SameSiteLaxMode,
 		Secure: r.Header.Get("X-Forwarded-Proto") == "https" || r.TLS != nil,
 	}
@@ -128,7 +130,12 @@ func readFlash(r *web.Request) (flashData, bool) {
 	for _, part := range strings.Split(r.Header.Get("Cookie"), ";") {
 		part = strings.TrimSpace(part)
 		if strings.HasPrefix(part, flashCookieName+"=") {
-			raw, err := base64.RawURLEncoding.DecodeString(strings.TrimPrefix(part, flashCookieName+"="))
+			value := strings.TrimPrefix(part, flashCookieName+"=")
+			payload, sig, ok := strings.Cut(value, ".")
+			if !ok || !hmac.Equal([]byte(signValue(r, payload)), []byte(sig)) {
+				return flashData{}, false
+			}
+			raw, err := base64.RawURLEncoding.DecodeString(payload)
 			if err != nil {
 				return flashData{}, false
 			}

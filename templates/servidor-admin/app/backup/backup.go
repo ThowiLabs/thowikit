@@ -29,7 +29,7 @@ func dir(storageDir string) string { return filepath.Join(storageDir, "backups")
 // Create genera un respaldo de la base de datos y poda los mayores de 7 días.
 func Create(storageDir string) (*Info, error) {
 	backupsDir := dir(storageDir)
-	if err := os.MkdirAll(backupsDir, 0o755); err != nil {
+	if err := os.MkdirAll(backupsDir, 0o700); err != nil {
 		return nil, err
 	}
 	stamp := time.Now().Format("20060102-150405")
@@ -62,7 +62,7 @@ func Create(storageDir string) (*Info, error) {
 	db.Close()
 	defer os.Remove(dbCopy)
 
-	out, err := os.Create(final)
+	out, err := os.OpenFile(final, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600)
 	if err != nil {
 		return nil, err
 	}
@@ -174,7 +174,7 @@ func Restore(storageDir, name string) error {
 	if err != nil {
 		return fmt.Errorf("respaldo ilegible: %w", err)
 	}
-	if err := os.MkdirAll(dir(storageDir), 0o755); err != nil {
+	if err := os.MkdirAll(dir(storageDir), 0o700); err != nil {
 		return err
 	}
 	tmp, err := os.MkdirTemp(dir(storageDir), ".restore-")
@@ -203,11 +203,11 @@ func Restore(storageDir, name string) error {
 		target := filepath.Join(tmp, clean)
 		switch hdr.Typeflag {
 		case tar.TypeDir:
-			if err := os.MkdirAll(target, 0o755); err != nil {
+			if err := os.MkdirAll(target, 0o700); err != nil {
 				return err
 			}
 		case tar.TypeReg:
-			if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+			if err := os.MkdirAll(filepath.Dir(target), 0o700); err != nil {
 				return err
 			}
 			out, err := os.OpenFile(target, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)

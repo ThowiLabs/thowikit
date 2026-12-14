@@ -57,7 +57,7 @@ func AdminDisable2FA(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if err := model.Update(r, &user, db.Values{"totp_enabled": false}); err != nil {
+	if err := model.Update(r, &user, db.Values{"totp_enabled": false, "totp_secret": nil}); err != nil {
 		return web.Fail(err)
 	}
 	models.AdminAudit(r, nil, "account.2fa_disable", user.Email)
@@ -122,7 +122,7 @@ func RecoverStore(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if err := model.Update(r, &user, db.Values{"password": hashed, "totp_enabled": false}); err != nil {
+	if err := model.Update(r, &user, db.Values{"password": hashed, "totp_enabled": false, "totp_secret": nil}); err != nil {
 		return web.Fail(err)
 	}
 	_ = reset.MarkUsed(r)

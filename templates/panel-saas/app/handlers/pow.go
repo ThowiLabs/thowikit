@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"html"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
@@ -124,7 +125,7 @@ func PowVerify(r *web.Request) *web.Response {
 	scope := r.FormValue("scope")
 	payload := r.FormValue("payload")
 	ret := r.FormValue("return")
-	if ret == "" || !strings.HasPrefix(ret, "/") || strings.HasPrefix(ret, "//") {
+	if ret == "" || !strings.HasPrefix(ret, "/") || strings.HasPrefix(ret, "//") || strings.Contains(ret, "\\") {
 		ret = "/"
 	}
 	ok, err := altcha.VerifySolution(payload, powSecret(r), true)
@@ -147,7 +148,7 @@ func powGatePage(scope, ret, note string) string {
 	if note == "" {
 		note = "Tu navegador está resolviendo una verificación rápida para confirmar que eres una persona. Toma un segundo."
 	}
-	return "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"robots\" content=\"noindex\"><title>Verificando</title><style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100dvh;margin:0;background:#fafafa;color:#171717}main{text-align:center;padding:24px;max-width:520px}h1{font-size:26px}p{color:#525252}.spin{width:44px;height:44px;margin:22px auto;border:4px solid #e5e5e5;border-top-color:#0071e3;border-radius:50%;animation:g 1s linear infinite}@keyframes g{to{transform:rotate(360deg)}}small{color:#737373}</style></head><body><main><h1>Verificando que eres humano</h1><div class=\"spin\" role=\"status\" aria-label=\"Verificando\"></div><p id=\"powStatus\">" + note + "</p><p><small>" + extractionNotice + "</small></p><noscript><p>Activa JavaScript para continuar.</p></noscript></main><div id=\"pow\" data-scope=\"" + scope + "\" data-return=\"" + ret + "\"></div><script src=\"/pow/solver.js\"></script></body></html>"
+	return "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"robots\" content=\"noindex\"><title>Verificando</title><style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100dvh;margin:0;background:#fafafa;color:#171717}main{text-align:center;padding:24px;max-width:520px}h1{font-size:26px}p{color:#525252}.spin{width:44px;height:44px;margin:22px auto;border:4px solid #e5e5e5;border-top-color:#0071e3;border-radius:50%;animation:g 1s linear infinite}@keyframes g{to{transform:rotate(360deg)}}small{color:#737373}</style></head><body><main><h1>Verificando que eres humano</h1><div class=\"spin\" role=\"status\" aria-label=\"Verificando\"></div><p id=\"powStatus\">" + html.EscapeString(note) + "</p><p><small>" + extractionNotice + "</small></p><noscript><p>Activa JavaScript para continuar.</p></noscript></main><div id=\"pow\" data-scope=\"" + html.EscapeString(scope) + "\" data-return=\"" + html.EscapeString(ret) + "\"></div><script src=\"/pow/solver.js\"></script></body></html>"
 }
 
 func powGateResponse(scope, ret string) *web.Response {

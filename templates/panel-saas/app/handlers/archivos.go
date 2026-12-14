@@ -49,14 +49,14 @@ func filesRoot() string {
 func userFilesDir(user *models.User) (string, error) {
 	dir := filepath.Join(filesRoot(), "user-"+strconv.FormatInt(user.ID, 10))
 	if _, err := os.Stat(dir); os.IsNotExist(err) {
-		if err := os.MkdirAll(dir, 0o755); err != nil {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
 			return "", err
 		}
 		welcome := "# Tu carpeta de archivos\n\n" +
 			"Esta carpeta es real y persistente: lo que subas o crees aquí se queda.\n" +
 			"Prueba a editar este archivo con el editor de código (Ctrl+S guarda),\n" +
 			"subir algo arrastrándolo, renombrar, descargar y eliminar.\n"
-		_ = os.WriteFile(filepath.Join(dir, "bienvenida.md"), []byte(welcome), 0o644)
+		_ = os.WriteFile(filepath.Join(dir, "bienvenida.md"), []byte(welcome), 0o600)
 	}
 	return dir, nil
 }
@@ -266,10 +266,10 @@ func MyFileCreate(r *web.Request) *web.Response {
 		return kitJSONError(409, "Ya existe algo con ese nombre.")
 	}
 	if a.Dir {
-		err = os.Mkdir(target, 0o755)
+		err = os.Mkdir(target, 0o700)
 	} else {
 		var f *os.File
-		f, err = os.OpenFile(target, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+		f, err = os.OpenFile(target, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
 		if err == nil {
 			_ = f.Close()
 		}
@@ -302,7 +302,7 @@ func MyFileSave(r *web.Request) *web.Response {
 	if err != nil || info.IsDir() {
 		return kitJSONError(404, "Ese archivo no existe.")
 	}
-	if err := os.WriteFile(abs, []byte(a.Content), 0o644); err != nil {
+	if err := os.WriteFile(abs, []byte(a.Content), 0o600); err != nil {
 		return kitJSONError(500, "No se pudo guardar.")
 	}
 	return web.JSON(map[string]bool{"ok": true})
@@ -393,7 +393,7 @@ func copyFileTree(src, dst string) error {
 		return fmt.Errorf("no se copian enlaces simbólicos")
 	}
 	if info.IsDir() {
-		if err := os.MkdirAll(dst, 0o755); err != nil {
+		if err := os.MkdirAll(dst, 0o700); err != nil {
 			return err
 		}
 		entries, err := os.ReadDir(src)
@@ -412,7 +412,7 @@ func copyFileTree(src, dst string) error {
 		return err
 	}
 	defer in.Close()
-	out, err := os.OpenFile(dst, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+	out, err := os.OpenFile(dst, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
 	if err != nil {
 		return err
 	}
@@ -492,7 +492,7 @@ func MyFileUpload(r *web.Request) *web.Response {
 		if err != nil {
 			return kitJSONError(500, "No se pudo leer la subida.")
 		}
-		dst, err := os.OpenFile(target, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+		dst, err := os.OpenFile(target, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
 		if err == nil {
 			_, err = io.Copy(dst, io.LimitReader(src, filesMaxUpload+1))
 			_ = dst.Close()

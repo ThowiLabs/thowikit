@@ -95,8 +95,14 @@ func McpEndpoint(r *web.Request) *web.Response {
 		if err := json.Unmarshal(body, &batch); err != nil {
 			return rpcParseError()
 		}
+		if len(batch) > 20 {
+			return web.JSON(rpcResponse{JSONRPC: "2.0", Error: &rpcError{Code: -32002, Message: "Batch demasiado grande: máximo 20 llamadas."}}).WithStatus(429)
+		}
 		responses := []rpcResponse{}
 		for _, req := range batch {
+			if !mcpRateOK(rateKey) {
+				return web.JSON(rpcResponse{JSONRPC: "2.0", Error: &rpcError{Code: -32002, Message: "Demasiadas llamadas: el límite es 120 por minuto por token."}}).WithStatus(429)
+			}
 			if resp, ok := mcpDispatch(r, token, adminToken, req); ok {
 				responses = append(responses, resp)
 			}

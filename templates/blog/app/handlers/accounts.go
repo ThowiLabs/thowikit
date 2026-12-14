@@ -131,7 +131,7 @@ func AdminResetPassword(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if err := model.Update(r, &user, db.Values{"password": hashed, "totp_enabled": false}); err != nil {
+	if err := model.Update(r, &user, db.Values{"password": hashed, "totp_enabled": false, "totp_secret": nil}); err != nil {
 		return web.Fail(err)
 	}
 	models.InvalidateUserSessions(r, user.ID)

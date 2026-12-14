@@ -270,7 +270,7 @@ func toolAdminPasswordReset(r *web.Request, token *models.AdminToken, args json.
 	if err != nil {
 		return nil, err
 	}
-	if err := model.Update(r, &user, db.Values{"password": hashed, "totp_enabled": false}); err != nil {
+	if err := model.Update(r, &user, db.Values{"password": hashed, "totp_enabled": false, "totp_secret": nil}); err != nil {
 		return nil, err
 	}
 	models.InvalidateUserSessions(r, user.ID)
@@ -325,7 +325,7 @@ func toolAdminDisable2FA(r *web.Request, token *models.AdminToken, args json.Raw
 	if err != nil {
 		return nil, err
 	}
-	if err := model.Update(r, &user, db.Values{"totp_enabled": false}); err != nil {
+	if err := model.Update(r, &user, db.Values{"totp_enabled": false, "totp_secret": nil}); err != nil {
 		return nil, err
 	}
 	models.AdminAudit(r, &token.ID, "account.2fa_disable", user.Email)
