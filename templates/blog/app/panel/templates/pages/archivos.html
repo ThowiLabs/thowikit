@@ -5,7 +5,7 @@
     <span class="ms-auto d-flex gap-2">
       <button class="btn btn-primary btn-sm" type="button" id="fileUpload"><i class="bi bi-upload"></i> Subir</button>
       <button class="btn btn-ghost btn-sm" type="button" id="fileNew"><i class="bi bi-file-earmark-plus"></i> Archivo</button>
-      <button class="btn btn-ghost btn-sm" type="button" id="folderNew"><i class="bi bi-folder-plus"></i> Carpeta</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="fileSearch" title="Buscar en contenido"><i class="bi bi-search"></i></button><button class="btn btn-ghost btn-sm" type="button" id="fileFavs" title="Favoritos y recientes"><i class="bi bi-star"></i></button><button class="btn btn-ghost btn-sm" type="button" id="fileTrash" title="Papelera"><i class="bi bi-trash"></i></button><button class="btn btn-ghost btn-sm" type="button" id="folderNew"><i class="bi bi-folder-plus"></i> Carpeta</button>
     </span></div>
   <div id="driveBox"></div>
 </section>
@@ -28,7 +28,7 @@
     if (window.ThowiEditor) return Promise.resolve();
     return new Promise(function (resolve, reject) {
       var s = document.createElement('script');
-      s.src = '/kit/assets/editor.js?v=0.3.55';
+      s.src = '/kit/assets/editor.js?v=0.3.56';
       s.onload = resolve;
       s.onerror = function () { reject(new Error('No se pudo cargar el editor. Recarga la página.')); };
       document.head.appendChild(s);
@@ -47,6 +47,11 @@
       });
     }).catch(fail);
   }
+  function esc2(x){return String(x).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  function previewHTML(f,html){ ThowiModal.form({title:f.name,confirmText:'Cerrar',bodyHTML:html}); }
+  function csvTable(txt){ var rows=txt.trim().split(/\r?\n/).slice(0,100).map(function(r){return r.split(',');}); return '<div style="overflow:auto;max-height:60vh"><table class="tk-table">'+rows.map(function(r,i){return '<tr>'+r.map(function(c){return (i?'<td>':'<th>')+esc2(c)+(i?'</td>':'</th>');}).join('')+'</tr>';}).join('')+'</table></div>'; }
+  function mdRender(txt){ return '<div style="max-height:60vh;overflow:auto">'+esc2(txt).replace(/^### (.*)$/gm,'<h4>$1</h4>').replace(/^## (.*)$/gm,'<h3>$1</h3>').replace(/^# (.*)$/gm,'<h2>$1</h2>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')+'</div>'; }
+  function rememberRecent(f){ try{var r=JSON.parse(localStorage.getItem('thowi-recientes')||'[]'); r=[f.path].concat(r.filter(function(x){return x!==f.path;})).slice(0,10); localStorage.setItem('thowi-recientes',JSON.stringify(r));}catch(e){} }
   function openFile(f, mediaItems) {
     var kind = ThowiMedia.kindFor(f.name);
     if (kind) {
@@ -62,6 +67,12 @@
         } });
       return;
     }
+    var ext=(f.name.split('.').pop()||'').toLowerCase();
+    rememberRecent(f);
+    if (ext==='pdf') { previewHTML(f,'<iframe src="'+downloadUrl(f)+'" style="width:100%;height:70vh;border:0;border-radius:12px;background:#fff"></iframe>'); return; }
+    if (['mp3','wav','ogg','m4a','flac'].indexOf(ext)>=0) { previewHTML(f,'<audio controls autoplay src="'+downloadUrl(f)+'" style="width:100%"></audio>'); return; }
+    if (ext==='zip') { ThowiModal.confirm({title:'Descomprimir ZIP',message:'Se extraerá en una carpeta con su nombre.',confirmText:'Descomprimir'}).then(function(ok){ if(ok) post('/archivos/descomprimir',{path:f.path}).then(function(d){ThowiModal.toast(d.extracted+' archivos extraídos.');drive.refresh();}).catch(fail); }); return; }
+    if (ext==='md'||ext==='csv') { api('/archivos/contenido?path='+encodeURIComponent(f.path)).then(function(d){ previewHTML(f, ext==='csv'?csvTable(d.content):mdRender(d.content)); }).catch(fail); return; }
     if (f.editable) { openEditor(f.path); return; }
     ThowiModal.message({ message: 'Este archivo no se puede abrir aquí. Puedes descargarlo.' });
   }
@@ -94,6 +105,7 @@
           });
         });
     },
+    onMoveTo: function (src, dest) { return post('/archivos/mover', { paths: [src], dest: dest }).then(function(){ThowiModal.toast('Movido.');}); },
     onMove: function (files) {
       return api('/archivos/carpetas').then(function (d) {
         var options = '<option value="">Mi carpeta (raíz)</option>' + d.folders.map(function (folder) {
@@ -129,7 +141,7 @@
     },
     onDelete: function (files) {
       return Promise.all(files.map(function (f) {
-        return post('/archivos/eliminar', { path: f.path });
+        return post(trashOn() ? '/archivos/papelera' : '/archivos/eliminar', { path: f.path });
       })).then(function () {
         ThowiModal.toast(files.length > 1 ? files.length + ' elementos eliminados.' : files[0].name + ' eliminado.');
       });
@@ -199,6 +211,26 @@
   el('fileUpload').addEventListener('click', uploadModal);
   el('fileNew').addEventListener('click', function () { create(false); });
   el('folderNew').addEventListener('click', function () { create(true); });
+var trashOn=function(){try{return localStorage.getItem('thowi-papelera')==='1';}catch(e){return false;}};
+  el('fileTrash').addEventListener('click',function(){
+    api('/archivos/papelera').then(function(d){
+      var list=d.items.map(function(i){return '<div class="d-flex justify-content-between align-items-center py-1"><span>'+esc2(i.name)+'</span><button class="btn btn-sm btn-ghost" data-restore="'+esc2(i.name)+'">Restaurar</button></div>';}).join('')||'<p class="tk-muted">Papelera vacía.</p>';
+      ThowiModal.form({title:'Papelera',confirmText:'Cerrar',bodyHTML:'<label class="d-flex gap-2 align-items-center mb-3"><input type="checkbox" id="fileTrashCfg" '+(trashOn()?'checked':'')+'> Usar papelera al eliminar (apagada por defecto)</label>'+list+'<button class="btn btn-outline-danger btn-sm mt-3" id="trashEmpty" type="button">Vaciar papelera</button>',
+        onOpen:function(ov){ ov.querySelector('#fileTrashCfg').addEventListener('change',function(e){try{localStorage.setItem('thowi-papelera',e.target.checked?'1':'0');}catch(x){} ThowiModal.toast(e.target.checked?'Papelera activada':'Papelera desactivada');});
+          ov.querySelector('#trashEmpty').addEventListener('click',function(){post('/archivos/papelera/vaciar').then(function(){ThowiModal.toast('Papelera vaciada.');drive.refresh();});});
+          ov.querySelectorAll('[data-restore]').forEach(function(b){b.addEventListener('click',function(){post('/archivos/papelera/restaurar',{path:b.dataset.restore}).then(function(){ThowiModal.toast('Restaurado.');drive.refresh();}).catch(fail);});}); }});
+    }).catch(fail);
+  });
+  el('fileSearch').addEventListener('click',function(){
+    ThowiModal.prompt({title:'Buscar en contenido',label:'Texto a buscar'}).then(function(q){ if(!q)return;
+      api('/archivos/buscar?q='+encodeURIComponent(q)).then(function(d){
+        ThowiModal.message({title:'Resultados',message:d.items.length?d.items.map(function(i){return i.path;}).join('\n'):'Sin coincidencias en el contenido.'});
+      }).catch(fail); });
+  });
+  el('fileFavs').addEventListener('click',function(){
+    var favs=[],rec=[]; try{favs=JSON.parse(localStorage.getItem('thowi-favoritos')||'[]');rec=JSON.parse(localStorage.getItem('thowi-recientes')||'[]');}catch(e){}
+    ThowiModal.message({title:'Favoritos y recientes',message:'Favoritos:\n'+(favs.join('\n')||'—')+'\n\nRecientes:\n'+(rec.join('\n')||'—')});
+  });
 })();
 </script>
 {{end}}

@@ -756,3 +756,106 @@ func MyPhotosList(r *web.Request) *web.Response {
 	sort.Slice(items, func(i, j int) bool { return items[i].Modified > items[j].Modified })
 	return web.JSON(map[string]any{"items": items})
 }
+
+// --- Papelera (opcional), búsqueda en contenido y descomprimir ZIP ---
+
+func MyFileTrash(r *web.Request) *web.Response {
+	_, root, fail := filesContext(r)
+	if fail != nil { return fail }
+	a := decodeFileAction(r)
+	abs, clean, err := resolveFilePath(root, a.Path)
+	if err != nil || clean == "" { return kitJSONError(400, "Ruta no válida.") }
+	trash := filepath.Join(root, ".papelera")
+	if err := os.MkdirAll(trash, 0o700); err != nil { return kitJSONError(500, "No se pudo crear la papelera.") }
+	dest := filepath.Join(trash, filepath.Base(clean))
+	for i := 1; ; i++ {
+		if _, err := os.Lstat(dest); os.IsNotExist(err) { break }
+		ext := filepath.Ext(clean)
+		dest = filepath.Join(trash, strings.TrimSuffix(filepath.Base(clean), ext)+" ("+strconv.Itoa(i)+")"+ext)
+	}
+	if err := os.Rename(abs, dest); err != nil { return kitJSONError(500, "No se pudo mover a la papelera.") }
+	return web.JSON(map[string]bool{"ok": true})
+}
+
+func MyTrashList(r *web.Request) *web.Response {
+	_, root, fail := filesContext(r)
+	if fail != nil { return fail }
+	entries, _ := os.ReadDir(filepath.Join(root, ".papelera"))
+	items := []map[string]any{}
+	for _, e := range entries {
+		info, _ := e.Info()
+		size := int64(0)
+		if info != nil { size = info.Size() }
+		items = append(items, map[string]any{"name": e.Name(), "dir": e.IsDir(), "size": size})
+	}
+	return web.JSON(map[string]any{"items": items})
+}
+
+func MyTrashRestore(r *web.Request) *web.Response {
+	_, root, fail := filesContext(r)
+	if fail != nil { return fail }
+	a := decodeFileAction(r)
+	name := filepath.Base(a.Path)
+	src := filepath.Join(root, ".papelera", name)
+	dest := filepath.Join(root, name)
+	if _, err := os.Lstat(dest); err == nil { return kitJSONError(409, "Ya existe un elemento con ese nombre.") }
+	if err := os.Rename(src, dest); err != nil { return kitJSONError(500, "No se pudo restaurar.") }
+	return web.JSON(map[string]bool{"ok": true})
+}
+
+func MyTrashEmpty(r *web.Request) *web.Response {
+	_, root, fail := filesContext(r)
+	if fail != nil { return fail }
+	_ = os.RemoveAll(filepath.Join(root, ".papelera"))
+	return web.JSON(map[string]bool{"ok": true})
+}
+
+func MyFilesSearch(r *web.Request) *web.Response {
+	_, root, fail := filesContext(r)
+	if fail != nil { return fail }
+	q := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("q")))
+	if q == "" { return web.JSON(map[string]any{"items": []any{}}) }
+	items := []map[string]any{}
+	_ = filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
+		if err != nil || len(items) >= 50 { return nil }
+		rel, _ := filepath.Rel(root, path)
+		if strings.HasPrefix(rel, ".papelera") { if d.IsDir() { return filepath.SkipDir }; return nil }
+		if d.IsDir() { return nil }
+		info, _ := d.Info()
+		if info == nil || info.Size() > 1<<20 { return nil }
+		data, err := os.ReadFile(path)
+		if err != nil { return nil }
+		if strings.Contains(strings.ToLower(string(data)), q) {
+			items = append(items, map[string]any{"path": filepath.ToSlash(rel), "name": d.Name(), "size": info.Size()})
+		}
+		return nil
+	})
+	return web.JSON(map[string]any{"items": items})
+}
+
+func MyFileUnzip(r *web.Request) *web.Response {
+	_, root, fail := filesContext(r)
+	if fail != nil { return fail }
+	a := decodeFileAction(r)
+	abs, clean, err := resolveFilePath(root, a.Path)
+	if err != nil || !strings.HasSuffix(strings.ToLower(clean), ".zip") { return kitJSONError(400, "Elige un archivo .zip.") }
+	zr, err := zip.OpenReader(abs)
+	if err != nil { return kitJSONError(400, "ZIP no válido.") }
+	defer zr.Close()
+	destDir := filepath.Join(filepath.Dir(abs), strings.TrimSuffix(filepath.Base(clean), filepath.Ext(clean)))
+	if err := os.MkdirAll(destDir, 0o700); err != nil { return kitJSONError(500, "No se pudo crear la carpeta.") }
+	count := 0
+	for _, f := range zr.File {
+		if count >= 500 { break }
+		target := filepath.Join(destDir, f.Name)
+		if !strings.HasPrefix(target, destDir+string(os.PathSeparator)) { continue }
+		if f.FileInfo().IsDir() { _ = os.MkdirAll(target, 0o700); continue }
+		if f.UncompressedSize64 > 25<<20 { continue }
+		_ = os.MkdirAll(filepath.Dir(target), 0o700)
+		rc, err := f.Open(); if err != nil { continue }
+		out, err := os.OpenFile(target, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600)
+		if err == nil { _, _ = io.Copy(out, io.LimitReader(rc, 25<<20)); out.Close(); count++ }
+		rc.Close()
+	}
+	return web.JSON(map[string]any{"ok": true, "extracted": count})
+}

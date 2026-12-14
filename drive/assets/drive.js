@@ -256,14 +256,14 @@
       var html = '';
       if (folders.length) {
         html += '<h3>Carpetas</h3><div class="tk-drive-folders">' + folders.map(function (f) {
-          return '<div class="tk-drive-folder' + (selected.has(f.path) ? ' sel' : '') + '" data-path="' + esc(f.path) + '" tabindex="0">' +
+          return '<div class="tk-drive-folder' + (selected.has(f.path) ? ' sel' : '') + '" draggable="true" data-path="' + esc(f.path) + '" tabindex="0">' +
             svg(I.folder, 24, '#8e8e93') + '<span class="nm" title="' + esc(f.name) + '">' + esc(f.name) + '</span>' +
             '<button type="button" class="tk-drive-dots" data-menu="' + esc(f.path) + '" aria-label="Más acciones">' + svg(I.dots, 18) + '</button></div>';
         }).join('') + '</div>';
       }
       if (files.length) {
         html += '<h3>Archivos</h3><div class="tk-drive-grid">' + files.map(function (f) {
-          return '<div class="tk-drive-card' + (selected.has(f.path) ? ' sel' : '') + '" data-path="' + esc(f.path) + '" tabindex="0">' +
+          return '<div class="tk-drive-card' + (selected.has(f.path) ? ' sel' : '') + '" draggable="true" data-path="' + esc(f.path) + '" tabindex="0">' +
             '<div class="tk-drive-card-head">' + fileIcon(f.name) +
               '<span class="nm" title="' + esc(f.name) + '">' + esc(f.name) + '</span>' +
               '<button type="button" class="tk-drive-dots" data-menu="' + esc(f.path) + '" aria-label="Más acciones">' + svg(I.dots, 18) + '</button></div>' +
@@ -277,7 +277,7 @@
     function renderList(visible) {
       bodyEl.innerHTML = '<table class="tk-drive-list"><thead><tr><th>Nombre</th><th>Modificado</th><th>Tamaño</th><th></th></tr></thead><tbody>' +
         visible.map(function (f) {
-          return '<tr data-path="' + esc(f.path) + '" class="' + (selected.has(f.path) ? 'sel' : '') + '">' +
+          return '<tr draggable="true" data-path="' + esc(f.path) + '" class="' + (selected.has(f.path) ? 'sel' : '') + '">' +
             '<td>' + (f.dir ? svg(I.folder, 20, '#8e8e93') : fileIcon(f.name)) +
             ' <strong>' + esc(f.name) + '</strong></td>' +
             '<td>' + esc(fmtDate(f.modified)) + '</td>' +
@@ -326,7 +326,7 @@
             return '<div class="tk-photos-row">' + r.map(function (f) {
               var isVideo = /\.(mp4|webm|mov|m4v|ogv)$/i.test(f.name);
               var url = opts.thumbUrl ? opts.thumbUrl(f) : '';
-              return '<div class="tk-photos-item' + (selected.has(f.path) ? ' sel' : '') + '" data-path="' + esc(f.path) + '" tabindex="0" title="' + esc(f.name) + '" style="width:' + Math.floor(f._ratio * h) + 'px;height:' + Math.floor(h) + 'px">' +
+              return '<div class="tk-photos-item' + (selected.has(f.path) ? ' sel' : '') + '" draggable="true" data-path="' + esc(f.path) + '" tabindex="0" title="' + esc(f.name) + '" style="width:' + Math.floor(f._ratio * h) + 'px;height:' + Math.floor(h) + 'px">' +
                 (isVideo
                   ? '<video preload="metadata" muted playsinline src="' + esc(url) + '#t=0.1"></video>' +
                     '<span class="tk-photos-badge"><span class="dur"></span>' + svg('<circle cx="12" cy="12" r="10"/><path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke="none"/>', 20) + '</span>'
@@ -601,7 +601,20 @@
         openFile(f);
       }
     });
-    bodyEl.addEventListener('contextmenu', function (ev) {
+    bodyEl.addEventListener('dragstart', function (ev) {
+      var card = ev.target.closest('[data-path]');
+      if (card) ev.dataTransfer.setData('text/thowi-path', card.dataset.path);
+    });
+    bodyEl.addEventListener('dragover', function (ev) {
+      var card = ev.target.closest('.tk-drive-folder');
+      if (card) { ev.preventDefault(); card.classList.add('sel'); }
+    });
+    bodyEl.addEventListener('drop', function (ev) {
+      var card = ev.target.closest('.tk-drive-folder');
+      var src = ev.dataTransfer.getData('text/thowi-path');
+      if (card && src && opts.onMoveTo) { ev.preventDefault(); Promise.resolve(opts.onMoveTo(src, card.dataset.path)).then(refresh); }
+    });
+    bodyEl.addEventListener('contextmenu' , function (ev) {
       var card = ev.target.closest('[data-path]');
       if (!card) { ev.preventDefault(); openEmptyMenu(ev.clientX, ev.clientY); return; }
       ev.preventDefault();
