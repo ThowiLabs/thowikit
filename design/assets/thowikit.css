@@ -585,3 +585,8 @@ body.tk-modal-open { overflow: hidden; }
 .main-wrap main:has(>.cmsed-top){max-width:none;width:100%;padding:0!important;margin:0}
 
 .main-wrap main:has(>.mapa-wrap){max-width:none!important;padding:0!important}
+/* Encabezado de página: título a la izquierda, acción a la derecha, con aire abajo */
+.tk-page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.tk-page-head h2{margin:2px 0 4px}
+.tk-page-head .tk-muted{margin:0}
+.tk-card-head{flex-wrap:wrap;margin-bottom:14px}
