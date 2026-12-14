@@ -590,3 +590,16 @@ body.tk-modal-open { overflow: hidden; }
 .tk-page-head h2{margin:2px 0 4px}
 .tk-page-head .tk-muted{margin:0}
 .tk-card-head{flex-wrap:wrap;margin-bottom:14px}
+/* Revisión página por página (2026-12-14): tarjetas apiladas y clases huérfanas */
+.tk-card + .tk-card{margin-top:16px}
+main > .tk-card{margin-bottom:16px}
+.tk-table-tools{gap:12px;flex-wrap:wrap}
+.avatar-xl{width:72px;height:72px;font-size:26px}
+.preview-box{background:var(--tk-panel-2,#1d1d20);border:1px solid var(--tk-border,#2e2e33);border-radius:12px;padding:16px}
+.connect-progress{display:flex;gap:10px;list-style:none;padding:0;margin:18px 0;flex-wrap:wrap}
+.connect-hero-icon{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:rgba(41,151,255,.14);color:#2997ff;font-size:26px;margin:0 auto 14px}
+.connect-radar{position:relative;width:120px;height:120px;margin:10px auto;border-radius:50%;border:1px solid var(--tk-border,#2e2e33)}
+.pricing-hero{max-width:860px;text-align:center;padding:24px 0 8px}
+.tk-skel-rows{height:180px}
+.tk-skel-card{height:140px;border-radius:18px}
+.tk-mono{word-break:break-all}
