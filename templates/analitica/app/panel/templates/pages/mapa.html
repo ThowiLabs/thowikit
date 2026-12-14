@@ -13,9 +13,9 @@
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
 .srv-dot{position:relative;transition:transform .18s ease}.srv-dot:hover{transform:scale(1.35)}.srv-dot::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid currentColor;opacity:.55;animation:srv-pulse 2.2s ease-out infinite}@keyframes srv-pulse{0%{transform:scale(.55);opacity:.7}100%{transform:scale(1.5);opacity:0}}.leaflet-fade-anim .leaflet-tile{transition:opacity .35s linear}.srv-dot{width:16px;height:16px;border-radius:50%;border:2px solid #000;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 14px currentColor;cursor:pointer}
 .srv-ok{background:#30d158;color:#30d158}.srv-warn{background:#ff9f0a;color:#ff9f0a}.srv-down{background:#ff453a;color:#ff453a}
-.mapa-info{position:absolute;z-index:1000;left:50%;transform:translateX(-50%);bottom:14px;width:min(520px,calc(100% - 28px));background:rgba(19,19,22,.78);backdrop-filter:blur(14px);border:1px solid #2e2e33;border-radius:18px;padding:18px;color:#f5f5f7;display:none}
+.mapa-info{position:absolute;z-index:1000;left:50%;transform:translateX(-50%);bottom:14px;width:min(340px,calc(100% - 28px));background:rgba(19,19,22,.78);backdrop-filter:blur(14px);border:1px solid #2e2e33;border-radius:16px;padding:12px 14px;color:#f5f5f7;display:none}
 .mapa-info.show{display:block}.mapa-close{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid #2e2e33;background:rgba(0,0,0,.4);color:#f5f5f7;cursor:pointer;display:grid;place-items:center}.mapa-close svg{width:16px;height:16px}.mapa-info h3{margin:0 0 4px;font-size:20px}.mapa-info .loc{color:#a1a1a6;margin-bottom:12px}
-.mapa-info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}.mapa-info dt{color:#a1a1a6}.mapa-info dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.mapa-stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:#f5f5f7}.mapa-stats span{display:inline-flex;align-items:center;gap:5px}.mapa-stats svg{width:15px;height:15px;color:#a1a1a6}.mapa-info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}.mapa-info dt{color:#a1a1a6}.mapa-info dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .mapa-btn{position:absolute;z-index:1000;width:42px;height:42px;border-radius:50%;background:rgba(19,19,22,.92);border:1px solid #2e2e33;color:#f5f5f7;cursor:pointer;display:grid;place-items:center}.mapa-btn svg{width:20px;height:20px}.mapa-fs{left:14px;bottom:14px}.mapa-gear{left:66px;bottom:14px}.mapa-settings{position:absolute;z-index:1001;left:14px;bottom:66px;background:rgba(19,19,22,.95);border:1px solid #2e2e33;border-radius:16px;padding:16px;color:#f5f5f7;display:none;min-width:240px}.mapa-settings.show{display:block}.mapa-settings label{display:flex;gap:10px;align-items:center;margin:10px 0;cursor:pointer}
 </style>
 <div class="mapa-wrap">
@@ -51,9 +51,16 @@
   var styles={oscuro:{url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',dark:true},claro:{url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png'},satelite:{url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'},topografico:{url:'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png'},humanitario:{url:'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png'}};var tileLayer=null; function setStyle(name){ var st=styles[name]||styles.oscuro; if(tileLayer) map.removeLayer(tileLayer); tileLayer=L.tileLayer(st.url,{maxZoom:19}).addTo(map); document.getElementById('mapa').classList.toggle('mapa-dark',!!st.dark); try{localStorage.setItem('thowi-mapa-estilo',name);}catch(e){} }var savedStyle='oscuro'; try{savedStyle=localStorage.getItem('thowi-mapa-estilo')||'oscuro';}catch(e){} setStyle(savedStyle); document.getElementById('cfgStyle').value=savedStyle;document.getElementById('cfgStyle').addEventListener('change',function(e){setStyle(e.target.value);});
   var info=document.getElementById('mapaInfo');
   function show(s){
-    info.innerHTML='<button class="mapa-close" id="mapaClose" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button><h3>'+s.name+'</h3><div class="loc">'+s.loc+'</div><dl>'+
-      '<dt>IP</dt><dd>'+s.ip+'</dd><dt>Estado</dt><dd>'+labels[s.status]+'</dd>'+
-      '<dt>CPU</dt><dd>'+s.cpu+'%</dd><dt>Memoria</dt><dd>'+s.ram+'%</dd><dt>Uptime</dt><dd>'+s.up+'</dd></dl>';
+    var ic=function(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';};
+    info.innerHTML='<button class="mapa-close" id="mapaClose" type="button" aria-label="Cerrar">'+ic('<path d="M18 6 6 18M6 6l12 12"/>')+'</button>'
+      +'<h3 style="font-size:16px;margin:0">'+s.name+' <i class="dot" style="background:'+({ok:'#30d158',warn:'#ff9f0a',down:'#ff453a'}[s.status])+'" title="'+labels[s.status]+'"></i></h3>'
+      +'<div class="loc" style="margin:2px 0 0;font-size:13px">'+s.loc+'</div>'
+      +'<div class="mapa-stats">'
+      +'<span title="IP">'+ic('<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/>')+s.ip+'</span>'
+      +'<span title="CPU">'+ic('<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/>')+s.cpu+'%</span>'
+      +'<span title="Memoria">'+ic('<path d="M6 19v3M10 19v3M14 19v3M18 19v3M6 2v3M10 2v3M14 2v3M18 2v3"/><rect x="2" y="5" width="20" height="14" rx="2"/>')+s.ram+'%</span>'
+      +'<span title="Uptime">'+ic('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>')+s.up+'</span>'
+      +'</div>';
     info.classList.add('show');
   }
   servers.forEach(function(s){
