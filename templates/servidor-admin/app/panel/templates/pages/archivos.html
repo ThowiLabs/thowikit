@@ -28,7 +28,7 @@
     if (window.ThowiEditor) return Promise.resolve();
     return new Promise(function (resolve, reject) {
       var s = document.createElement('script');
-      s.src = '/kit/assets/editor.js?v=0.3.56';
+      s.src = '/kit/assets/editor.js?v=0.3.57';
       s.onload = resolve;
       s.onerror = function () { reject(new Error('No se pudo cargar el editor. Recarga la página.')); };
       document.head.appendChild(s);
@@ -48,6 +48,20 @@
     }).catch(fail);
   }
   function esc2(x){return String(x).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  function openPdf(f){
+    var ov=document.createElement('div');
+    ov.style.cssText='position:fixed;inset:0;z-index:2000;background:#000;display:flex;flex-direction:column';
+    ov.innerHTML='<div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:rgba(19,19,22,.95);color:#f5f5f7">'
+      +'<button type="button" data-close aria-label="Volver" style="width:38px;height:38px;border-radius:50%;border:1px solid #2e2e33;background:transparent;color:#f5f5f7;cursor:pointer;font-size:18px">&#8592;</button>'
+      +'<b style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc2(f.name)+'</b>'
+      +'<a href="'+downloadUrl(f)+'" download style="color:#2997ff;text-decoration:none;font-weight:600">Descargar</a></div>'
+      +'<iframe src="'+downloadUrl(f)+'" title="'+esc2(f.name)+'" style="flex:1;width:100%;border:0;background:#fff"></iframe>';
+    document.body.appendChild(ov);
+    function close(){ ov.remove(); document.removeEventListener('keydown',onKey); }
+    function onKey(e){ if(e.key==='Escape') close(); }
+    ov.querySelector('[data-close]').addEventListener('click',close);
+    document.addEventListener('keydown',onKey);
+  }
   function previewHTML(f,html){ ThowiModal.form({title:f.name,confirmText:'Cerrar',bodyHTML:html}); }
   function csvTable(txt){ var rows=txt.trim().split(/\r?\n/).slice(0,100).map(function(r){return r.split(',');}); return '<div style="overflow:auto;max-height:60vh"><table class="tk-table">'+rows.map(function(r,i){return '<tr>'+r.map(function(c){return (i?'<td>':'<th>')+esc2(c)+(i?'</td>':'</th>');}).join('')+'</tr>';}).join('')+'</table></div>'; }
   function mdRender(txt){ return '<div style="max-height:60vh;overflow:auto">'+esc2(txt).replace(/^### (.*)$/gm,'<h4>$1</h4>').replace(/^## (.*)$/gm,'<h3>$1</h3>').replace(/^# (.*)$/gm,'<h2>$1</h2>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')+'</div>'; }
@@ -69,7 +83,7 @@
     }
     var ext=(f.name.split('.').pop()||'').toLowerCase();
     rememberRecent(f);
-    if (ext==='pdf') { previewHTML(f,'<iframe src="'+downloadUrl(f)+'" style="width:100%;height:70vh;border:0;border-radius:12px;background:#fff"></iframe>'); return; }
+    if (ext==='pdf') { openPdf(f); return; }
     if (['mp3','wav','ogg','m4a','flac'].indexOf(ext)>=0) { previewHTML(f,'<audio controls autoplay src="'+downloadUrl(f)+'" style="width:100%"></audio>'); return; }
     if (ext==='zip') { ThowiModal.confirm({title:'Descomprimir ZIP',message:'Se extraerá en una carpeta con su nombre.',confirmText:'Descomprimir'}).then(function(ok){ if(ok) post('/archivos/descomprimir',{path:f.path}).then(function(d){ThowiModal.toast(d.extracted+' archivos extraídos.');drive.refresh();}).catch(fail); }); return; }
     if (ext==='md'||ext==='csv') { api('/archivos/contenido?path='+encodeURIComponent(f.path)).then(function(d){ previewHTML(f, ext==='csv'?csvTable(d.content):mdRender(d.content)); }).catch(fail); return; }
