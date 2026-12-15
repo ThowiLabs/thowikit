@@ -610,3 +610,7 @@ main > .tk-card{margin-bottom:16px}
 /* Switch y texto en la misma fila, centrados */
 .form-check.form-switch{display:inline-flex;align-items:center;gap:.55rem;padding-left:0;line-height:1.2}
 .form-check.form-switch .form-check-input{float:none;margin:0;flex:0 0 auto}
+/* Formularios: cada campo en su fila, con aire */
+.tk-card form label.form-label{display:block;margin-bottom:1rem}
+.tk-card form label.form-label .form-control,.tk-card form label.form-label .form-select{display:block;width:100%;margin-top:.4rem}
+.tk-card form .form-check.form-switch{display:inline-flex;margin-bottom:1rem}
