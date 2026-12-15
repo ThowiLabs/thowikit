@@ -45,6 +45,19 @@
     <a class="nav-link {{if eq .Active "cms-ajustes"}}active{{end}}" href="/cms/ajustes" style="padding-left:2.6rem"><i class="bi bi-gear"></i><span>Ajustes</span></a>
     <a class="nav-link {{if eq .Active "cms-menus"}}active{{end}}" href="/cms/menus" style="padding-left:2.6rem"><i class="bi bi-list"></i><span>Menús</span></a>
   </details>
+  <details class="nav-dropdown"{{if or (eq .Active "modal-dashboard") or (eq .Active "modal-cuentas") or (eq .Active "modal-apps") or (eq .Active "modal-app") or (eq .Active "modal-desplegar") or (eq .Active "modal-tienda") or (eq .Active "modal-tienda-detalle") or (eq .Active "modal-volumenes") or (eq .Active "modal-credito") or (eq .Active "modal-logs") or (eq .Active "modal-doctor") or (eq .Active "modal-ajustes")}} open{{end}}>
+    <summary class="nav-link"><i class="bi bi-cpu"></i><span>modal-app</span><i class="bi bi-chevron-down ms-auto"></i></summary>
+    <a class="nav-link {{if eq .Active "modal-dashboard"}}active{{end}}" href="/modal-app/dashboard" style="padding-left:2.6rem"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+    <a class="nav-link {{if eq .Active "modal-cuentas"}}active{{end}}" href="/modal-app/cuentas" style="padding-left:2.6rem"><i class="bi bi-people"></i><span>Cuentas</span></a>
+    <a class="nav-link {{if eq .Active "modal-apps"}}active{{end}}" href="/modal-app/apps" style="padding-left:2.6rem"><i class="bi bi-grid"></i><span>Apps</span></a>
+    <a class="nav-link {{if eq .Active "modal-desplegar"}}active{{end}}" href="/modal-app/desplegar" style="padding-left:2.6rem"><i class="bi bi-rocket-takeoff"></i><span>Desplegar</span></a>
+    <a class="nav-link {{if eq .Active "modal-tienda"}}active{{end}}" href="/modal-app/tienda" style="padding-left:2.6rem"><i class="bi bi-shop"></i><span>Tienda</span></a>
+    <a class="nav-link {{if eq .Active "modal-volumenes"}}active{{end}}" href="/modal-app/volumenes" style="padding-left:2.6rem"><i class="bi bi-hdd"></i><span>Volúmenes</span></a>
+    <a class="nav-link {{if eq .Active "modal-credito"}}active{{end}}" href="/modal-app/credito" style="padding-left:2.6rem"><i class="bi bi-credit-card"></i><span>Crédito</span></a>
+    <a class="nav-link {{if eq .Active "modal-logs"}}active{{end}}" href="/modal-app/logs" style="padding-left:2.6rem"><i class="bi bi-journal-text"></i><span>Logs</span></a>
+    <a class="nav-link {{if eq .Active "modal-doctor"}}active{{end}}" href="/modal-app/doctor" style="padding-left:2.6rem"><i class="bi bi-heart-pulse"></i><span>Doctor</span></a>
+    <a class="nav-link {{if eq .Active "modal-ajustes"}}active{{end}}" href="/modal-app/ajustes" style="padding-left:2.6rem"><i class="bi bi-gear"></i><span>Ajustes</span></a>
+  </details>
   <a class="nav-link {{if eq .Active "guia"}}active{{end}}" href="/guia"><i class="bi bi-book"></i><span>Guía de conexión</span></a>
   {{if .IsAdmin}}
   <p class="nav-section">Servidor</p>
