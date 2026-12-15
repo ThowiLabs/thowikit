@@ -607,3 +607,6 @@ main > .tk-card{margin-bottom:16px}
 .tk-card,.surface-card{min-width:0;overflow:hidden}
 .tk-card p,.surface-card p,.activity-list p{overflow:hidden;text-overflow:ellipsis}
 .kpi-card,.connect-card{min-width:0;overflow:hidden}
+/* Switch y texto en la misma fila, centrados */
+.form-check.form-switch{display:inline-flex;align-items:center;gap:.55rem;padding-left:0;line-height:1.2}
+.form-check.form-switch .form-check-input{float:none;margin:0;flex:0 0 auto}

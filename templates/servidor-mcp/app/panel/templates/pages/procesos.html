@@ -12,15 +12,15 @@
   <p class="tk-card-sub mt-2">Datos simulados en el navegador: terminar, forzar y cambiar prioridad solo cambia esta demo.</p>
 </section>
 
-<script src="/kit/assets/simulator.js?v=0.3.64"></script>
-<script src="/kit/assets/tables.js?v=0.3.64"></script>
+<script src="/kit/assets/simulator.js?v=0.3.65"></script>
+<script src="/kit/assets/tables.js?v=0.3.65"></script>
 <script>
 (function () {
   var paused = false;
   function el(id) { return document.getElementById(id); }
   function show(id, text) { var n = el(id); n.textContent = text; n.hidden = !text; }
   function bytes(n) {
-    if (n >= 10.3.64824) return (n / 10.3.64824).toFixed(2) + ' GB';
+    if (n >= 10.3.65824) return (n / 10.3.65824).toFixed(2) + ' GB';
     if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
     if (n >= 1024) return (n / 1024).toFixed(0) + ' KB';
     return n + ' B';
