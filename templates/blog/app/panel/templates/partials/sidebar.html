@@ -45,7 +45,7 @@
     <a class="nav-link {{if eq .Active "cms-ajustes"}}active{{end}}" href="/cms/ajustes" style="padding-left:2.6rem"><i class="bi bi-gear"></i><span>Ajustes</span></a>
     <a class="nav-link {{if eq .Active "cms-menus"}}active{{end}}" href="/cms/menus" style="padding-left:2.6rem"><i class="bi bi-list"></i><span>Menús</span></a>
   </details>
-  <details class="nav-dropdown"{{if or (eq .Active "modal-dashboard") or (eq .Active "modal-cuentas") or (eq .Active "modal-apps") or (eq .Active "modal-app") or (eq .Active "modal-desplegar") or (eq .Active "modal-tienda") or (eq .Active "modal-tienda-detalle") or (eq .Active "modal-volumenes") or (eq .Active "modal-credito") or (eq .Active "modal-logs") or (eq .Active "modal-doctor") or (eq .Active "modal-ajustes")}} open{{end}}>
+  <details class="nav-dropdown"{{if or (eq .Active "modal-dashboard") (eq .Active "modal-cuentas") (eq .Active "modal-apps") (eq .Active "modal-app") (eq .Active "modal-desplegar") (eq .Active "modal-tienda") (eq .Active "modal-tienda-detalle") (eq .Active "modal-volumenes") (eq .Active "modal-credito") (eq .Active "modal-logs") (eq .Active "modal-doctor") (eq .Active "modal-ajustes")}} open{{end}}>
     <summary class="nav-link"><i class="bi bi-cpu"></i><span>modal-app</span><i class="bi bi-chevron-down ms-auto"></i></summary>
     <a class="nav-link {{if eq .Active "modal-dashboard"}}active{{end}}" href="/modal-app/dashboard" style="padding-left:2.6rem"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
     <a class="nav-link {{if eq .Active "modal-cuentas"}}active{{end}}" href="/modal-app/cuentas" style="padding-left:2.6rem"><i class="bi bi-people"></i><span>Cuentas</span></a>
