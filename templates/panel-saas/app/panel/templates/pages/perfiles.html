@@ -18,12 +18,12 @@
   document.getElementById('pf-grid').innerHTML=people.filter(function(p){return !q||p.n.toLowerCase().includes(q)||p.r.toLowerCase().includes(q);}).map(function(p,i){
    return '<div class="col-sm-6 col-xl-4"><article class="tk-card h-100" data-i="'+people.indexOf(p)+'" style="cursor:pointer">'
    +'<div class="d-flex align-items-center gap-3 mb-2"><span class="tk-avatar" style="width:52px;height:52px;border-radius:50%;background:#0071e3;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700">'+initials(p.n)+'</span>'
-   +'<div><h2 class="h6 mb-0">'+esc(p.n)+'</h2><span class="tk-chip '+(p.s==='activo'?'ok':'')+'">'+esc(p.r)+'</span></div></div>'
+   +'<div><h2 class="h6 mb-2">'+esc(p.n)+'</h2><span class="tk-chip '+(p.s==='activo'?'ok':'')+'">'+esc(p.r)+'</span></div></div>'
    +'<p class="text-secondary small mb-0">'+esc(p.d)+'</p></article></div>';}).join('')||'<p class="text-secondary">Sin perfiles.</p>';
   document.querySelectorAll('#pf-grid [data-i]').forEach(function(card){card.addEventListener('click',function(){open(+card.dataset.i);});});
  }
  function open(i){var p=people[i];
-  ThowiModal.form({title:p.n,confirmText:'Cerrar',bodyHTML:'<div class="d-flex align-items-center gap-3 mb-3"><span style="width:64px;height:64px;border-radius:50%;background:#0071e3;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:22px">'+initials(p.n)+'</span><div><h3 class="h5 mb-1">'+esc(p.n)+'</h3><span class="tk-chip">'+esc(p.r)+'</span> <span class="tk-chip '+(p.s==='activo'?'ok':'')+'">'+esc(p.s)+'</span></div></div>'
+  ThowiModal.form({title:p.n,confirmText:'Cerrar',bodyHTML:'<div class="d-flex align-items-center gap-3 mb-3"><span style="width:64px;height:64px;border-radius:50%;background:#0071e3;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:22px">'+initials(p.n)+'</span><div><h3 class="h5 mb-2">'+esc(p.n)+'</h3><span class="tk-chip">'+esc(p.r)+'</span> <span class="tk-chip '+(p.s==='activo'?'ok':'')+'">'+esc(p.s)+'</span></div></div>'
   +'<p class="text-secondary">'+esc(p.d)+'</p><dl class="tk-kv"><dt>Correo</dt><dd>'+esc(p.e)+'</dd><dt>Ubicación</dt><dd>'+esc(p.p)+'</dd><dt>Desde</dt><dd>'+p.j+'</dd><dt>Actividad</dt><dd>'+p.a+' acciones</dd></dl>'});
  }
  document.getElementById('pf-q').addEventListener('input',render); render();
