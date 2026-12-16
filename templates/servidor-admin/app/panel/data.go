@@ -211,6 +211,7 @@ var pageList = []PageDef{
 	{Key: "modal-logs", File: "modal-logs.html", Title: "Logs", Active: "modal-logs", Breadcrumb: "modal-app", Eyebrow: "modal-app", Heading: "Logs", Subheading: "Frontend simulado en JS."},
 	{Key: "modal-doctor", File: "modal-doctor.html", Title: "Doctor", Active: "modal-doctor", Breadcrumb: "modal-app", Eyebrow: "modal-app", Heading: "Doctor", Subheading: "Frontend simulado en JS."},
 	{Key: "modal-ajustes", File: "modal-ajustes.html", Title: "Ajustes", Active: "modal-ajustes", Breadcrumb: "modal-app", Eyebrow: "modal-app", Heading: "Ajustes", Subheading: "Frontend simulado en JS."},
+	{Key: "perfiles", File: "perfiles.html", Title: "Perfiles", Active: "perfiles", Breadcrumb: "Perfiles", Eyebrow: "Equipo", Heading: "Perfiles", Subheading: "Usuarios del equipo."},
 	{Key: "tienda", File: "tienda.html", Title: "Tienda", Active: "tienda", Breadcrumb: "Tienda", Eyebrow: "Extensiones", Heading: "Tienda", Subheading: "Skills, plugins, módulos e integraciones."},
 	{Key: "git", File: "git.html", Title: "Git", Active: "git", Breadcrumb: "Git", Eyebrow: "Desarrollo", Heading: "Cliente Git", Subheading: "Cambios, commits y ramas del proyecto."},
 	{Key: "cms-entradas", File: "cms-entradas.html", Title: "Entradas", Active: "cms-entradas", Breadcrumb: "CMS", Eyebrow: "CMS", Heading: "Entradas", Subheading: "Artículos del blog: borrador o publicado."},

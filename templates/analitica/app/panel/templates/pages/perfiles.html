@@ -1,0 +1,32 @@
+{{define "content"}}
+<section class="tk-page-head"><div><h1 class="h3 mb-1">Perfiles</h1><p class="text-secondary mb-0">Usuarios del equipo. Simulado en JS (plantilla).</p></div></section>
+<div class="tk-table-tools"><input id="pf-q" class="form-control" placeholder="Buscar perfil" style="max-width:340px"></div>
+<div id="pf-grid" class="row g-3"></div>
+<script>
+(function(){
+ var people=[
+  {n:'Siete',r:'Administrador',d:'Construye Musite, ThowiKit y OmniTool.',e:'siete@ejemplo.mx',p:'México',s:'activo',j:'2026-01-12',a:128},
+  {n:'Agente IA',r:'Agente',d:'Crea notas y despliega apps.',e:'agente@ejemplo.mx',p:'Nube',s:'activo',j:'2026-03-04',a:342},
+  {n:'María Torres',r:'Editora',d:'Revisa contenido y SEO.',e:'maria@ejemplo.mx',p:'CDMX',s:'activo',j:'2026-05-18',a:57},
+  {n:'Luis Prado',r:'Desarrollador',d:'Backend y despliegues.',e:'luis@ejemplo.mx',p:'Guadalajara',s:'ausente',j:'2026-06-02',a:89},
+  {n:'Ana Ruiz',r:'Diseñadora',d:'Interfaz y marca.',e:'ana@ejemplo.mx',p:'Monterrey',s:'activo',j:'2026-07-21',a:44},
+  {n:'Carlos Méndez',r:'Soporte',d:'Atención a clientes.',e:'carlos@ejemplo.mx',p:'Puebla',s:'inactivo',j:'2026-08-09',a:12}];
+ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ function initials(n){return n.split(' ').map(function(w){return w[0];}).slice(0,2).join('').toUpperCase();}
+ function render(){
+  var q=document.getElementById('pf-q').value.toLowerCase();
+  document.getElementById('pf-grid').innerHTML=people.filter(function(p){return !q||p.n.toLowerCase().includes(q)||p.r.toLowerCase().includes(q);}).map(function(p,i){
+   return '<div class="col-sm-6 col-xl-4"><article class="tk-card h-100" data-i="'+people.indexOf(p)+'" style="cursor:pointer">'
+   +'<div class="d-flex align-items-center gap-3 mb-2"><span class="tk-avatar" style="width:52px;height:52px;border-radius:50%;background:#0071e3;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700">'+initials(p.n)+'</span>'
+   +'<div><h2 class="h6 mb-0">'+esc(p.n)+'</h2><span class="tk-chip '+(p.s==='activo'?'ok':'')+'">'+esc(p.r)+'</span></div></div>'
+   +'<p class="text-secondary small mb-0">'+esc(p.d)+'</p></article></div>';}).join('')||'<p class="text-secondary">Sin perfiles.</p>';
+  document.querySelectorAll('#pf-grid [data-i]').forEach(function(card){card.addEventListener('click',function(){open(+card.dataset.i);});});
+ }
+ function open(i){var p=people[i];
+  ThowiModal.form({title:p.n,confirmText:'Cerrar',bodyHTML:'<div class="d-flex align-items-center gap-3 mb-3"><span style="width:64px;height:64px;border-radius:50%;background:#0071e3;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:22px">'+initials(p.n)+'</span><div><h3 class="h5 mb-1">'+esc(p.n)+'</h3><span class="tk-chip">'+esc(p.r)+'</span> <span class="tk-chip '+(p.s==='activo'?'ok':'')+'">'+esc(p.s)+'</span></div></div>'
+  +'<p class="text-secondary">'+esc(p.d)+'</p><dl class="tk-kv"><dt>Correo</dt><dd>'+esc(p.e)+'</dd><dt>Ubicación</dt><dd>'+esc(p.p)+'</dd><dt>Desde</dt><dd>'+p.j+'</dd><dt>Actividad</dt><dd>'+p.a+' acciones</dd></dl>'});
+ }
+ document.getElementById('pf-q').addEventListener('input',render); render();
+})();
+</script>
+{{end}}

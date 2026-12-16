@@ -112,6 +112,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/modal-app/logs", handlers.Page("modal-logs"))
 		route.Get("/modal-app/doctor", handlers.Page("modal-doctor"))
 		route.Get("/modal-app/ajustes", handlers.Page("modal-ajustes"))
+		route.Get("/perfiles", handlers.Page("perfiles"))
 		route.Get("/tienda", handlers.Page("tienda"))
 		route.Get("/git", handlers.Page("git"))
 		route.Get("/cms/entradas", handlers.Page("cms-entradas"))
