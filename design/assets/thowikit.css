@@ -615,3 +615,8 @@ main > .tk-card{margin-bottom:16px}
 .tk-card form label.form-label{display:block;margin-bottom:1rem}
 .tk-card form label.form-label .form-control,.tk-card form label.form-label .form-select{display:block;width:100%;margin-top:.4rem}
 .tk-card form .form-check.form-switch{display:inline-flex;margin-bottom:1rem}
+/* Lista de datos dt/dd: dos columnas con aire, sin partir palabras */
+dl.tk-kv{display:grid;grid-template-columns:130px 1fr;gap:10px 16px;margin:0}
+dl.tk-kv dt{color:var(--tk-muted);font-weight:600;white-space:nowrap}
+dl.tk-kv dd{margin:0;word-break:break-word;min-width:0}
+@media (max-width:480px){dl.tk-kv{grid-template-columns:1fr;gap:2px 0}dl.tk-kv dd{margin-bottom:8px}}
