@@ -22,7 +22,7 @@
   var CSS = [
     '.tk-media-back{position:fixed;inset:0;background:#000;z-index:1210;color:#fff;font-family:inherit}',
     '.tk-media-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}',
-    '.tk-media-stage img{max-width:100%;max-height:100%;user-select:none;-webkit-user-drag:none}',
+    '.tk-media-stage img{max-width:100%;max-height:100%;user-select:none;-webkit-user-drag:none;will-change:transform}',
     '.tk-media-stage video{width:100%;height:100%;object-fit:contain;background:#000}',
     '.tk-media-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:6px;padding:14px 18px;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);transition:opacity .25s;z-index:3}',
     '.tk-media-title{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:8px;text-shadow:0 1px 4px rgba(0,0,0,.6)}',
@@ -220,7 +220,7 @@
     var titleEl = back.querySelector('.tk-media-title');
     var metaEl = back.querySelector('.tk-media-meta');
     var prevBtn = back.querySelector('.prev'), nextBtn = back.querySelector('.next');
-    var video = null, idleTimer = 0;
+    var video = null, idleTimer = 0, cancelZoom = null;
 
     function wake() {
       back.classList.remove('idle');
@@ -239,6 +239,7 @@
       return b;
     }
     function close() {
+      if (cancelZoom) cancelZoom();
       document.removeEventListener('keydown', onKey);
       clearTimeout(idleTimer);
       if (video) video.pause();
@@ -304,28 +305,64 @@
       img.src = item.src;
       stage.appendChild(img);
       var scale = 1, rot = 0, tx = 0, ty = 0;
+      // Zoom suave: estado objetivo + interpolación con rAF (easing
+      // exponencial). Rueda, doble clic, botones y teclado mueven el
+      // objetivo anclado al cursor/centro; el pellizco y el arrastre
+      // van directos, sin retraso.
+      var tScale = 1, tRot = 0, tTx = 0, tTy = 0, raf = 0, lastT = 0;
       function paint() {
         img.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ') rotate(' + rot + 'deg)';
       }
-      icon(ICON.minus, 'Alejar', function () { scale = Math.max(0.1, scale / 1.25); paint(); });
-      icon(ICON.plus, 'Acercar', function () { scale = Math.min(8, scale * 1.25); paint(); });
-      icon(ICON.rotate, 'Girar', function () { rot = (rot + 90) % 360; paint(); });
+      function animarZoom(t) {
+        var dt = lastT ? Math.min(50, t - lastT) : 16;
+        lastT = t;
+        var k = 1 - Math.exp(-dt / 70);
+        scale += (tScale - scale) * k;
+        tx += (tTx - tx) * k;
+        ty += (tTy - ty) * k;
+        rot += (tRot - rot) * k;
+        if (Math.abs(tScale - scale) < 0.001 && Math.abs(tTx - tx) < 0.1 &&
+            Math.abs(tTy - ty) < 0.1 && Math.abs(tRot - rot) < 0.05) {
+          scale = tScale; tx = tTx; ty = tTy; rot = tRot % 360; tRot = rot;
+          raf = 0; lastT = 0; paint(); return;
+        }
+        paint();
+        raf = requestAnimationFrame(animarZoom);
+      }
+      function arrancar() { if (!raf) { lastT = 0; raf = requestAnimationFrame(animarZoom); } }
+      function cancelarZoom() {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0; lastT = 0;
+        tScale = scale; tTx = tx; tTy = ty; tRot = rot;
+      }
+      cancelZoom = cancelarZoom;
+      function zoomSuave(next, cx, cy) {
+        next = Math.min(8, Math.max(0.1, next));
+        var k = next / tScale;
+        tTx = cx - (cx - tTx) * k; tTy = cy - (cy - tTy) * k;
+        tScale = next; arrancar();
+      }
+      icon(ICON.minus, 'Alejar', function () { zoomSuave(tScale / 1.25, 0, 0); });
+      icon(ICON.plus, 'Acercar', function () { zoomSuave(tScale * 1.25, 0, 0); });
+      icon(ICON.rotate, 'Girar', function () { tRot += 90; arrancar(); });
       stage.onwheel = function (ev) {
         ev.preventDefault();
         var f = Math.exp(-ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0016));
         var r = stage.getBoundingClientRect();
         var cx = ev.clientX - r.left - r.width / 2;
         var cy = ev.clientY - r.top - r.height / 2;
-        var next = Math.min(8, Math.max(0.1, scale * f));
-        var k = next / scale;
-        tx = cx - (cx - tx) * k; ty = cy - (cy - ty) * k;
-        scale = next; paint(); wake();
+        zoomSuave(tScale * f, cx, cy); wake();
       };
-      stage.ondblclick = function () {
-        scale = scale > 1 ? 1 : 2; tx = ty = 0; paint();
+      stage.ondblclick = function (ev) {
+        if (tScale > 1) { tScale = 1; tTx = 0; tTy = 0; arrancar(); }
+        else {
+          var r = stage.getBoundingClientRect();
+          zoomSuave(2, ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2);
+        }
       };
       var pointers = new Map(), drag = null, pinch = null, swipeX = null;
       stage.onpointerdown = function (ev) {
+        cancelarZoom();
         pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
         stage.setPointerCapture(ev.pointerId);
         if (pointers.size === 1) { drag = { x: ev.clientX - tx, y: ev.clientY - ty }; swipeX = ev.clientX; }
@@ -350,9 +387,11 @@
           var k = scale / pinch.scale;
           tx = cx - (cx - pinch.tx) * k + (mx - pinch.mx);
           ty = cy - (cy - pinch.ty) * k + (my - pinch.my);
+          tScale = scale; tTx = tx; tTy = ty;
           paint();
         } else if (drag && scale > 1) {
-          tx = ev.clientX - drag.x; ty = ev.clientY - drag.y; paint();
+          tx = ev.clientX - drag.x; ty = ev.clientY - drag.y;
+          tTx = tx; tTy = ty; paint();
         }
       };
       function endPointer(ev) {
@@ -398,6 +437,7 @@
 
     var origShow = show;
     show = function (i) {
+      if (cancelZoom) cancelZoom();
       back.dispatchEvent(new Event('tk-media-cleanup'));
       origShow(i);
     };
