@@ -356,6 +356,9 @@ body.tk-modal-open { overflow: hidden; }
 .tk-modal-icon.danger { background: rgba(255, 55, 95, .14); color: var(--tk-danger-text); }
 .tk-modal-icon.ok { background: rgba(48, 209, 88, .14); color: var(--tk-green); }
 .tk-modal-title { font-size: 19px; font-weight: 650; margin: 0; letter-spacing: -.01em; }
+.tk-modal-icon svg { width: 20px; height: 20px; flex: none; }
+.tk-modal-close { margin-left: auto; flex: none; }
+.tk-modal-close svg { width: 17px; height: 17px; }
 .tk-modal-msg { color: var(--tk-muted); margin: 0 0 16px; line-height: 1.55; }
 .tk-modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 .tk-modal:has(form) { max-width: 560px; max-height: calc(100dvh - 36px); overflow-y: auto; overflow-x: hidden; box-sizing: border-box; }
@@ -372,8 +375,8 @@ body.tk-modal-open { overflow: hidden; }
   opacity: 0; transform: translateY(8px); transition: all .2s ease;
 }
 .tk-toast.show { opacity: 1; transform: none; }
-.tk-toast i { color: var(--tk-green); font-size: 17px; }
-.tk-toast.error i { color: var(--tk-danger-text); }
+.tk-toast svg { color: var(--tk-green); width: 18px; height: 18px; flex: none; }
+.tk-toast.error svg { color: var(--tk-danger-text); }
 @media (prefers-reduced-motion: reduce) {
   .tk-modal-overlay, .tk-modal, .tk-toast { transition: none; }
 }
